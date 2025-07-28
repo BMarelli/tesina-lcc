@@ -1,0 +1,137 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{parskip}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage[backend=biber]{biblatex}
+\addbibresource{Proposal.bib}
+
+\title{Propuesta de Tesina}
+\author{}
+
+\begin{document}
+
+\maketitle
+
+\begin{flushleft}
+	\textbf{Postulante:} Bautista Marelli \\
+	\textbf{Director:} Alejandro Russo \\
+\end{flushleft}
+
+\section{Situación del postulante}
+Al dia de la fecha tengo aprobadas las 33 materias de la carrera y solo tengo
+pendiente realizar la tesina para finalizar la carrera de Licenciatura en
+Ciencias de la Computación. En este momento me encuentro en la universidad de
+Chalmers (Suecia) trabajando junto a Alejandro Russo.
+
+\section{Título}
+Generación automática de análisis agregados vulnerables para la
+desanonimización
+
+\section{Motivación y objetivo general}
+Los enfoques convencionales para la anonimización de datos se han basado en
+eliminar los identificadores personales, transformando los datos para reducir
+los riesgos de reidentificación mediante \textit{generalización} (donde los
+valores específicos se reemplazan por categorías más amplias~\cite{sweeney}),
+\textit{diversificación} (asegurando que los atributos sensibles aparezcan en
+formas variadas~\cite{machanavajjhala2007l}) y \textit{preservación de la
+	distribución} (con el objetivo de mantener las propiedades
+estadísticas~\cite{li2007t})~\cite{elemam2013anonymizing}.
+
+No obstante, la experiencia práctica ha revelado que estas metodologías
+mantienen vulnerabilidades
+significativas~\cite{aol_reid,netflix_reid,nyc_taxi_reid,latanya_reid,Homer2008}.
+Diversos estudios sobre estos casos han evidenciado la posibilidad de recuperar
+información personal a partir de datos supuestamente "anonimizados".
+Frecuentemente se considera que los datos consolidados o agregados ofrecen
+protección inherente de la privacidad, pero esta suposición no siempre se
+sostiene. La Oficina del Censo de Estados Unidos
+\cite{garfinkel2018understanding} ha documentado cómo las estadísticas
+agrupadas, cuando poseen suficiente granularidad, pueden emplearse para deducir
+información individual con notable exactitud, cuestionando así numerosas
+prácticas actuales de divulgación de datos.
+
+En otro tipo de publicaciones, se ha señalado que la anonimización tradicional
+se sustenta en falsas promesas~\cite{myshadow2025}. Se tiende a asumir que
+eliminar identificadores directos o publicar datos únicamente en forma agregada
+basta para preservar la privacidad. Sin embargo, la posibilidad de cruzar estos
+datos con fuentes externas y el creciente acceso a información pública hacen
+que dichas protecciones puedan ser fácilmente vulneradas.
+
+Esta tesina pretende destacar una categoría de riesgo frecuentemente
+subestimada: aquel que se genera cuando se divulgan atributos aparentemente
+benignos (como características contextuales o generales) en publicaciones de
+datos agregados. Desarrollaremos un algoritmo automatizado para generar
+ejemplos donde la divulgación de estos atributos, en conjunto con los datos
+agregados, puede llevar a la desanonimización de información sensible.
+
+\section{Fundamentos y estado de conocimiento sobre el tema}
+El análisis de riesgos en bases de datos estadísticas ha demostrado que la
+publicación de valores agregados —como promedios o sumas— puede exponer a los
+individuos a riesgos de desanonimización, incluso si los datos han sido
+perturbados o anonimizados. Dos líneas de investigación claves han formalizado
+y demostrado este fenómeno.
+
+El trabajo de Dinur y Nissim \cite{Dinur&Nissim} muestra que, si se responde un
+número polinomial de consultas de suma sobre subconjuntos aleatorios de una
+base de datos binaria con errores aditivos pequeños (de magnitud menor a
+$\sqrt{n}$), donde $n$ es la cantidad de registros que contiene la base de
+datos, es posible reconstruir casi toda la base de datos original mediante un
+algoritmo de reconstrucción eficiente.
+
+Investigaciones más recientes han demostrado la viabilidad práctica de estos
+ataques. El artículo Linear Program Reconstruction in Practice
+\cite{Cohen&Nissim} estudia de qué manera los métodos de reconstrucción basados
+en programación lineal — fundamentados en resultados teóricos previos — pueden
+aplicarse eficazmente en escenarios reales, caracterizados por datos que
+incluyen tanto atributos categóricos como continuos, y donde las perturbaciones
+son mínimas o inexistentes. Los autores muestran que, aun con un número
+limitado de agregados estadísticos y sin acceso directo a los microdatos, se
+puede reconstruir parcialmente la información sensible mediante formulaciones
+eficientes de programación lineal. Esto refuerza la preocupación de que la
+combinación de agregados, atributos contextuales y conocimiento auxiliar puede
+ser suficiente para violar la privacidad de individuos, incluso en entornos no
+triviales y con datos ruidosos.
+
+\section{Objetivos específicos}
+Nuestro objetivo es desarrollar un enfoque capaz de revelar cómo ciertos
+resúmenes estadísticos pueden poner en riesgo la privacidad de los datos
+sensibles. Para ello, nos proponemos:
+
+\begin{enumerate}
+	\item Diseñar un algoritmo que, a partir de una tabla con un atributo visible y otro
+	      numérico sensible, genere automáticamente promedios (o sumas) y nuevos
+	      atributos visibles, de forma que los valores sensibles puedan llegar a
+	      inferirse con precisión.
+	\item Formular el problema desde un punto de vista matemático, identificando
+	      ecuaciones linealmente independientes sobre el atributo sensible.
+
+	      % Explorar y aprovechar la conexión teórica con las matrices de Hadamard, para comprender los límites fundamentales de nuestro enfoque.
+
+	\item Desarrollar heurísticas que reduzcan al mínimo el número de atributos
+	      adicionales necesarios, manteniendo las tablas generadas lo más realistas
+	      posible.
+	\item Diseñar técnicas para ocultar registros vulnerables dentro de tablas más
+	      grandes con datos no sensibles, dificultando la detección de riesgos de
+	      privacidad en contextos reales.
+	\item Implementar una herramienta práctica que automatice la generación de tablas y
+	      agregados, facilitando el análisis y la demostración de estos riesgos de forma
+	      accesible y reproducible.
+\end{enumerate}
+
+\section{Metodología y Plan de Trabajo}
+\begin{enumerate}
+	\item Relevamiento de información sobre el estado del arte en desanonimización y
+	      análisis agregados. (1 mes)
+	\item Diseñar el algoritmo para generar tablas y agregados vulnerables. Formular el
+	      problema desde un punto de vista matematico (2 meses)
+	\item Desarrollar heurísticas para reducir el número de atributos necesarios y
+	      ocultar registros vulnerables. (3 semanas)
+	\item Implementar una herramienta que automatice la generación de tablas y agregados.
+	      (2 meses)
+\end{enumerate}
+
+\printbibliography[title={Referencias}]{}
+
+\end{document}

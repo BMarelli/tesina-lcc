@@ -55,6 +55,7 @@
 MAINTEX = Tesis
 SLIDES = slides
 CARTA = carta
+PROPOSAL = Proposal
 
 RM = rm -f
 LATEX = latex
@@ -86,7 +87,11 @@ slides: clean format-slides
 	      latex_count=`expr $$latex_count - 1` ;\
 	    done
 
-all: dvi ps lint-all pdflatex slides carta
+proposal: clean format-proposal
+	$(MKLATEX) $(PROPOSAL).tex
+	$(BIB)      $(PROPOSAL)
+
+all: dvi ps lint-all pdflatex slides carta proposal
 
 dvi: clean
 	$(LATEX) $(MAINTEX).tex
@@ -127,7 +132,10 @@ lint-carta:
 lint-slides:
 	$(LINT) $(SLIDES)
 
-lint-all: lint lint-carta lint-slides
+lint-proposal:
+	$(LINT) $(PROPOSAL)
+
+lint-all: lint lint-carta lint-slides lint-proposal
 
 format: clean-format-backup
 	for filename in ./Capitulos/*.tex;\
@@ -146,7 +154,11 @@ format-slides: clean-format-backup
 format-carta: clean-format-backup
 	$(FORMAT) $(CARTA)
 
-format-all: format format-carta format-slides
+
+format-proposal: clean-format-backup
+	$(FORMAT) $(PROPOSAL)
+
+format-all: format format-carta format-slides format-proposal
 
 clean-format-backup:
 	rm -f Capitulos/*.bak*;
