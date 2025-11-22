@@ -1,7 +1,31 @@
 \chapter{Estado del arte}
 ~\label{cap:art}
+El análisis de riesgos en bases de datos estadísticas ha demostrado que la
+publicación de valores agregados —como promedios o sumas— puede exponer a los
+individuos a riesgos de desanonimización, incluso si los datos han sido
+perturbados o anonimizados. Dos líneas de investigación claves han formalizado
+y demostrado este fenómeno.
 
-\section{Tema que investigaste}
-~\label{cap:art:sec:tema}
+El trabajo de Dinur y Nissim \cite{Dinur&Nissim} muestra que, si se responde un
+número polinomial de consultas de suma sobre subconjuntos aleatorios de una
+base de datos binaria con errores aditivos pequeños (de magnitud menor a
+$\sqrt{n}$), donde $n$ es la cantidad de registros que contiene la base de
+datos, es posible reconstruir casi toda la base de datos original mediante un
+algoritmo de reconstrucción eficiente.
 
-Voy a presentar \ldots
+Investigaciones más recientes han demostrado la viabilidad práctica de estos
+ataques. El artículo Linear Program Reconstruction in Practice
+\cite{Cohen&Nissim} estudia de qué manera los métodos de reconstrucción basados
+en programación lineal — fundamentados en resultados teóricos previos — pueden
+aplicarse eficazmente en escenarios reales, caracterizados por datos que
+incluyen tanto atributos categóricos como continuos, y donde las perturbaciones
+son mínimas o inexistentes. Los autores muestran que, aun con un número
+limitado de agregados estadísticos y sin acceso directo a los microdatos, se
+puede reconstruir parcialmente la información sensible mediante formulaciones
+eficientes de programación lineal. Esto refuerza la preocupación de que la
+combinación de agregados, atributos contextuales y conocimiento auxiliar puede
+ser suficiente para violar la privacidad de individuos, incluso en entornos no
+triviales y con datos ruidosos.
+
+% \section{Tema que investigaste}
+% ~\label{cap:art:sec:tema}

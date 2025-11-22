@@ -2,4 +2,52 @@
 ~\label{abstract}
 \addcontentsline{toc}{chapter}{Resumen}
 
-Versión cortita de tu tesina.
+La publicación de estadísticas agregadas ha sido, durante décadas, una práctica
+común en organismos públicos, instituciones de investigación y organizaciones
+privadas. En general, este tipo de divulgación se considera una forma segura de
+compartir información, ya que se asume que el proceso de agregación elimina la
+posibilidad de identificar o reconstruir valores sensibles asociados a
+individuos específicos. Sin embargo, investigaciones recientes han demostrado
+que esta suposición no siempre se sostiene: bajo ciertas condiciones, los
+agregados pueden permitir la inferencia precisa de datos que deberían
+permanecer privados. Así, incluso mecanismos de publicación aparentemente
+inocuos pueden implicar riesgos significativos para la privacidad.
+
+En este contexto, la presente tesis se propone estudiar de manera sistemática
+el fenómeno de la reconstrucción de información sensible a partir de
+estadísticas agregadas. El objetivo central es desarrollar un marco conceptual
+y algorítmico que permita comprender, modelar y generar ejemplos concretos de
+\textit{conjuntos de datos vulnerables}. Para ello, se introducen técnicas para
+construir tablas sintéticas y estadísticas agregadas asociadas que posibilitan
+la inferencia única de un atributo numérico sensible. Este enfoque se
+fundamenta en la formulación del problema de reconstrucción como un sistema de
+ecuaciones lineales y en la utilización de \textit{Mixed-Integer Programming}
+(MIP) para generar tablas cuyos agregados sean linealmente independientes. Esta
+propiedad resulta crucial para garantizar la reconstrucción completa y sin
+ambigüedades del atributo sensible.
+
+Además de desarrollar la base teórica necesaria, la tesis analiza los
+invariantes que aseguran la validez y solidez del proceso de generación de
+datos vulnerables. En este marco, se descubre una conexión relevante con las
+matrices de \textit{Hadamard}, lo cual no solo proporciona un soporte
+matemático adicional, sino que también permite abordar ciertas limitaciones
+prácticas presentes en los algoritmos de generación.
+
+A fin de aproximar estos métodos a escenarios realistas, se presentan
+heurísticas que permiten reducir la cantidad de atributos requeridos y que
+facilitan la incorporación de registros reconstruibles dentro de tablas más
+grandes y parcialmente reconstruibles. Esto hace posible generar ejemplos más
+plausibles y cercanos a situaciones reales, aumentando la relevancia práctica
+del análisis.
+
+Finalmente, la tesis incluye la implementación de una herramienta que
+automatiza la generación de estos conjuntos de datos, ofreciendo ejemplos
+reproducibles que ilustran claramente los riesgos inherentes en la publicación
+de estadísticas agregadas. Esta herramienta sirve como apoyo tanto para
+investigadores como para responsables de políticas públicas que buscan
+comprender y evaluar las amenazas de privacidad asociadas a la divulgación de
+datos resumidos.
+
+En conjunto, este trabajo pretende aportar una comprensión más profunda de los
+riesgos de privacidad en la publicación de datos agregados y proporcionar bases
+sólidas para el diseño de técnicas de mitigación más robustas en el futuro.

@@ -1,29 +1,104 @@
 \chapter{Introducción}
 ~\label{cap:intro}
+En este capítulo, se presenta una introducción al trabajo, donde
+incluimos la motivación del mismo y presentamos sus objetivos. Ademas
+se da una breve descripción de la estructura que tendra esta tesina y
+que contenidos contiene cada parte.
 
-Ejemplo de introducción:
+\section{Motivación}
+~\label{cap:intro:sec:motivation}
+Los enfoques convencionales para la anonimización de datos se han basado en
+eliminar los identificadores personales, transformando los datos para reducir
+los riesgos de reidentificación mediante \textit{generalización} (donde los
+valores específicos se reemplazan por categorías más amplias~\cite{sweeney}),
+\textit{diversificación} (asegurando que los atributos sensibles aparezcan en
+formas variadas~\cite{machanavajjhala2007l}) y \textit{preservación de la
+	distribución} (con el objetivo de mantener las propiedades
+estadísticas~\cite{li2007t})~\cite{elemam2013anonymizing}.
 
-Discutimos todo el tiempo si $P = NP$~\cite{p-np}. Este problema es interesante
-porque \ldots (es divertido?). Mi aporte es que logro resolver esta duda.
-Finalmente, lograremos demostrar que el Algoritmo~\ref{alg:1} que es P, es
-igual al algoritmo~\ref{alg:2} que es NP\@. Gracias.
+No obstante, la experiencia práctica ha revelado que estas metodologías
+mantienen vulnerabilidades
+significativas~\cite{aol_reid,netflix_reid,nyc_taxi_reid,latanya_reid,Homer2008}.
+Diversos estudios sobre estos casos han evidenciado la posibilidad de recuperar
+información personal a partir de datos supuestamente ``anonimizados''.
+Frecuentemente se considera que los datos consolidados o agregados ofrecen
+protección inherente de la privacidad, pero esta suposición no siempre se
+sostiene. La Oficina del Censo de Estados Unidos
+\cite{garfinkel2018understanding} ha documentado cómo las estadísticas
+agrupadas, cuando poseen suficiente granularidad, pueden emplearse para deducir
+información individual con notable exactitud, cuestionando así numerosas
+prácticas actuales de divulgación de datos.
 
-\section{Contribuciones}
-~\label{cap:intro:sec:contributions}
+En otro tipo de publicaciones, se ha señalado que la anonimización tradicional
+se sustenta en falsas promesas~\cite{myshadow2025}. Se tiende a asumir que
+eliminar identificadores directos o publicar datos únicamente en forma agregada
+basta para preservar la privacidad. Sin embargo, la posibilidad de cruzar estos
+datos con fuentes externas y el creciente acceso a información pública hacen
+que dichas protecciones puedan ser fácilmente vulneradas.
 
-En esta tesina lograré probar que $P = NP$ mediante \ldots
+Esta tesina pretende destacar una categoría de riesgo frecuentemente
+subestimada: aquel que se genera cuando se divulgan atributos aparentemente
+benignos (como características contextuales o generales) en publicaciones de
+datos agregados. Desarrollaremos un algoritmo automatizado para generar
+ejemplos donde la divulgación de estos atributos, en conjunto con los datos
+agregados, puede llevar a la desanonimización de información sensible.
+
+\section{Objetivos del trabajo}
+~\label{cap:intro:sec:objetives}
+
+Nuestro objetivo es desarrollar un enfoque capaz de revelar cómo ciertos
+resúmenes estadísticos pueden poner en riesgo la privacidad de los datos
+sensibles. Para ello, nos proponemos:
+
+\begin{enumerate}
+	\item Diseñar un algoritmo que, a partir de una tabla con un atributo visible y otro
+	      numérico sensible, genere automáticamente promedios (o sumas) y nuevos
+	      atributos visibles, de forma que los valores sensibles puedan llegar a
+	      inferirse con precisión.
+	\item Formular el problema desde un punto de vista matemático, identificando
+	      ecuaciones linealmente independientes sobre el atributo sensible.
+
+	      % Explorar y aprovechar la conexión teórica con las matrices de Hadamard, para comprender los límites fundamentales de nuestro enfoque.
+
+	\item Desarrollar heurísticas que reduzcan al mínimo el número de atributos
+	      adicionales necesarios, manteniendo las tablas generadas lo más realistas
+	      posible.
+	\item Diseñar técnicas para ocultar registros vulnerables dentro de tablas más
+	      grandes con datos no sensibles, dificultando la detección de riesgos de
+	      privacidad en contextos reales.
+	\item Implementar una herramienta práctica que automatice la generación de tablas y
+	      agregados, facilitando el análisis y la demostración de estos riesgos de forma
+	      accesible y reproducible.
+\end{enumerate}
 
 \section{Organización del trabajo}
 ~\label{cap:intro:sec:outline}
 
 \begin{itemize}
-	\item En el \textbf{Capítulo~\ref{cap:art}}, presentaré \ldots ;
+	\item En el \textbf{Capítulo~\ref{cap:art}}, revisaré el estado del arte relacionado
+	      con los riesgos de privacidad en la publicación de datos agregados, destacando
+	      estudios previos y enfoques relevantes en este campo;
 
-	\item En el \textbf{Capítulo~\ref{cap:approach}}, extenderé y explicaré en detalle
-	      los métodos de esta tesina \ldots ;
+	\item En el \textbf{Capítulo~\ref{cap:background}}, presentaré los antecedentes
+	      teóricos necesarios para comprender los fundamentos matemáticos que sustentan
+	      este trabajo. Esto incluirá una revisión de conceptos clave en álgebra lineal;
 
-	\item En el \textbf{Capítulo~\ref{cap:results}}, presentaré mis resultados y
-	      conseguidos \ldots;
+	\item En el \textbf{Capítulo~\ref{cap:generating_vulnerables_tables}}, describiré el
+	      enfoque propuesto para generar tablas vulnerables, detallando el algoritmo
+	      desarrollado;
+
+	\item En el \textbf{Capítulo~\ref{cap:optimization}}, discutiré las optimizaciones y
+	      heurísticas implementadas para la generación de tablas más realistas,
+	      minimizando el número de atributos o ocultar los registros vulnerables dentro
+	      de registro no sensibles;
+
+	\item En el \textbf{Capítulo~\ref{cap:hadamard}}, exploraré la conexión teórica entre
+	      nuestro enfoque y las matrices de Hadamard, analizando sus implicancias y como
+	      podemos utilizar esta conexión para escalar nuestro enfoque;
+
+	\item En el \textbf{Capítulo~\ref{cap:results}}, presentaré los experimentos
+	      realizados para evaluar la efectividad del enfoque propuesto, incluyendo
+	      resultados y análisis de los mismos;
 
 	\item Finalmente, en el \textbf{Capítulo~\ref{cap:conclusions}}, concluyo con un
 	      resumen de los aportes realizados en esta tesina, menciono las implicancias de

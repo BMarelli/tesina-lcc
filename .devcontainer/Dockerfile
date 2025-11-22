@@ -7,6 +7,15 @@ RUN apt-get update \
   wget \
   git \
   build-essential \
+  texlive-xetex \
+	zathura \
+	latexmk \
+	texlive-luatex \
+	texlive-science \
+	texlive-extra-utils \
+	texlive-bibtex-extra \
+  python3-pygments \
   biber \
-  chktex \
+	texlive-fonts-extra \
+	chktex \
   && apt-get clean -y
