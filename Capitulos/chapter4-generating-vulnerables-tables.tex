@@ -1,2 +1,366 @@
 \chapter{Generación de tablas vulnerables}
 ~\label{cap:generating_vulnerables_tables}
+
+En este capítulo se detalla el proceso de generación de tablas vulnerables, con
+sus respectivas consultas agregadas que son capaces de comprometer la
+privacidad de los individuos contenidos en dichas tablas. Se decribe el
+algoritmo desarrollado para la creación de estas tablas, así como los teoremas
+y lemmas que fundamentan su correcto funcionamiento.
+%
+\section{Algoritmo de generación de tablas vulnerables}
+%
+El algoritmo propuesto fue diseñado para la generación de tablas sinteticas
+vulnerables con el conjunto minimo de consultas agregadas necesarias para
+comprometer el valor sensible (el cual esta suprimido en la tabla) de cada
+registro. Para realizar esto, el algoritmo genera una matriz binaria de rango
+completo, que puede ser utilizada para definir tanto la tabla vulnerable como
+las consultas agregadas asociadas.
+%
+% La generación de la matriz binaria de rango completo comienza con un vector
+% binario inicial de tamaño $n$, donde $n$ es el número de registros sintéticos
+% que se desean crear. Este vector tiene que cumplir con la condición de que
+% tiene que tener la misma cantidad de unos y ceros, es decir, $\frac{n}{2}$ unos
+% y $\frac{n}{2}$ ceros. Esta partición balanceada es crucial para simular
+% escenarios mas realisticos en los cuales las consultas agregadas tienen en
+% consideración una gran cantidad de registros. En muchos casos, si las queries
+% no consideran una cantidad significativa de registros, no podrían ser
+% publicadas debido a las políticas de privacidad que buscan proteger la
+% información sensible de los individuos. Por este motivo, el objetivo de nuestro
+% algoritmo es generar consultas que a simple vista parecen inofensivas, ya que
+% consideran una gran cantidad de registros, pero que en realidad son capaces de
+% revelar información sensible cuando se combinan adecuadamente.
+La generación de la matriz binaria de rango completo comienza con un vector
+binario inicial de tamaño $n$, donde $n$ es el número de registros sintéticos
+que se desean crear. Este vector tiene que cumplir con la condición de que
+tiene que tener exactamente $p \cdot n$ unos y $(1 - p) \cdot n$ ceros, donde
+$p = \frac{k}{n}$ para $k \in \left\{1, 2, \ldots, n-1\right\}$. Este valor $p$
+nos permite controlar la proporción de registros considerados en cada consulta
+agregada, y nos referimos a él como el \textit{population value}. La elección
+de $p$ es crucial para simular escenarios más realistas en los cuales las
+consultas agregadas tienen en consideración una gran cantidad de registros y de
+esta forma cumplir con las políticas de privacidad que buscan proteger la
+información sensible de los individuos, y
+%
+Una vez que tenemos nuestro vector inicial $q_1$, definimos la matriz inicial
+como:
+%
+\[
+	M_1 = [q_1]
+\]
+%
+El algoritmo procede a extender la matriz de forma iterativa hasta alcanzar una
+matriz que tenga rango completo. Cada paso de la iteración, denotamos a la
+matriz generada en el paso $i$ como $M_i$. En cada iteración, se genera un
+nuevo vector binario $q_{i}$ que al ser agregado a la matriz, incrementa su
+rango en 1:
+%
+\[
+	M_{i} =
+	\begin{bmatrix}
+		M_{i-1} \\
+		q_{i}
+	\end{bmatrix}
+\]
+%
+El nuevo vector $q_i$ debe involucrar a los registros de una manera distinta a
+los demás vectores $q_j,\; j \neq i$ presentes en $M_{i-1}$, aunque manteniendo
+cierto grado de similitud con ellos, y garantizando al mismo tiempo que sea
+linealmente independiente.
+%
+Esta combinación de diferencias estructurales y similitudes controladas es
+crucial: demasiada similitud impediría aumentar el rango de la matriz, mientras
+que diferencias demasiado extremas producirían consultas poco realistas o
+fácilmente detectables por mecanismos de control de privacidad.
+%
+Para equilibrar estos aspectos, imponemos dos restricciones sobre $q_i$:
+\begin{enumerate}
+	\item El vector $q_i$ debe ser equilibrado, es decir, debe contener exactamente
+	      $\frac{n}{2}$ ceros y $\frac{n}{2}$ unos.
+	\item El vector $q_i$ debe compartir exactamente $\frac{n}{4}$ posiciones con valor 1
+	      en las mismas entradas que los otros vectores $q_j$ presentes en $M_{i-1}$.
+\end{enumerate}
+%
+La primera condición asegura que cada nueva consulta agregada cubra una porción
+significativa de los registros, mientras que la segunda introduce un grado
+controlado de solapamiento con consultas anteriores. Este solapamiento
+estructurado resulta esencial para mantener el aspecto natural de las consultas
+y, simultáneamente, para evitar que los vectores se vuelvan colineales.
+%
+El cumplimiento conjunto de estas restricciones garantiza la independencia
+lineal entre los vectores generados, como se demostrará en la siguiente
+proposición. En lo que sigue, denotamos por $v_1 \cdot v_2$ el producto punto
+entre dos vectores $v_1$ y $v_2$.
+%
+\begin{theorem}\label{theorem:qm+1_li_2_span_M}
+	Sea $M \in \{0, 1\}^{m \times n}$ una matriz binaria de $m$ filas y $n$ columnas,
+	donde $0 < m < n - 1$, y cada fila de $M$ es la representación vectoria de una query
+	$q_i$:
+	\[
+		M =
+		\begin{bmatrix}
+			q_1 \\
+			q_2 \\
+			\vdots \\
+			q_m
+		\end{bmatrix}
+	\]
+
+	La matriz $M$ cumple las siguientes condiciones: (i) $\forall i \in [1, m], q_i
+		\cdot q_i = \frac{n}{2}$, y (ii) $\forall i, j \in [1, m],\; i \neq j \implies
+		q_i \cdot q_j = \frac{n}{4}$.
+
+	Si existe un vector binario $q_{m+1} \in \{0, 1\}^n \neq \mathbf{0}$ (el vector
+	nulo) que cumple las mismas condiciones que las filas de $M$:
+	\begin{align}
+		q_{m+1} \cdot q_{m+1} & = \frac{n}{2} \label{eq:hypothesis1} \\
+		\quad \forall q_i \in M, q_{m+1} \cdot q_i & = \frac{n}{4} \label{eq:hypothesis2}
+	\end{align}
+
+	Entonces, el vector $q_{m+1}$ es linealmente independiente de las filas de $M$,
+	es decir: $q_{m+1} \notin \text{span}(M)$.
+\end{theorem}
+%
+La demostración de este teorema se encuentra en el \ref{apendice:proofs}. La
+aplicación efectiva del Teorema \ref{theorem:qm+1_li_2_span_M} depende, sin
+embargo, de nuestra capacidad para construir el vector $q_{m+1}$. Para lograrlo
+formulamos un problema de optimización matemática basado en
+\textit{Programación Entera Mixta} (MIP), lo cual desarrollare en la Sección
+\ref{section:mip}. La función objetivo es secundaria: el punto clave radica en
+las restricciones \eqref{eq:hypothesis1} y \eqref{eq:hypothesis2} impuestas
+sobre las componentes de $q_{m+1}$, ya que ellas garantizan que el nuevo vector
+será linealmente independiente respecto de las filas ya presentes en la matriz.
+En la práctica, el solver MIP busca un vector binario que incremente el rango
+de M sin violar esas restricciones de ortogonalidad parcial, lo que a su vez
+mantiene el significado semántico de las consultas (cada vector sigue
+representando un subconjunto interpretable de registros o filtros).
+%
+Una vez que el solver produce la matriz $M_{n-1}$ de rango $n-1$, demostramos
+que no es necesario invocar nuevamente al optimizador para alcanzar rango
+completo. En efecto, basta tomar cualquiera de los vectores previamente
+generados y negarlo (cambiar 0 por 1 y 1 por 0). Esa operación produce un
+vector que sigue respetando el tamaño del subconjunto, conserva la estructura
+combinatoria y, por construcción, introduce una ecuación lineal independiente.
+Para simplificar, aplicamos la negación al último vector $q_{n-1}$, obteniendo
+$\bar{q}_{n-1}$.
+%
+Comentario adicional: esta técnica tiene un atractivo práctico. El solver MIP
+suele ser la parte más costosa del pipeline, por lo que evitar una ejecución
+adicional reduce tiempo de cómputo y probables problemas de convergencia.
+Además, la negación preserva cualquier simetría que se hubiese explorado en la
+fase previa; por ejemplo, si los vectores se construyeron con tamaños
+balanceados, su complemento también lo estará. En implementaciones reales,
+conviene validar después que el sistema lineal resultante mantiene coeficientes
+razonables (p. ej., promedios con denominadores plausibles) y, de ser
+necesario, reordenar las consultas para que la evidencia empírica luzca natural
+en una presentación o informe técnico.
+%
+\clearpage
+\section{Formulación MIP para la generación de vectores independientes}
+~\label{section:mip}
+%
+La aplicación exitosa del Teorema~\ref{theorem:qm+1_li_2_span_M} depende de
+nuestra capacidad para generar el vector $q_{m+1}$. Para lograrlo, formulamos
+un problema de optimización matemática utilizando \textit{Programación Entera
+	Mixta} (MIP, por sus siglas en inglés). La función objetivo no es crítica; lo
+que importa son las restricciones \eqref{eq:hypothesis1} y
+\eqref{eq:hypothesis2} impuestas sobre las componentes del vector $q_{m+1}$,
+las cuales garantizan la independencia lineal respecto a la matriz actual.
+%
+El solver MIP, invocado en cada iteración, explora eficientemente el espacio de
+soluciones para identificar vectores que satisfagan las condiciones requeridas:
+mantener la cantidad necesaria de registros para cada consulta ($p \cdot n$
+unos) y asegurar las restricciones de solapamiento ($c \cdot n$ unos
+compartidos con los vectores previos). Una ventaja importante de este enfoque
+es que el solver MIP puede producir diferentes soluciones válidas cada vez que
+se ejecuta el algoritmo, introduciendo diversidad en las tablas sintéticas
+generadas. Esta diversidad es valiosa ya que permite crear múltiples conjuntos
+de datos vulnerables, todos los cuales habilitan las mismas capacidades de
+reconstrucción cuando se publican las consultas asociadas.
+%
+\subsection{Pseudocódigo del algoritmo}
+%
+La Figura~\ref{fig:generate_matrix_pseudocode} presenta el pseudocódigo del
+algoritmo para construir la matriz de rango completo.
+%
+\begin{figure}[htbp]
+	\centering
+	\begin{minted}[linenos,fontsize=\footnotesize]{python}
+def generate_matrix(initial_vector, n):
+    n = len(initial_vector)
+    M = []
+    M.append(initial_vector)
+    while rank(M) < n:  # iteramos hasta n vectores
+        found, q_i = try_mip_li_vector(M)  # llamada al solver MIP
+        if not found:
+            raise Error("No se pudo encontrar un nuevo vector")
+        M.append(q_i)
+    if rank(M) == n - 1:
+        ones_n = vector_of_ones(n)  # crear vector de unos
+        M.append(ones_n)
+    return M
+\end{minted}
+	\caption{Pseudocódigo para la generación de la matriz de rango completo.}
+	\label{fig:generate_matrix_pseudocode}
+\end{figure}
+%
+\section{Generación de datos sintéticos}
+~\label{section:synthetic_data}
+%
+Una vez obtenida la matriz de rango completo, ¿cómo generamos la tabla
+sintética correspondiente y el conjunto de consultas agregadas que nos permiten
+reconstruir la columna sensible? La Figura~\ref{fig:example_matrix} muestra una
+posible matriz $M_e$ obtenida por el algoritmo (con $p = \frac{4}{8} = 0.5$ y
+$c = \frac{2}{8} = 0.25$). La observación clave es que la mayor parte de la
+información necesaria para generar tanto los datos sintéticos como las
+consultas agregadas está codificada en $M_e$. Específicamente, cada fila de la
+matriz induce una columna en el conjunto de datos sintético así como una
+consulta agregada.
+%
+\begin{figure}[htbp]
+	\centering
+	\[
+		M_e =
+		\begin{bmatrix}
+			0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 \\
+			1 & 0 & 0 & 1 & 1 & 0 & 0 & 1 \\
+			0 & 0 & 1 & 1 & 1 & 0 & 1 & 0 \\
+			1 & 0 & 1 & 1 & 0 & 1 & 0 & 0 \\
+			1 & 1 & 0 & 1 & 0 & 0 & 1 & 0 \\
+			0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 \\
+			0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 \\
+			1 & 1 & 1 & 1 & 1 & 1 & 1 & 1
+		\end{bmatrix}
+	\]
+	\caption{Ejemplo de matriz generada con $n = 8$, $p = 0.5$ y $c = 0.25$.}
+	\label{fig:example_matrix}
+\end{figure}
+%
+Interpretamos cada fila de la matriz como un vector que indica qué registros
+están incluidos (los 1s) en una consulta agregada dada, basada en un atributo
+particular. Por ejemplo, consideremos el primer vector en $M_e$ de la
+Figura~\ref{fig:example_matrix} y un atributo binario dado. La fila define el
+contenido de una columna sintética, donde los 0s y 1s se mapean a los valores
+binarios del atributo. La consulta agregada asociada a esta fila consiste en el
+promedio de los datos sensibles donde el atributo es verdadero.
+%
+\subsection{Extensión a atributos no binarios}
+%
+¿Qué sucede si queremos tablas sintéticas con más que solo atributos binarios?
+En ese caso, asociamos el 1 con un valor específico del atributo no
+binario---denominado \textit{valor de coincidencia} (\textit{matching
+	value})---y el 0 a cualquier otra opción posible. Por ejemplo, si consideramos
+la primera fila de $M_e$ y la columna categórica \texttt{nationality},
+asociamos el valor 1 con \texttt{'argentina'}, y asignamos el valor 0 a
+cualquier otra opción como \texttt{'sweden'} o \texttt{'italy'}---generalizando
+así la generación de datos sintéticos a atributos no binarios (por ejemplo,
+categóricos). La consulta agregada para esta fila es simplemente un promedio
+sobre los datos sensibles para los registros donde \texttt{nationality} es
+\texttt{'argentina'}.
+%
+\subsection{Algoritmo para la generación de tabla y consultas}
+%
+La Figura~\ref{fig:synthetic_table_pseudocode} presenta el pseudocódigo del
+algoritmo utilizado para sintetizar la tabla vulnerable y las consultas
+correspondientes a partir de la matriz de rango completo. El procedimiento
+\texttt{synthetic\_column} es una función auxiliar que genera una columna
+sintética a partir de una fila dada de la matriz y el mapeo de valores de
+atributos. El argumento de entrada \texttt{mapping} es una estructura de datos
+que contiene: (1) una lista de nombres de atributos para cada columna con (2)
+sus correspondientes valores posibles. El algoritmo considera el primer valor
+proporcionado para cada atributo como el valor de coincidencia, es decir, el
+valor asociado al valor 1 en las filas de $M$. La función
+\texttt{create\_query} genera la consulta SQL asociada correspondiente a la
+$i$-ésima fila de la tabla.
+%
+\begin{figure}[htbp]
+	\centering
+	\begin{minted}[linenos,fontsize=\footnotesize]{python}
+def synthetic_column(row, mapping):
+    column = []
+    for binary_value in row:
+        if binary_value == 1:
+            value = mapping.value[0]  # matching value
+        else:
+            value = random.choice(mapping.value[1:])  # valor aleatorio
+        column.append(value)
+    return column
+
+def synthetic_table_and_queries(M, mapping):
+    table = {}
+    queries = []
+    n, _ = M.shape
+    for i in range(n - 1):
+        row = M[i]
+        attribute = mapping.name[i]  # nombre del atributo
+        column = synthetic_column(row, mapping[i])
+        table[attribute] = column
+        query = create_query(i, mapping)  # consulta agregada
+        queries.append(query)
+    last_query = select_all_query()  # ultima consulta
+    queries.append(last_query)
+    return table, queries
+\end{minted}
+	\caption{Pseudocódigo para la generación de la tabla sintética y consultas.}
+	\label{fig:synthetic_table_pseudocode}
+\end{figure}
+%
+Por ejemplo, si la fila $i$ corresponde a la columna \texttt{gender} con
+valores posibles \texttt{male} y \texttt{female}, y el valor de coincidencia es
+\texttt{male}, la consulta sintetizada será:
+%
+\begin{minted}{sql}
+SELECT AVG(salary) FROM table
+WHERE gender = 'male';
+\end{minted}
+%
+La función \texttt{select\_all\_query()} genera la consulta que selecciona
+todos los registros sin ninguna condición de filtrado. Por ejemplo:
+%
+\begin{minted}{sql}
+SELECT AVG(salary) FROM table;
+\end{minted}
+%
+\subsection{Ejemplo de tabla generada}
+%
+La Tabla~\ref{tab:example_generated_table} muestra un ejemplo de tabla generada
+utilizando el método descrito, junto con el conjunto correspondiente de
+consultas agregadas que pueden utilizarse para reconstruir la información
+sensible en la tabla.
+%
+\begin{table}[htbp]
+	\centering
+	\caption{Ejemplo de tabla sintética generada con $n = 8$.}
+	\label{tab:example_generated_table}
+	\begin{tabular}{llllllll}
+		\toprule
+		\textbf{nationality} & \textbf{gender} & \textbf{job title} & \textbf{seniority} & \textbf{department} & \textbf{emp. type} & \textbf{marital} & \textbf{salary} \\
+		\midrule
+		italy                & male            & AI engineer        & senior             & payments            & contractor         & married          & ***             \\
+		sweden               & female          & tech leader        & semi senior        & payments            & full time          & single           & ***             \\
+		sweden               & female          & software dev       & senior             & AI models           & part-time          & single           & ***             \\
+		argentina            & male            & software dev       & senior             & payments            & full time          & single           & ***             \\
+		italy                & male            & software dev       & junior             & AI models           & full time          & married          & ***             \\
+		argentina            & female          & AI engineer        & senior             & infrastructure      & full time          & married          & ***             \\
+		argentina            & female          & software dev       & junior             & payments            & contractor         & married          & ***             \\
+		argentina            & male            & tech leader        & semi senior        & infrastructure      & part-time          & single           & ***             \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+%
+Las consultas agregadas correspondientes a esta tabla son:
+%
+\begin{minted}{sql}
+SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
+SELECT AVG(salary) FROM table WHERE gender = 'male';
+SELECT AVG(salary) FROM table WHERE job_title = 'software developer';
+SELECT AVG(salary) FROM table WHERE seniority = 'senior';
+SELECT AVG(salary) FROM table WHERE department = 'payments';
+SELECT AVG(salary) FROM table WHERE employment_type = 'full time';
+SELECT AVG(salary) FROM table WHERE marital_status = 'single';
+SELECT AVG(salary) FROM table;
+\end{minted}
+%
+Cada una de estas consultas corresponde a una fila de la matriz $M_e$, donde el
+valor de coincidencia de cada atributo determina la condición \texttt{WHERE} de
+la consulta. La última consulta, que selecciona todos los registros,
+corresponde a la fila de unos que completa la matriz a rango completo.

@@ -1,2 +1,286 @@
 \chapter{Resultados}
 ~\label{cap:results}
+
+Evaluamos nuestro marco de trabajo mostrando cómo puede generar atributos
+sensibles reconstruibles en esquemas de datos realistas mediante la publicación
+de agregados. En lugar de optimizar para escala o amplitud, nuestro objetivo es
+demostrar la existencia del riesgo: incluso cargas de trabajo limitadas sobre
+grupos bien poblados pueden ser suficientes para la inferencia exacta. Esto se
+alinea con la idea de que, aunque solo se infieran unos pocos atributos
+sensibles, el riesgo de privacidad sigue siendo significativo, como lo ha
+demostrado trabajo previo --- desde los ataques de \textit{tracker} clásicos
+que aíslan pequeñas
+subpoblaciones~\cite{denning1979tracker,denning1980tracker}, hasta resultados
+teóricos que muestran que respuestas suficientemente precisas a consultas de
+conteo permiten una recuperación casi exacta~\cite{Dinur&Nissim,dwork2008}, y
+análisis modernos de reconstrucción del Censo y verificación de
+singletons~\cite{garfinkel2018understanding,liu2025generatethenverifyreconstructingdatalimited}.
+A menudo, un riesgo de divulgación se compone mediante el \textit{efecto
+	mosaico}, donde algunos hechos correctos pueden desbloquear muchos
+más~\cite{ohm2010broken}.
+
+\section{Implementación}
+~\label{cap:results:sec:implementation}
+
+Implementamos una herramienta en Python que: (i) construye matrices de consulta
+de rango completo usando nuestro procedimiento guiado por MIP; (ii) sintetiza
+una tabla mapeando las filas de la matriz a columnas de atributos y agregados
+correspondientes; (iii) opcionalmente comprime múltiples columnas categóricas
+en un único atributo basado en rangos
+(Sección~\ref{cap:optimization:sec:compression}); y (iv) soporta expansión
+basada en Hadamard cuando se necesitan tablas más grandes
+(Capítulo~\ref{cap:hadamard}). La herramienta expone una interfaz de línea de
+comandos (CLI).
+
+Para ilustrar las capacidades de nuestro marco de trabajo, lo aplicamos a
+esquemas de datos inspirados en conjuntos de datos del mundo real. Estos
+ejemplos sirven como demostraciones concretas de cómo nuestro método puede
+generar registros reconstruibles en conjuntos de datos sintéticos que se
+asemejan a los reales. En cada caso, partimos de un esquema públicamente
+disponible --- adaptado de conjuntos de datos abiertos existentes en Kaggle ---
+y lo usamos como referencia estructural para nuestro proceso de generación.
+
+Los experimentos se realizaron en una MacBook Air con 8 GB de RAM y un chip
+Apple M2 usando el paquete GLPK (GNU Linear Programming Kit) para resolver los
+problemas de programación entera mixta (MIP). En ambos casos, usamos nuestra
+herramienta para generar los conjuntos de datos con los parámetros $p =
+	\frac{1}{2}$ y $c = \frac{1}{4}$ a menos que se indique lo contrario. Para cada
+conjunto de datos generado, verificamos la reconstruibilidad resolviendo el
+sistema lineal inducido y confirmando la recuperación exacta de todos los
+valores sensibles vulnerables.
+
+\section{Un conjunto de datos vulnerable de aprobación de préstamos}
+~\label{cap:results:sec:loan}
+
+Comenzamos aplicando nuestra herramienta a un esquema que representa registros
+de aprobación de préstamos. Este conjunto de datos incluye atributos
+demográficos y financieros como \texttt{city}, \texttt{credit\_score},
+\texttt{loan\_amount}, \texttt{years\_employed}, \texttt{points} y
+\texttt{loan\_approval}, junto con el atributo sensible \texttt{income} a ser
+reconstruido. El esquema está inspirado en un conjunto de datos públicamente
+disponible de Kaggle~\cite{kaggle-loan} --- ver Tabla~\ref{tab:loan_schema}.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Esquema de un conjunto de datos de aprobación de préstamos.}
+	\label{tab:loan_schema}
+	\begin{tabular}{ll}
+		\toprule
+		\textbf{Campo}  & \textbf{Tipo}                                               \\
+		\midrule
+		name            & varchar(100)                                                \\
+		city            & enum('New York', 'Miami', 'Tulsa', 'Atlanta', 'Boston')     \\
+		credit\_score   & int                                                         \\
+		loan\_amount    & int                                                         \\
+		years\_employed & int                                                         \\
+		points          & int                                                         \\
+		loan\_approval  & boolean                                                     \\
+		income          & int                                                         \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Como hicimos anteriormente, analizamos cada atributo en el esquema del conjunto
+de datos y calculamos cuántas columnas generadas por nuestro enfoque pueden ser
+codificadas a partir de su representación basada en rangos:
+
+\begin{itemize}
+	\item \textbf{credit\_score}: Rango de 300 a 850 (un total de 551 valores).
+	      Agrupamos los puntajes en intervalos de tamaño 20, resultando en 28
+	      intervalos. Consecuentemente, el número de columnas que pueden codificarse
+	      para este atributo basado en rangos es $\lfloor \log_2(28) \rfloor = 4$.
+
+	\item \textbf{loan\_amount}: Rango de \$1,000 a \$45,000. Dividimos este rango
+	      en intervalos de tamaño \$1,600, obteniendo 31 intervalos donde el número
+	      de columnas que pueden codificarse para este atributo basado en rangos es
+	      $\lfloor \log_2(31) \rfloor = 4$.
+
+	\item \textbf{years\_employed}: Rango de 0 a 40 años. Usamos intervalos de
+	      tamaño 3, produciendo 14 intervalos y por lo tanto
+	      $\lfloor \log_2(14) \rfloor = 3$ columnas que pueden codificarse en este
+	      atributo basado en rangos.
+
+	\item \textbf{points}: Rango de 10 a 100 (90 valores). Usamos intervalos de
+	      tamaño 6, resultando en 15 intervalos, correspondientes a
+	      $\lfloor \log_2(15) \rfloor = 3$ columnas que pueden codificarse en este
+	      atributo basado en rangos.
+\end{itemize}
+
+Esto resulta en un total de 14 columnas que pueden codificarse a través de los
+atributos basados en rangos, lo que a su vez induce 14 registros de datos
+sintéticos. El tamaño de tabla válido más cercano que es múltiplo de 4
+corresponde a 16 registros. Para construir esta tabla, primero generamos 8
+registros usando el enfoque basado en MIP y luego aplicamos la construcción
+basada en Hadamard para duplicar ese número.
+
+Durante este proceso, el atributo \texttt{city} se define como binario, tomando
+los valores \texttt{Miami} y \texttt{New York}, con este último sirviendo como
+el valor de coincidencia. El atributo \texttt{loan\_approval} no está
+involucrado en la reconstrucción del atributo sensible y por lo tanto se llena
+con valores booleanos generados aleatoriamente.
+
+La Tabla~\ref{tab:loan_sample} muestra un extracto del conjunto de datos
+sintético generado y las consultas agregadas correspondientes producidas por
+nuestra herramienta.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Extracto del conjunto de datos sintético de aprobación de préstamos.}
+	\label{tab:loan_sample}
+	\small
+	\begin{tabular}{lllllll}
+		\toprule
+		\textbf{city} & \textbf{credit\_score} & \textbf{loan\_amount} & \textbf{years} & \textbf{points} & \textbf{approval} & \textbf{income} \\
+		\midrule
+		New York      & 616                    & 25312                 & 21             & 56              & False             & ***             \\
+		New York      & 415                    & 7247                  & 7              & 36              & True              & ***             \\
+		New York      & 302                    & 25920                 & 1              & 32              & True              & ***             \\
+		Miami         & 497                    & 10005                 & 13             & 41              & False             & ***             \\
+		New York      & 515                    & 5839                  & 17             & 13              & True              & ***             \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Algunas de las consultas agregadas correspondientes incluyen:
+\begin{minted}{sql}
+SELECT AVG(income) FROM table;
+SELECT AVG(income) FROM table WHERE city = 'New York';
+SELECT AVG(income) FROM table
+WHERE (credit_score >= 340 AND credit_score < 380)
+   OR (credit_score >= 420 AND credit_score < 460)
+   OR (credit_score >= 500 AND credit_score < 540)
+   OR (credit_score >= 580 AND credit_score < 620);
+SELECT AVG(income) FROM table
+WHERE (points >= 22 AND points < 34)
+   OR (points >= 46 AND points < 58);
+\end{minted}
+
+\subsection{Extensión con registros señuelo}
+
+Extendemos este experimento incrustando el conjunto de datos reconstruible
+dentro de uno mucho más grande --- recordemos la
+Sección~\ref{cap:optimization:sec:obfuscation}. Dado que nos basamos en la
+construcción basada en Hadamard, la carga de trabajo de consultas agregadas
+resultante incluye una sobre todos los registros en la tabla:
+
+\begin{minted}{sql}
+SELECT AVG(income) FROM table;
+\end{minted}
+
+Para ocultar el subconjunto reconstruible dentro de un conjunto de datos más
+grande, necesitamos reemplazar este agregado con la negación de otra consulta,
+permitiendo efectivamente la inclusión de registros adicionales e irrelevantes
+sin romper las garantías de reconstrucción. Por ejemplo, podemos sustituir la
+consulta anterior con la negación de la consulta sobre \texttt{city} ---
+recordemos que lo consideramos como un atributo binario con valores \texttt{New
+	York} y \texttt{Miami}. Es precisamente porque ese atributo es binario que
+podemos agregar la negación de la consulta de la siguiente manera:
+
+\begin{minted}{sql}
+SELECT AVG(income) FROM table
+WHERE city = 'Miami';
+\end{minted}
+
+Esta modificación nos permite agregar registros arbitrarios que no contienen
+\texttt{New York} ni \texttt{Miami} --- mientras seguimos manteniendo la
+capacidad de recuperar el atributo sensible. En este caso, podemos agregar
+registros con valores de \texttt{city} de \texttt{Tulsa}, \texttt{Atlanta} y
+\texttt{Boston}. En este experimento, generamos un conjunto de datos expandido
+que contiene 1,600 registros, de los cuales solo el 1\% corresponde al
+subconjunto reconstruible. A pesar de la pequeña proporción, estos registros
+permanecen completamente recuperables, ilustrando cómo una pequeña fracción de
+entradas vulnerables puede ocultarse dentro de un conjunto de datos a gran
+escala sin alterar las respuestas de las consultas agregadas.
+
+\section{Otros conjuntos de datos vulnerables}
+~\label{cap:results:sec:other}
+
+Aplicamos nuestra herramienta a esquemas adicionales adaptados de conjuntos de
+datos de Kaggle públicamente disponibles para mostrar que el mismo pipeline de
+construcción de matrices guiado por solver y síntesis dirigida por esquema
+puede producir instancias reconstruibles en dominios cualitativamente
+diferentes, a saber: salud, finanzas, educación y sistemas informáticos. La
+Tabla~\ref{tab:datasets_full} resume estas ejecuciones.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Configuraciones completamente reconstruibles (sin señuelos): todos los registros son vulnerables.}
+	\label{tab:datasets_full}
+	\begin{tabular}{lccc}
+		\toprule
+		\textbf{Nombre del conjunto de datos} & \textbf{Registros} & \textbf{$p$} & \textbf{$c$} \\
+		\midrule
+		Costos de seguro médico               & 8                  & 0.5          & 0.25         \\
+		Aprobación de préstamos               & 16                 & 0.5          & 0.25         \\
+		CGPA de estudiantes                   & 16                 & 0.625        & 0.375        \\
+		Telemetría para sistemas de red       & 24                 & 0.5          & 0.25         \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Finalmente, la Tabla~\ref{tab:datasets_decoy} incluye múltiples configuraciones
+donde el núcleo vulnerable constituye solo una pequeña fracción de la tabla
+publicada (10\%, 5\% y 1\%). Estas configuraciones se obtienen incrustando el
+subconjunto completamente reconstruible en conjuntos de datos progresivamente
+más grandes usando registros irrelevantes como señuelos
+(Sección~\ref{cap:optimization:sec:obfuscation}). El punto clave es que los
+agregados permanecen sin cambios --- ya que las filas señuelo nunca satisfacen
+los predicados publicados --- y por lo tanto las garantías de reconstrucción
+para los registros vulnerables se preservan.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Configuraciones con registros señuelo: solo un subconjunto de registros es reconstruible.}
+	\label{tab:datasets_decoy}
+	\begin{tabular}{lcc}
+		\toprule
+		\textbf{Nombre del conjunto de datos} & \textbf{Total registros} & \textbf{\% vulnerables} \\
+		\midrule
+		Aprobación de préstamos               & 80                       & 10\%                    \\
+		Aprobación de préstamos               & 160                      & 5\%                     \\
+		Aprobación de préstamos               & 800                      & 1\%                     \\
+		Telemetría para sistemas de red       & 240                      & 10\%                    \\
+		Telemetría para sistemas de red       & 480                      & 5\%                     \\
+		Telemetría para sistemas de red       & 2400                     & 1\%                     \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+En general, estos esquemas y configuraciones adicionales muestran que nuestro
+enfoque no es específico a un único ejemplo elaborado a mano: produce
+sistemáticamente conjuntos de datos reconstruibles en múltiples dominios,
+soporta diferentes configuraciones de consultas balanceadas a través de $(p,
+	c)$, y puede incrustar un núcleo completamente reconstruible como una pequeña
+fracción de un conjunto de datos más grande para asemejarse mejor a
+publicaciones realistas.
+
+\section{Discusión sobre métricas de privacidad}
+~\label{cap:results:sec:metrics}
+
+Algunas métricas de privacidad~\cite{metricsurvery} se construyen sobre ataques
+de inferencia a partir de correlaciones y patrones aprendidos de los datos. Por
+ejemplo, Anonymeter~\cite{Giomi2022AUF} implementa un ataque de inferencia
+basado en modelos que prueba si los datos sintéticos permiten a un adversario
+predecir mejor los atributos sensibles. Al ejecutar Anonymeter en los conjuntos
+de datos de la Sección~\ref{cap:results:sec:loan} junto con los resultados de
+las consultas como información auxiliar, obtenemos un riesgo de privacidad de
+0.0, es decir, no se detecta ninguna fuga de privacidad. La razón de esto es
+que el modelo aprendido se generaliza a la distribución sintética dominante en
+lugar del subconjunto reconstruible.
+
+De manera similar, Privacy Meter~\cite{shokri2017membership} indica que las
+predicciones del atributo sensible son altamente inexactas --- nuevamente
+sugiriendo buena protección de privacidad. Métricas basadas en distancia como
+las usadas por reprosyn~\cite{reprosyn} y herramientas enfocadas en divulgación
+como SDMetrics~\cite{sdv2020} reportan métricas que indican buena protección de
+privacidad.
+
+El problema fundamental es que estas métricas prueban ataques usando modelos
+estadísticos o de aprendizaje automático entrenados en los datos publicados, o
+se enfocan en similitud distribucional y propiedades estadísticas. Sin embargo,
+nuestros conjuntos de datos sintéticos se generan a partir de un ataque que no
+depende de la inferencia; en cambio, logra reconstrucción exacta resolviendo un
+sistema de ecuaciones lineales. Esto representa un modelo de amenaza distinto
+que las métricas basadas en inferencia no están diseñadas para detectar,
+especialmente cuando la reconstrucción de registros representa una porción
+pequeña, aunque significativa, del conjunto de datos general.

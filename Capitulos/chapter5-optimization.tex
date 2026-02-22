@@ -1,2 +1,268 @@
 \chapter{Optimizaciones}
 ~\label{cap:optimization}
+
+Como se describió en el capítulo anterior, cada fila de la matriz de rango
+completo generada induce una columna en el conjunto de datos sintético. Este
+fenómeno presenta un desafío cuando se desea generar tablas que reflejen
+conjuntos de datos más realistas, donde es probable que haya más filas
+(registros) que columnas (atributos). De lo contrario, los datos sintéticos
+podrían parecer artificiales, lo que reduce su valor práctico para demostrar
+los riesgos asociados a la desanonimización en presencia de agregados.
+
+En este contexto, proponemos dos heurísticas: una responsable de comprimir
+información de múltiples columnas en una sola, y otra que introduce registros
+irrelevantes. Ambas técnicas preservan las propiedades que permiten la
+desanonimización de datos sensibles.
+
+\section{Compresión de columnas}
+~\label{cap:optimization:sec:compression}
+
+Comenzamos asumiendo que deseamos comprimir $c$ columnas categóricas $C_1,
+	\ldots, C_c$ en un único atributo numérico $Z$. Para cada columna $C_j$,
+consideramos el \textit{valor de coincidencia} $v_j^{\star}$ (es decir, el
+valor correspondiente a un 1 en los vectores de consulta). Para cada registro
+$r$, definimos un vector de bits:
+%
+\[
+	b(r) = (b_1(r), \ldots, b_c(r)) \in \{0, 1\}^c
+\]
+%
+donde:
+%
+\[
+	b_j(r) =
+	\begin{cases}
+		1 & \text{si } C_j(r) = v_j^{\star} \\
+		0 & \text{en caso contrario}
+	\end{cases}
+\]
+%
+Intuitivamente, la función $b$ simplemente registra (por fila) si cada columna
+comprimida toma su valor de coincidencia. Luego, mapeamos cada vector de bits a
+un código entero único en $0, \ldots, 2^c - 1$ utilizando la codificación
+binaria estándar:
+%
+\[
+	\text{code}(r) = \sum_{j=1}^{c} 2^{c-j} \cdot b_j(r)
+\]
+%
+Por ejemplo, si consideramos $c = 3$ con codificación binaria $b_1 b_2 b_3$, el
+código se convierte en:
+%
+\[
+	\text{code}(r) = 4 \cdot b_1(r) + 2 \cdot b_2(r) + b_3(r) \in \{0, \ldots, 7\}
+\]
+%
+El código mapea a uno de los $2^c$ intervalos disjuntos en $Z$. Es decir, dado
+un índice $u \in \{0, \ldots, 2^c - 1\}$ del intervalo disjunto $I_u = [u, u +
+	1)$, entonces el atributo comprimido $Z(r)$ cae dentro de $I_{\text{code}(r)}$.
+Esta ``búsqueda por intervalo'' hace que la codificación sea compatible con
+formatos de publicación comunes que utilizan predicados de rango (por ejemplo,
+ventanas temporales o rangos de edad).
+
+Como ejemplo concreto, supongamos tres columnas a comprimir: \texttt{city},
+\texttt{loan\_approval} y \texttt{points}, con valores de coincidencia
+\texttt{'New York'}, \texttt{true} y \texttt{high}, respectivamente. Si un
+registro coincide con \texttt{city = 'New York'} y \texttt{points = high}, pero
+no con \texttt{loan\_approval = true}, entonces $(b_2, b_1, b_0) = (1, 0, 1)$,
+por lo tanto $\text{code} = 4 \cdot 1 + 2 \cdot 0 + 1 = 5$, y colocamos el
+registro en el intervalo $I_5 = [5, 6)$.
+
+\subsection{Ejemplo de compresión}
+
+Para demostrar nuestra técnica de compresión, la aplicamos a una tabla generada
+con ocho registros. Comprimiremos la información de tres columnas:
+\texttt{seniority}, \texttt{department} y \texttt{employment\_type}, en una
+única columna de marca temporal \texttt{start\_date}. Recordemos que
+\texttt{senior}, \texttt{payments} y \texttt{full time} son los valores de
+coincidencia para \texttt{seniority}, \texttt{department} y
+\texttt{employment\_type}, respectivamente.
+
+El mapeo resultante de la codificación binaria a los intervalos disjuntos se
+muestra en la Tabla~\ref{tab:compression_ranges}.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Compresión de registros en rangos.}
+	\label{tab:compression_ranges}
+	\begin{tabular}{llll}
+		\toprule
+		\textbf{seniority} & \textbf{department}  & \textbf{employment type} & \textbf{range} \\
+		\midrule
+		senior             & payments             & contractor               & (6, 7)         \\
+		semi senior        & payments             & full time                & (3, 4)         \\
+		senior             & AI models            & part-time                & (4, 5)         \\
+		senior             & payments             & full time                & (7, 8)         \\
+		junior             & AI models            & full time                & (1, 2)         \\
+		senior             & infrastructure       & full time                & (5, 6)         \\
+		junior             & payments             & contractor               & (2, 3)         \\
+		semi senior        & infrastructure       & part-time                & (0, 1)         \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Procedemos a generar consultas agregadas que emplean la sentencia \texttt{>=
+	AND <} en SQL para especificar un rango de valores para un atributo dado. Por
+ejemplo, la consulta agregada original de la columna \texttt{department}:
+%
+\begin{minted}{sql}
+SELECT AVG(salary) FROM table
+WHERE department = 'payments';
+\end{minted}
+%
+se transforma en:
+%
+\begin{minted}{sql}
+SELECT AVG(salary) FROM table
+WHERE (range >= 2 AND range < 4)
+   OR (range >= 6 AND range < 8);
+\end{minted}
+%
+La transformación se basa simplemente en identificar el código, y
+posteriormente los rangos, de las codificaciones binarias donde
+\texttt{payment} asume su valor de coincidencia, es decir, codificaciones de la
+forma $b_1 1 b_3$. Obsérvese que la consulta transformada considera exactamente
+los mismos registros que la consulta original asociada con la tabla original,
+preservando así las garantías matemáticas que aseguran la reconstrucción del
+atributo sensible.
+
+Para concluir el ejemplo, definimos un mapeo de valores de rango discretos a
+marcas temporales reales. Interpretamos cada intervalo unitario (por ejemplo,
+$(0, 1)$) como representando una duración temporal fija de seis meses
+comenzando en \texttt{'2020-01-01'}; por ejemplo, el rango $(5, 6)$ corresponde
+al período entre \texttt{'2022-06-01'} y \texttt{'2023-01-01'}. Aplicando este
+mapeo a todos los rangos obtenidos, se obtiene la tabla final comprimida.
+
+\section{Ofuscación del conjunto de datos mediante registros irrelevantes}
+~\label{cap:optimization:sec:obfuscation}
+
+En línea con la creación de conjuntos de datos más realistas, exploramos un
+enfoque que incrusta un conjunto de datos vulnerable dentro de uno más grande.
+Este enfoque ayuda a producir un conjunto de datos más creíble que, aunque no
+es completamente reconstruible, aún permite la reconstrucción parcial de
+información sensible~\cite{liu2025generatethenverifyreconstructingdatalimited}.
+
+Nuestro enfoque consiste en agregar registros irrelevantes (señuelos) que
+preservan las garantías de reconstrucción para los atributos sensibles. Los
+registros irrelevantes pueden generarse aleatoriamente, pero crucialmente no
+deben contener ninguno de los \textit{valores de coincidencia} originales.
+Partiendo de la tabla y las consultas agregadas producidas por el algoritmo
+descrito en el Capítulo~\ref{cap:generating_vulnerables_tables}, agregamos
+señuelos que las consultas agregadas nunca seleccionan. Dado que las consultas
+continúan seleccionando solo los registros originales, los resultados de las
+consultas agregadas permanecen sin cambios, y por lo tanto el ataque de
+reconstrucción sigue siendo factible.
+
+Formalmente, sea $M = [q_1, q_2, \ldots, q_n]^T$ la matriz de consultas, $s$ el
+vector de valores del atributo sensible, y $b$ el vector de resultados de
+consultas agregadas. Como explicamos anteriormente, el proceso de
+reconstrucción está gobernado por el sistema lineal $Ms = b$. Cuando se agregan
+$k$ registros señuelo a la tabla, el conjunto de consultas en $M$ permanece sin
+cambios, mientras que se obtiene un sistema actualizado $M's' = b$, donde $M'$
+toma la siguiente forma:
+%
+\[
+	M' =
+	\begin{bmatrix}
+		0      & \cdots & 0   & q_1 & 0      & \cdots & 0 \\
+		0      & \cdots & 0   & q_2 & 0      & \cdots & 0 \\
+		\vdots & \ddots & \vdots & \vdots & \vdots & \ddots & \vdots \\
+		0      & \cdots & 0   & q_n & 0      & \cdots & 0
+	\end{bmatrix}
+\]
+%
+Los ceros en $M'$ denotan los registros señuelo, que nunca son considerados por
+cada consulta $q_i$. Es fácil ver que el sistema lineal $M's' = b$ se reduce al
+sistema original $Ms = b$, preservando así la reconstrucción del vector
+sensible $s$.
+
+\subsection{Modificación del algoritmo para registros señuelo}
+
+Esta técnica también puede aplicarse a las tablas generadas mediante una ligera
+modificación de nuestro algoritmo original (descrito en el
+Capítulo~\ref{cap:generating_vulnerables_tables}). Sin embargo, para acomodar
+los registros señuelo, necesitamos introducir una pequeña modificación.
+Específicamente, las matrices de rango completo construidas hasta ahora son de
+la forma $M = [q_1, q_2, \ldots, \mathbf{1}_n]^T$, donde hay una consulta que
+involucra a todos los registros, es decir, $\mathbf{1}_n$. Si agregamos
+registros señuelo a la tabla, esta consulta también los considerará, cambiando
+así el resultado agregado e impidiendo la reconstrucción del vector sensible
+$s$.
+
+Para abordar este problema, modificamos la consulta final de modo que sea la
+negación de una de las consultas anteriores (es decir, reemplazando cada 0 por
+un 1 y cada 1 por un 0). Para que la matriz permanezca de rango completo,
+debemos usar los parámetros $p = \frac{1}{2}$ y $c = \frac{1}{4}$ durante su
+generación. Por simplicidad, negamos el último vector, digamos $q_{n-1}$,
+denotado como $\bar{q}_{n-1}$. De esta manera, cuando agregamos registros
+señuelo a la tabla, no serán considerados por ninguna de las consultas en $M$,
+preservando así los resultados agregados y permitiendo la reconstrucción del
+vector sensible $s$, como se muestra en el siguiente teorema.
+
+\begin{theorem}\label{theorem:decoy_fullrank}
+	Dada una matriz $M \in \{0, 1\}^{(n-1) \times n} = [q_1, \ldots, q_{n-1}]^T$
+	construida aplicando repetidamente el Teorema~\ref{theorem:qm+1_li_2_span_M}, usando
+	parámetros $p = \frac{1}{2}$ y $c = \frac{1}{4}$, y
+	%
+	\[
+		M_n =
+		\begin{bmatrix}
+			M_{n-1}       \\
+			\bar{q}_{n-1}
+		\end{bmatrix}
+		=
+		\begin{bmatrix}
+			q_1           \\
+			q_2           \\
+			\vdots        \\
+			q_{n-1}       \\
+			\bar{q}_{n-1}
+		\end{bmatrix}
+	\]
+	%
+	entonces, $M_n$ es de rango completo.
+\end{theorem}
+
+Para demostrar esto, aplicamos dos lemas (las demostraciones se dan en el
+Apéndice~\ref{apendice:proofs}). El primero establece que la negación de un
+vector balanceado $v$ (es decir, uno con exactamente $\frac{n}{2}$ entradas con
+valor 1 y $\frac{n}{2}$ con valor 0) también es balanceado.
+
+\begin{lemma}\label{lemma:negation_balanced}
+	Sea $v \neq \mathbf{0} \in \{0, 1\}^n$ con $v \cdot v = \frac{n}{2}$ un vector
+	que representa una consulta, entonces $\bar{v} \cdot \bar{v} = \frac{n}{2}$.
+\end{lemma}
+
+El segundo lema establece que si $v$ es un vector balanceado que comparte
+exactamente $\frac{n}{4}$ entradas con valor 1 en común con cualquier otro
+vector $q_i$, entonces su negación $\bar{v}$ también compartirá exactamente
+$\frac{n}{4}$ entradas con valor 1 con cada $q_i$.
+
+\begin{lemma}\label{lemma:negation_overlap}
+	Dado $v \neq \mathbf{0} \in \{0, 1\}^n$ con
+	$v \cdot v = \frac{n}{2} \land q_i \cdot v = \frac{n}{4}$, y
+	$q_i \cdot q_i = \frac{n}{2}$, entonces $q_i \cdot \bar{v} = \frac{n}{4}$.
+\end{lemma}
+
+Los lemas anteriores son válidos para matrices creadas usando los valores de $p
+	= \frac{1}{2}$ y $c = \frac{1}{4}$, dado que no es generalmente cierto para
+otros valores. Obsérvese que el solapamiento de 1s entre $\bar{q}_i$ y $q_j$
+podría no ser siempre $c \cdot n$; por ejemplo, con $n = 4$, $p = \frac{3}{4}$
+y $c = \frac{1}{2}$.
+
+\subsection{Ejemplo de ofuscación}
+
+Ilustramos nuestro enfoque con una tabla de ocho registros, donde los
+\textit{valores de coincidencia} son: \texttt{argentina}, \texttt{male},
+\texttt{software developer}, \texttt{senior}, \texttt{payments}, \texttt{full
+	time}, \texttt{single} y \texttt{married}. Estos valores son seleccionados por
+las consultas $q_1, q_2, \ldots, q_n$, respectivamente. Para generar los
+registros irrelevantes, creamos nuevas filas en la tabla que no contienen
+ninguno de los valores de coincidencia en sus respectivas columnas.
+
+Por ejemplo, si los valores de coincidencia para la columna
+\texttt{nationality} son \texttt{argentina}, los registros señuelo podrían
+tener valores como \texttt{sweden}, \texttt{canada} o \texttt{italy} en esa
+columna. De esta manera, las consultas agregadas nunca seleccionarán estos
+registros señuelo, preservando la capacidad de reconstruir los valores
+sensibles de los registros vulnerables originales.

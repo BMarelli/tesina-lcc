@@ -1,31 +1,121 @@
 \chapter{Estado del arte}
 ~\label{cap:art}
-El análisis de riesgos en bases de datos estadísticas ha demostrado que la
-publicación de valores agregados —como promedios o sumas— puede exponer a los
-individuos a riesgos de desanonimización, incluso si los datos han sido
-perturbados o anonimizados. Dos líneas de investigación claves han formalizado
-y demostrado este fenómeno.
 
-El trabajo de Dinur y Nissim \cite{Dinur&Nissim} muestra que, si se responde un
-número polinomial de consultas de suma sobre subconjuntos aleatorios de una
-base de datos binaria con errores aditivos pequeños (de magnitud menor a
-$\sqrt{n}$), donde $n$ es la cantidad de registros que contiene la base de
-datos, es posible reconstruir casi toda la base de datos original mediante un
-algoritmo de reconstrucción eficiente.
+El análisis de riesgos en bases de datos estadísticas ha demostrado que la
+publicación de valores agregados --- como promedios o sumas --- puede exponer a
+los individuos a riesgos de desanonimización, incluso si los datos han sido
+perturbados o anonimizados. En este capítulo revisamos las principales líneas
+de investigación relacionadas con nuestro trabajo.
+
+\section{Anonimización tradicional de datos}
+~\label{cap:art:sec:traditional}
+
+El trabajo temprano sobre privacidad para datos tabulares se enfocó en prevenir
+la reidentificación en publicaciones de microdatos a través de criterios
+(mayormente) sintácticos, como $k$-anonimidad~\cite{sweeney},
+$\ell$-diversidad~\cite{machanavajjhala2007l} y $t$-cercanía~\cite{li2007t}.
+Estos enfoques restringen cómo aparecen los cuasi-identificadores en un
+conjunto de datos para que cada registro, y su atributo sensible, esté oculto
+entre otros similares.
+
+Sin embargo, análisis de seguimiento y estudios de casos prácticos de
+desanonimización mostraron que tales garantías a menudo fallan en presencia de
+información auxiliar o cuando las estadísticas sobre atributos sensibles se
+publican en paralelo~\cite{netflix_reid,nyc_taxi_reid}.
+
+\section{Inferencia basada en consultas en bases de datos estadísticas}
+~\label{cap:art:sec:inference}
+
+Décadas de investigación han examinado cómo los agregados sobre bases de datos
+confidenciales pueden filtrar información individual. El trabajo clásico expuso
+\textit{ataques de tracker} y otros canales de inferencia en bases de datos
+estadísticas~\cite{denning1979tracker,denning1980tracker,DBLP:journals/tods/Schlorer80}.
+
+Una línea fundamental de resultados formalizó el poder de las consultas de
+conteo para reconstruir datos subyacentes cuando las respuestas son demasiado
+precisas. El trabajo de Dinur y Nissim~\cite{Dinur&Nissim} muestra que, si se
+responde un número polinomial de consultas de suma sobre subconjuntos
+aleatorios de una base de datos binaria con errores aditivos pequeños (de
+magnitud menor a $\sqrt{n}$), donde $n$ es la cantidad de registros que
+contiene la base de datos, es posible reconstruir casi toda la base de datos
+original mediante un algoritmo de reconstrucción eficiente.
+
+Dwork y Yekhanin~\cite{dwork2008} extendieron estos resultados, mostrando
+ataques eficientes contra mecanismos de control de divulgación estadística.
+Nuestro trabajo es complementario: en lugar de asumir un conjunto de datos y
+carga de trabajo de consultas preexistentes, \textit{construimos} un esquema de
+tabla junto con un conjunto de consultas agregadas que produce un sistema
+lineal de rango completo sobre los valores sensibles desconocidos, presenciando
+así reconstrucciones concretas de extremo a extremo.
+
+\section{Reconstrucción a partir de agregados en la práctica}
+~\label{cap:art:sec:reconstruction}
 
 Investigaciones más recientes han demostrado la viabilidad práctica de estos
-ataques. El artículo Linear Program Reconstruction in Practice
-\cite{Cohen&Nissim} estudia de qué manera los métodos de reconstrucción basados
-en programación lineal — fundamentados en resultados teóricos previos — pueden
-aplicarse eficazmente en escenarios reales, caracterizados por datos que
-incluyen tanto atributos categóricos como continuos, y donde las perturbaciones
-son mínimas o inexistentes. Los autores muestran que, aun con un número
-limitado de agregados estadísticos y sin acceso directo a los microdatos, se
-puede reconstruir parcialmente la información sensible mediante formulaciones
-eficientes de programación lineal. Esto refuerza la preocupación de que la
-combinación de agregados, atributos contextuales y conocimiento auxiliar puede
-ser suficiente para violar la privacidad de individuos, incluso en entornos no
-triviales y con datos ruidosos.
+ataques. El artículo \textit{Linear Program Reconstruction in
+	Practice}~\cite{Cohen&Nissim} estudia de qué manera los métodos de
+reconstrucción basados en programación lineal --- fundamentados en resultados
+teóricos previos --- pueden aplicarse eficazmente en escenarios reales,
+caracterizados por datos que incluyen tanto atributos categóricos como
+continuos, y donde las perturbaciones son mínimas o inexistentes.
 
-% \section{Tema que investigaste}
-% ~\label{cap:art:sec:tema}
+Los autores muestran que, aun con un número limitado de agregados estadísticos
+y sin acceso directo a los microdatos, se puede reconstruir parcialmente la
+información sensible mediante formulaciones eficientes de programación lineal.
+Esto refuerza la preocupación de que la combinación de agregados, atributos
+contextuales y conocimiento auxiliar puede ser suficiente para violar la
+privacidad de individuos, incluso en entornos no triviales y con datos
+ruidosos.
+
+Más allá de la teoría, varios estudios demostraron que estadísticas agregadas
+aparentemente benignas permiten inferencia sobre individuos~\cite{Homer2008} y
+estadísticas de hogares~\cite{garfinkel2018understanding}. Un trabajo
+reciente~\cite{liu2025generatethenverifyreconstructingdatalimited} desarrolla
+técnicas para reconstrucción parcial de datos, donde el objetivo del adversario
+es producir un subconjunto de filas y/o columnas que estén garantizadas de ser
+correctas.
+
+Nuestra contribución difiere en enfoque: en lugar de explotar estructura
+incidental, \textit{diseñamos} la disposición de atributos y la carga de
+trabajo de agregados de modo que el sistema lineal resultante tenga rango
+completo. Esta perspectiva clarifica por qué promedios o sumas ``seguros''
+sobre grupos bien poblados pueden, sin embargo, determinar cada valor sensible.
+
+\section{Privacidad diferencial}
+~\label{cap:art:sec:dp}
+
+La Privacidad Diferencial (DP)~\cite{dwork2006calibrating,dwork2014algorithmic}
+ofrece una noción robusta de privacidad para publicar estadísticas,
+garantizando estabilidad de las salidas ante la adición, eliminación o cambios
+de cualquier individuo. Un gran cuerpo de trabajo ha estudiado mecanismos para
+responder una carga de trabajo de consultas lineales/de conteo bajo
+DP~\cite{hardt2010mw,li2010matrix}. Sistemas tipo PINQ operacionalizan estas
+ideas para analistas~\cite{pinq,dpella,duet,ektello}.
+
+Nuestra construcción es \textit{no privada} por diseño y puede verse como una
+prueba de estrés para políticas de divulgación: señala cargas de trabajo
+pequeñas e inocentes cuya publicación precisa (sin DP) es suficiente para la
+recuperación exacta de atributos sensibles.
+
+\section{Métricas de privacidad}
+~\label{cap:art:sec:metrics}
+
+Algunas métricas de privacidad~\cite{metricsurvery} se construyen sobre
+\textit{ataques de inferencia} a partir de correlaciones y patrones aprendidos
+de los datos. Por ejemplo, Anonymeter~\cite{Giomi2022AUF} implementa un ataque
+de inferencia basado en modelos que prueba si los datos sintéticos permiten a
+un adversario predecir mejor los atributos sensibles. De manera similar,
+Privacy Meter~\cite{shokri2017membership} evalúa ataques de membresía contra
+modelos de aprendizaje automático.
+
+Métricas basadas en distancia como las usadas por reprosyn~\cite{reprosyn} y
+herramientas enfocadas en divulgación como SDMetrics~\cite{sdv2020} se enfocan
+en similitud distribucional y propiedades estadísticas.
+
+El problema fundamental es que estas métricas prueban ataques usando modelos
+estadísticos o de aprendizaje automático entrenados en los datos publicados.
+Sin embargo, nuestros conjuntos de datos sintéticos se generan a partir de un
+ataque que no depende de la inferencia; en cambio, logra reconstrucción exacta
+resolviendo un sistema de ecuaciones lineales. Esto representa un modelo de
+amenaza distinto que las métricas basadas en inferencia no están diseñadas para
+detectar.

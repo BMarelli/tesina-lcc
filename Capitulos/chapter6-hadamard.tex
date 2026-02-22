@@ -1,2 +1,249 @@
 \chapter{Relación con las matrices de Hadamard}
 ~\label{cap:hadamard}
+
+Aunque nuestro algoritmo no está teóricamente limitado por ningún valor
+particular de $n$, en la práctica su escalabilidad podría verse restringida al
+intentar generar tablas más grandes. La dificultad radica en el procedimiento
+de búsqueda para identificar nuevos vectores durante la construcción de la
+matriz: el solver MIP podría fallar en obtener soluciones factibles con
+vectores de alta dimensionalidad dentro de un tiempo razonable. Esto se debe en
+parte a la naturaleza iterativa del proceso, donde el espacio de búsqueda
+factible se reduce progresivamente, y la construcción de cada nuevo vector
+depende de los previamente seleccionados.
+
+Mientras investigábamos posibles soluciones a este problema de escalabilidad,
+identificamos una clase de matrices particularmente relevante conocida como
+\textit{matrices de Hadamard}~\cite{horadam2007}. Las matrices de Hadamard han
+sido ampliamente estudiadas en matemáticas y ciencias de la computación debido
+a sus propiedades estructurales.
+
+\section{Definición y propiedades de las matrices de Hadamard}
+~\label{cap:hadamard:sec:definition}
+
+Una matriz de Hadamard es una matriz cuadrada cuyas entradas están restringidas
+a $1$ y $-1$, y cuyas filas son mutuamente ortogonales. Formalmente, una matriz
+$H$ de $n \times n$ es una matriz de Hadamard si:
+%
+\[
+	HH^T = nI_n
+\]
+%
+donde $I_n$ es la matriz identidad de $n \times n$. Esta condición asegura que
+las filas de $H$ están balanceadas y son ortogonales entre sí (lo que significa
+que el producto punto entre dos filas distintas cualesquiera es igual a cero).
+Esta ortogonalidad implica que cada par de filas difiere en exactamente la
+mitad de sus entradas. Por definición, la misma propiedad se cumple para las
+columnas.
+
+\subsection{Conexión con las matrices generadas}
+
+Observamos que las matrices generadas por nuestro algoritmo comparten
+propiedades similares con las matrices de Hadamard, específicamente
+ortogonalidad y balance. Para obtener estas propiedades en nuestras matrices
+generadas, necesitamos usar los valores de $p = \frac{1}{2}$ y $c =
+	\frac{1}{4}$ en las restricciones de nuestro algoritmo
+(Capítulo~\ref{cap:generating_vulnerables_tables}) para matrices de tamaño $n$
+múltiplo de 4. El resultado es una matriz binaria donde cada fila tiene
+exactamente $\frac{n}{2}$ unos, y el producto punto entre dos filas distintas
+cualesquiera es igual a $\frac{n}{4}$.
+
+Si definimos el siguiente mapeo $\phi : \{0, 1\} \to \{1, -1\}$, $\phi(x) = 2x
+	- 1$, entonces podemos convertir la matriz generada por nuestro algoritmo en
+una matriz de Hadamard. Extendemos la aplicación de $\phi$ a vectores y
+matrices de manera puntual. Mediante la siguiente proposición, podemos ver cómo
+usar nuestras matrices generadas para construir una matriz de Hadamard (las
+demostraciones se dan en el Apéndice~\ref{apendice:proofs}).
+
+\begin{theorem}\label{theorem:binary_to_hadamard}
+	Sea $M \in \{0, 1\}^{n \times n}$ una matriz generada por nuestro algoritmo
+	(usando $p = \frac{1}{2}$ y $c = \frac{1}{4}$),
+	$M = [\mathbf{1}_n, q_1, q_2, \ldots, q_{n-1}]^T$ donde $\mathbf{1}_n$ es el
+	vector fila de todos los 1 de tamaño $n$. Entonces, $\phi(M)$ es una matriz de
+	Hadamard.
+\end{theorem}
+
+La interpretación del vector $\mathbf{1}_n$ corresponde a una consulta agregada
+que involucra a todos los registros del conjunto de datos (es decir, una
+consulta que devuelve el salario promedio de todos los registros en el conjunto
+de datos). Como ejemplo, consideremos una matriz $M_e$ de $8 \times 8$ generada
+con $p = 0.5$ y $c = 0.25$:
+%
+\[
+	M_e =
+	\begin{bmatrix}
+		0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 \\
+		1 & 0 & 0 & 1 & 1 & 0 & 0 & 1 \\
+		0 & 0 & 1 & 1 & 1 & 0 & 1 & 0 \\
+		1 & 0 & 1 & 1 & 0 & 1 & 0 & 0 \\
+		1 & 1 & 0 & 1 & 0 & 0 & 1 & 0 \\
+		0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 \\
+		0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 \\
+		1 & 1 & 1 & 1 & 1 & 1 & 1 & 1
+	\end{bmatrix}
+\]
+%
+Después de aplicar la transformación $\phi$ a cada una de sus entradas,
+obtenemos la matriz de Hadamard:
+%
+\[
+	\phi(M_e) =
+	\begin{bmatrix}
+		-1 &  1 &  1 &  1 &  1 &  1 &  1 &  1 \\
+		-1 & -1 & -1 &  1 & -1 &  1 &  1 &  1 \\
+		1 & -1 & -1 &  1 &  1 & -1 & -1 &  1 \\
+		-1 & -1 &  1 &  1 &  1 & -1 &  1 & -1 \\
+		1 & -1 &  1 &  1 & -1 &  1 & -1 & -1 \\
+		1 &  1 & -1 &  1 & -1 & -1 &  1 & -1 \\
+		-1 &  1 & -1 &  1 &  1 &  1 & -1 & -1 \\
+		-1 &  1 &  1 &  1 & -1 & -1 & -1 &  1
+	\end{bmatrix}
+\]
+
+\section{Construcción de Sylvester}
+~\label{cap:hadamard:sec:sylvester}
+
+Nuestro algoritmo construye matrices que comparten propiedades fundamentales
+con las matrices de Hadamard, a saber, ortogonalidad y balance. Esta conexión
+abre nuevas vías para explotar el \textit{método de construcción de Sylvester}
+para generar matrices de Hadamard~\cite{horadam2007,sylvester1867}, mejorando
+así la escalabilidad.
+
+El método de Sylvester se define recursivamente de la siguiente manera:
+comenzando con la matriz de Hadamard de $1 \times 1$ $H_1 = [1]$, luego
+construye la matriz de Hadamard de $2n \times 2n$ $H_{2n}$ a partir de $H_n$
+introduciendo:
+%
+\[
+	H_{2n} =
+	\begin{bmatrix}
+		H_n  & H_n  \\
+		H_n  & -H_n
+	\end{bmatrix}
+\]
+%
+Este proceso recursivo puede repetirse para generar matrices de Hadamard de
+orden $2^k$ para cualquier entero $k \geq 0$. La solidez de esta construcción
+se basa en la observación de que dada una matriz de Hadamard $H$ de orden $n$,
+la matriz:
+%
+\[
+	\begin{bmatrix}
+		H  & H  \\
+		H  & -H
+	\end{bmatrix}
+\]
+%
+es también una matriz de Hadamard de orden $2n$~\cite{sylvester1867}. Mostramos
+que podemos adaptar la construcción de Sylvester para considerar la matriz
+producida por nuestro algoritmo como el caso base, y aún generar matrices de
+Hadamard siguiendo un patrón recursivo.
+
+\subsection{Uso de Sylvester para escalabilidad}
+
+Antes de proceder, observamos que la construcción de Sylvester proporciona una
+forma limpia y escalable de generar cargas de trabajo de consultas, pero usarla
+únicamente haría que nuestro generador de conjuntos de datos sea
+\textit{determinista}: para un tamaño dado $n = 2^k$, la matriz producida es
+esencialmente fija (salvo simetrías triviales como permutaciones de
+filas/columnas). En este contexto, mantenemos una fase guiada por el solver
+(MIP), que puede explorar muchas matrices factibles que satisfacen nuestras
+restricciones, produciendo así potencialmente instancias estructuralmente
+diferentes entre ejecuciones. Usamos la construcción de Sylvester como un
+mecanismo de escalabilidad cuando se necesitan instancias más grandes.
+
+Por el Teorema~\ref{theorem:binary_to_hadamard}, a partir de $M$, obtenemos la
+matriz de Hadamard $\phi(M)$. Ahora podemos aplicar recursivamente la
+construcción de Sylvester para generar matrices de Hadamard más grandes, donde
+la primera fila siempre será el vector $\mathbf{1}$.
+
+Una vez que tenemos una matriz de Hadamard del tamaño deseado, podemos aplicar
+el siguiente teorema para convertirla en una matriz binaria que mantiene las
+mismas propiedades que las matrices generadas por nuestro algoritmo de la
+Sección~\ref{cap:generating_vulnerables_tables} (con $p = \frac{1}{2}$ y $c =
+\frac{1}{4}$). Para hacerlo, introducimos la inversa de $\phi$, definida como:
+$\phi^{-1} : \{-1, 1\} \to \{0, 1\}$, $\phi^{-1}(x) = \frac{x + 1}{2}$.
+Extendemos la aplicación de $\phi^{-1}$ a vectores y matrices de manera
+puntual.
+
+\begin{theorem}\label{theorem:hadamard_to_binary}
+	Sea $H \in \{-1, 1\}^{n \times n}$ una matriz de Hadamard de la forma:
+	%
+	\[
+		H = [\mathbf{1}_n, r_1, r_2, \ldots, r_{n-1}]^T
+	\]
+	\[
+		\phi^{-1}(H) = [\phi^{-1}(\mathbf{1}_n), \phi^{-1}(r_1), \phi^{-1}(r_2),
+		\ldots, \phi^{-1}(r_{n-1})]^T
+	\]
+	%
+	Entonces, $\phi^{-1}(H)$ satisface las siguientes propiedades:
+	\begin{enumerate}
+		\item $\forall i \in [1, n-1], \phi^{-1}(r_i) \cdot \phi^{-1}(r_i) = \frac{n}{2}$
+		\item $\forall i, j \in [1, n-1], \phi^{-1}(r_i) \cdot \phi^{-1}(r_j) = \frac{n}{4}$ para $i \neq j$
+	\end{enumerate}
+\end{theorem}
+
+El resultado del Teorema~\ref{theorem:hadamard_to_binary} es una matriz que
+mantiene las mismas propiedades que las matrices generadas por nuestro
+algoritmo (con $p = \frac{1}{2}$ y $c = \frac{1}{4}$). Por el
+Teorema~\ref{theorem:binary_to_hadamard}, la construcción de Sylvester y el
+Teorema~\ref{theorem:hadamard_to_binary}, podemos extender efectivamente
+nuestro algoritmo original para generar tablas más grandes.
+
+\section{Ejemplo de aplicación}
+~\label{cap:hadamard:sec:example}
+
+Para ilustrar el uso práctico de esta conexión, consideremos el siguiente
+escenario. Supongamos que necesitamos generar una tabla vulnerable con 16
+registros, pero nuestro solver MIP solo puede generar eficientemente matrices
+de tamaño 8.
+
+El procedimiento es el siguiente:
+\begin{enumerate}
+	\item Generamos una matriz $M_8$ de tamaño $8 \times 8$ usando nuestro algoritmo con
+	      $p = \frac{1}{2}$ y $c = \frac{1}{4}$.
+	\item Aplicamos la transformación $\phi$ para obtener la matriz de Hadamard
+	      $\phi(M_8)$.
+	\item Aplicamos la construcción de Sylvester para obtener una matriz de Hadamard de
+	      tamaño $16 \times 16$:
+	      \[
+		      H_{16} =
+		      \begin{bmatrix}
+			      \phi(M_8)  & \phi(M_8)  \\
+			      \phi(M_8)  & -\phi(M_8)
+		      \end{bmatrix}
+	      \]
+	\item Aplicamos la transformación inversa $\phi^{-1}$ para obtener una matriz binaria
+	      $M_{16}$ de tamaño $16 \times 16$ que satisface las propiedades requeridas.
+\end{enumerate}
+
+Esta matriz $M_{16}$ puede entonces usarse para generar una tabla vulnerable
+con 16 registros y sus consultas agregadas correspondientes, siguiendo el mismo
+procedimiento descrito en el Capítulo~\ref{cap:generating_vulnerables_tables}.
+
+\section{Limitaciones y consideraciones}
+~\label{cap:hadamard:sec:limitations}
+
+Es importante notar que la conexión con las matrices de Hadamard tiene algunas
+limitaciones:
+
+\begin{enumerate}
+	\item \textbf{Restricción en el tamaño}: La construcción de Sylvester solo
+	      genera matrices de Hadamard de orden $2^k$. Para otros tamaños, existen
+	      construcciones alternativas (como la de Paley), pero estas no siempre
+	      producen matrices que satisfagan nuestras restricciones específicas.
+
+	\item \textbf{Pérdida de diversidad}: El uso exclusivo de la construcción de
+	      Sylvester produce matrices deterministas. Por esto, recomendamos usar
+	      esta técnica solo para escalar matrices base generadas por MIP, preservando
+	      así cierta diversidad en las soluciones.
+
+	\item \textbf{Parámetros fijos}: La conexión con Hadamard solo funciona cuando
+	      $p = \frac{1}{2}$ y $c = \frac{1}{4}$. Para otros valores de estos
+	      parámetros, no podemos garantizar la equivalencia con matrices de Hadamard.
+\end{enumerate}
+
+A pesar de estas limitaciones, la conexión con las matrices de Hadamard
+proporciona una herramienta valiosa para superar las limitaciones prácticas de
+los solvers de programación lineal cuando se necesitan generar tablas
+vulnerables de mayor tamaño.

@@ -1,2 +1,64 @@
 \chapter{Antecedentes teóricos}
 ~\label{cap:background}
+
+El objetivo de este capítulo es proporcionar introducción y contexto teórico
+relevante para el desarrollo del proyecto. Se presentan conceptos fundamentales
+para el entendimiento de los temas abordados en capítulos posteriores y se
+explican las bases teóricas que sustentan las metodologías y técnicas
+empleadas.
+
+\section{Representación de consultas agregadas como vectores}
+
+Cada consulta puede codificarse como un vector binario $\vec{q}_i \in \{0,
+	1\}^n$, donde la $j$-ésima entrada es 1 si el $j$-ésimo registro está incluido
+en la consulta, y 0 en caso contrario. Utilizando esta representación, el
+sistema de ecuaciones puede escribirse en forma matricial como: $M\vec{s} =
+	\vec{b}$, donde $M \in \{0, 1\}^{m \times n}$ es la matriz de consultas cuya
+$i$-ésima fila es el vector $\vec{q}_i$, $\vec{s} \in \mathbb{R}^n$ es el
+vector de valores sensibles, y $\vec{b} \in \mathbb{R}^m$ es el vector de
+promedios reportados (publicados).
+
+Como en trabajos previos~\cite{Dinur&Nissim}, interpretamos los riesgos de
+privacidad a través del lente del álgebra lineal, lo que nos permite replantear
+la cuestión de la privacidad como un problema de resolución de sistemas de
+ecuaciones. Específicamente, preguntamos: ¿cuántas y cuáles consultas (es
+decir, ecuaciones) se requieren para determinar de manera única todos los
+valores sensibles? Un sistema de $m$ ecuaciones lineales en $n$ variables
+admite una solución única si y solo si la matriz de coeficientes $M$ tiene
+rango columna completo, es decir, $\text{rango}(M) = n$. El rango de una matriz
+es la dimensión del espacio vectorial generado por sus filas (o
+equivalentemente, sus columnas), y corresponde al número máximo de filas o
+columnas linealmente independientes. En este contexto, el rango cuantifica el
+número de restricciones independientes impuestas por el sistema de consultas.
+
+Se dice que un conjunto de ecuaciones es linealmente independiente si ninguna
+de ellas puede recrearse combinando las otras. En términos más simples, cada
+ecuación debe aportar información nueva que no esté ya proporcionada por el
+resto. Por ejemplo, si una ecuación puede obtenerse sumando o restando otras
+del sistema, entonces no es independiente---es redundante. Alternativamente,
+las filas de la matriz $M$ pueden pensarse como vectores que ``apuntan'' en
+diferentes direcciones en el espacio. Si todos los vectores de consulta apuntan
+en direcciones diferentes (matemáticamente hablando, generan un espacio de la
+máxima dimensión posible), entonces son linealmente independientes. En cambio,
+si algunos de ellos apuntan en la misma dirección o yacen en la misma
+superficie plana, entonces son dependientes.
+
+\section{Definiciones de privacidad y modelo de amenaza}
+
+Vale la pena señalar que existe un caso trivial donde cada consulta apunta
+exactamente a un registro individual---revelando directamente su valor sensible
+sin requerir resolver ningún sistema. Por ejemplo, si $R = \{i\}$ para un único
+individuo $i$, entonces $\text{avg}_{\{i\}} = s_i$. Con $n$ tales consultas,
+una por individuo, todos los valores sensibles se reconstruirían trivialmente.
+Esto corresponde a usar la matriz identidad $I_n$ donde $\text{rango}(I_n) =
+	n$. Sin embargo, este escenario rara vez ocurre en la práctica ya que las bases
+de datos estadísticas del mundo real típicamente evitan publicar estadísticas
+sobre individuos únicos. Nuestro trabajo se enfoca deliberadamente en el
+escenario más realista donde cada consulta agrega múltiples registros (por
+ejemplo, $|R_i| \approx \frac{n}{2}$ para todo $i$, donde $n$ es el número de
+registros). Este entorno refleja mejor las publicaciones estadísticas genuinas
+mientras que aún potencialmente permite la reconstrucción a través de un diseño
+cuidadoso de consultas. El desafío radica en construir el conjunto de datos
+sintético y un conjunto de consultas que parezcan legítimas---al incluir
+múltiples registros---pero que colectivamente produzcan un sistema de
+ecuaciones con rango completo.

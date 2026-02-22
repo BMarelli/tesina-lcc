@@ -1,5 +1,361 @@
-\chapter{Titulo del Apendice}
-~\label{ap1}
+\chapter{Demostraciones matemáticas}
+~\label{apendice:proofs}
 
-\section{Titulo de la seccion}
-~\label{ap1:sec1}
+Este apéndice contiene las demostraciones detalladas de los teoremas y lemas
+presentados en los capítulos anteriores.
+
+\section{Demostración del Teorema~\ref{theorem:qm+1_li_2_span_M}}
+~\label{ap:proof:theorem1}
+
+\begin{proof}
+	Supongamos que $q_{m+1} \in \text{span}(M)$, entonces sabemos que
+	$\exists \alpha_i \in \mathbb{R}$ tal que $q_{m+1} = \sum_{i=1}^{m} \alpha_i q_i$
+	con $\alpha_j \neq 0$. Entonces, a partir de la hipótesis $q_{m+1} \cdot q_i = cn$,
+	podemos calcular lo siguiente:
+	%
+	\begin{align*}
+		Mq_{m+1}^T & = cn \mathbf{1}_m^T = M \left( \sum_{i=1}^{m} \alpha_i q_i \right)^T             \\
+		cn \mathbf{1}_m & = M \left( \sum_{i=1}^{m} \alpha_i q_i^T \right) = \sum_{i=1}^{m} \alpha_i M q_i^T \\
+		& = \alpha_1 M q_1^T + \alpha_2 M q_2^T + \cdots + \alpha_m M q_m^T
+	\end{align*}
+	%
+	Lo que resulta en:
+	%
+	\[
+		cn \mathbf{1}_m^T = \alpha_1
+		\begin{bmatrix} pn \\ cn \\ \vdots \\ cn \end{bmatrix}
+		+ \alpha_2
+		\begin{bmatrix} cn \\ pn \\ \vdots \\ cn \end{bmatrix}
+		+ \cdots + \alpha_m
+		\begin{bmatrix} cn \\ cn \\ \vdots \\ pn \end{bmatrix}
+	\]
+	%
+	Definimos el vector $\alpha = [\alpha_1, \alpha_2, \ldots, \alpha_m]^T$ y la
+	matriz $A \in \{0, 1\}^{m \times m}$:
+	%
+	\[
+		A =
+		\begin{bmatrix}
+			pn & cn     & \cdots & cn     \\
+			cn & pn     & \cdots & cn     \\
+			\vdots & \vdots & \ddots & \vdots \\
+			cn & cn     & \cdots & pn
+		\end{bmatrix}
+	\]
+	%
+	Entonces podemos reescribir la ecuación como $A\alpha = cn \mathbf{1}_m^T$.
+
+	Dado que el determinante de $A$ es no cero ($\det(A) \neq 0$), el sistema de
+	ecuaciones $A\alpha = cn \mathbf{1}_m$ tiene una única solución:
+	%
+	\[
+		\alpha =
+		\begin{bmatrix}
+			\frac{c}{p + c(m-1)} \\
+			\frac{c}{p + c(m-1)} \\
+			\vdots               \\
+			\frac{c}{p + c(m-1)}
+		\end{bmatrix}
+	\]
+	%
+	Ahora podemos calcular lo siguiente, a partir de la hipótesis $q_{m+1} \cdot
+		q_{m+1} = pn$:
+	%
+	\begin{align*}
+		q_{m+1} \cdot q_{m+1} & = pn = \left( \sum_{i=1}^{m} \alpha_i q_i \right) \cdot
+		\left( \sum_{j=1}^{m} \alpha_j q_j \right)                                          \\
+		& = \frac{c^2}{(p + c(m-1))^2} \left( \sum_{i=1}^{m} q_i \cdot
+		\sum_{i=1}^{m} q_i \right)                                                          \\
+		pn                    & = \frac{c^2}{(p + c(m-1))^2} \left( \sum_{i=1}^{m} \sum_{j=1}^{m}
+		q_i \cdot q_j \right)
+	\end{align*}
+	%
+	Dividimos la suma en dos partes:
+	\begin{itemize}
+		\item Los términos donde $i = j$ (la diagonal de $M$): $\sum_{i=1}^{m} q_i \cdot q_i
+			      = \sum_{i=1}^{m} pn = pn \cdot m$
+		\item Los términos donde $i \neq j$ (los valores fuera de la diagonal de $M$):
+		      $\sum_{i=1}^{m} \sum_{j=1, j \neq i}^{m} q_i \cdot q_j = cn \cdot m(m-1)$
+	\end{itemize}
+	%
+	Entonces podemos reescribir la ecuación como:
+	%
+	\begin{align*}
+		pn & = \frac{c^2}{(p + c(m-1))^2} (pn \cdot m + cn \cdot m(m-1))         \\
+		p  & = \frac{c^2}{(p + c(m-1))^2} m(p + c(m-1)) = \frac{c^2 m}{p + c(m-1)}
+	\end{align*}
+	%
+	Definamos $x = \frac{c}{p}$, donde $x \in [0, 1)$, entonces podemos reescribir
+	la ecuación como:
+	%
+	\begin{align*}
+		p                   & = \frac{mp^2 x^2}{p(1 + x(m-1))} = \frac{mpx^2}{1 + x(m-1)} \\
+		1                   & = \frac{mx^2}{1 + x(m-1)}                                    \\
+		1 + x(m-1)          & = mx^2                                                       \\
+		0                   & = mx^2 - x(m-1) - 1
+	\end{align*}
+	%
+	Usando la fórmula cuadrática, encontramos las raíces de la ecuación: $x_1 = 1$
+	y $x_2 = -\frac{1}{m}$.
+
+	Sin embargo, dado que $x \in [0, 1)$, hemos llegado a una contradicción. Esta
+	ecuación no tiene solución válida bajo $0 \leq c < p < 1$. Por lo tanto,
+	concluimos que $q_{m+1} \notin \text{span}(M)$.
+\end{proof}
+
+\section{Demostración del Teorema~\ref{theorem:ones_vector}}
+~\label{ap:proof:theorem2}
+
+\begin{theorem}[Replanteamiento]
+	Sea $M \in \{0, 1\}^{(n-1) \times n}$ una matriz, donde cada fila es la
+	representación vectorial de una consulta $q_i$:
+	\[
+		M =
+		\begin{bmatrix}
+			q_1     \\
+			q_2     \\
+			\vdots  \\
+			q_{n-1}
+		\end{bmatrix}
+	\]
+	Donde $M$ satisface las propiedades:
+	\begin{enumerate}
+		\item $\forall i \in [1, n-1], q_i \cdot q_i = pn$
+		\item $\forall i, j \in [1, n-1], q_i \cdot q_j = cn$ para $i \neq j$
+	\end{enumerate}
+	donde $0 \leq c < p < 1$ múltiplos de $\frac{1}{n}$.
+
+	Dado $\mathbf{1}_n$ el vector fila de todos los 1 de tamaño $n$ $\Rightarrow
+		\mathbf{1}_n \notin \text{span}(M)$
+\end{theorem}
+
+\begin{proof}
+	Supongamos que $\mathbf{1}_n \in \text{span}(M)$, entonces sabemos que
+	$\exists \alpha_i \in \mathbb{R}$ tal que $\mathbf{1}_n = \sum_{i=1}^{m} \alpha_i q_i$
+	con $\alpha_j \neq 0$. Entonces podemos calcular:
+	%
+	\begin{align*}
+		M \mathbf{1}_n^T & = pn \mathbf{1}_{n-1}^T = M \left( \sum_{i=1}^{n-1} \alpha_i q_i \right)^T \\
+		pn \mathbf{1}_{n-1}        & = \sum_{i=1}^{n-1} \alpha_i M q_i^T
+	\end{align*}
+	%
+	Lo que resulta en:
+	%
+	\[
+		pn \mathbf{1}_{n-1}^T = \alpha_1
+		\begin{bmatrix} pn \\ cn \\ \vdots \\ cn \end{bmatrix}
+		+ \alpha_2
+		\begin{bmatrix} cn \\ pn \\ \vdots \\ cn \end{bmatrix}
+		+ \cdots + \alpha_{n-1}
+		\begin{bmatrix} cn \\ cn \\ \vdots \\ pn \end{bmatrix}
+	\]
+	%
+	Definimos la matriz $A \in \{0, 1\}^{(n-1) \times (n-1)}$ y reescribimos como
+	$A\alpha = pn \mathbf{1}_{n-1}^T$.
+
+	Dado que $\det(A) \neq 0$, el sistema tiene una única solución:
+	%
+	\[
+		\alpha =
+		\begin{bmatrix}
+			\frac{p}{c + p(n-2)} \\
+			\frac{p}{c + p(n-2)} \\
+			\vdots               \\
+			\frac{p}{c + p(n-2)}
+		\end{bmatrix}
+	\]
+	%
+	Ahora sabemos que $\mathbf{1}_n = \sum_{i=1}^{n-1} \alpha_i q_i = \alpha \left(
+		\sum_{i=1}^{n-1} q_i \right)$. Considerando $\alpha$ como una constante,
+	definimos el vector:
+	%
+	\[
+		s = \sum_{i=1}^{n-1} q_i
+	\]
+	%
+	donde $s_j$ es la suma de la $j$-ésima columna de $M$. Entonces la ecuación se
+	ve como $\mathbf{1}_n = \alpha s$.
+
+	De esto podemos decir que la suma de cada columna de $M$ es la misma
+	$\frac{1}{\alpha} \in \mathbb{N}$. Entonces, podemos contar el número total de
+	unos en la matriz $M$ de dos formas:
+	%
+	\begin{align*}
+		\text{Suma por columnas:} & = \sum_{j=1}^{n} s_j = n \cdot \frac{1}{\alpha}   \\
+		\text{Suma por filas:}    & = \sum_{i=1}^{n-1} q_i \cdot q_i = pn(n-1)
+	\end{align*}
+	%
+	Igualando ambas sumas:
+	%
+	\[
+		n \cdot \frac{1}{\alpha} = pn(n-1) \quad \Rightarrow \quad \frac{1}{\alpha} = p(n-1)
+	\]
+	%
+	Dado que $p$ es un múltiplo de $\frac{1}{n}$, sabemos que $p = \frac{k}{n}$ con
+	$k \in \{1, 2, \ldots, n-1\}$ y $\frac{1}{\alpha} = \frac{k}{n}(n-1) \in
+		\mathbb{N}$ ya que $\frac{1}{\alpha}$ es el número de unos en una columna dada.
+	Entonces, existe $t \in \mathbb{N}$ tal que:
+	%
+	\[
+		t = \frac{k}{n}(n-1) \quad \Rightarrow \quad nt = k(n-1)
+	\]
+	%
+	De lo anterior, podemos ver que $n | k(n-1)$ (es decir, $n$ divide a $k(n-1)$).
+	Pero dado que $\gcd(n, n-1) = 1$ (el máximo común divisor de $n$ y $n-1$ es 1),
+	entonces $n | k$ (por el Lema de Euclides). Por lo tanto, $k$ es un múltiplo
+	entero de $n$. Sin embargo, por definición de $k$, sabemos que $1 \leq k \leq
+		n-1$. Por lo tanto, hemos llegado a una contradicción, lo que significa que
+	$\mathbf{1}_n \notin \text{span}(M)$.
+\end{proof}
+
+\section{Demostración del Lema~\ref{lemma:negation_balanced}}
+~\label{ap:proof:lemma1}
+
+\begin{proof}
+	Definamos los siguientes conjuntos:
+	%
+	\begin{align*}
+		\mathbf{1}_v & = \{i \in [1, n] \mid v_i = 1\} \\
+		\mathbf{0}_v & = \{i \in [1, n] \mid v_i = 0\}
+	\end{align*}
+	%
+	Sabemos por hipótesis que $|\mathbf{1}_v| = |\mathbf{0}_v| = \frac{n}{2}$. Por
+	definición de $\bar{v}$, tenemos que $\mathbf{1}_{\bar{v}} = \mathbf{0}_v$ y
+	$\mathbf{0}_{\bar{v}} = \mathbf{1}_v$. Por lo tanto, tenemos que
+	$|\mathbf{1}_{\bar{v}}| = |\mathbf{0}_v| = \frac{n}{2}$ y
+	$|\mathbf{0}_{\bar{v}}| = |\mathbf{1}_v| = \frac{n}{2}$.
+
+	$\therefore \bar{v} \cdot \bar{v} = \frac{n}{2}$.
+\end{proof}
+
+\section{Demostración del Lema~\ref{lemma:negation_overlap}}
+~\label{ap:proof:lemma2}
+
+\begin{proof}
+	Definimos los siguientes conjuntos:
+	%
+	\begin{align*}
+		\mathbf{1}_v       & = \{i \in [1, n] \mid v_i = 1\}     \\
+		\mathbf{0}_v       & = \{i \in [1, n] \mid v_i = 0\}     \\
+		\mathbf{1}_{q_j}   & = \{i \in [1, n] \mid q_{ji} = 1\}  \\
+		\mathbf{0}_{q_j}   & = \{i \in [1, n] \mid q_{ji} = 0\}
+	\end{align*}
+	%
+	Sabemos por hipótesis que $|\mathbf{1}_v| = |\mathbf{0}_v| = \frac{n}{2}$ y
+	$|\mathbf{1}_{q_j}| = |\mathbf{0}_{q_j}| = \frac{n}{2}$. Además, sabemos que
+	$|\mathbf{1}_{q_j} \cap \mathbf{1}_v| = \frac{n}{4}$.
+
+	Ahora, si consideramos $\bar{v}$:
+	\begin{itemize}
+		\item $\mathbf{1}_{\bar{v}} = \{i \in [1, n] \mid \bar{v}_i = 1\} = \mathbf{0}_v$
+		\item $\mathbf{0}_{\bar{v}} = \{i \in [1, n] \mid \bar{v}_i = 0\} = \mathbf{1}_v$
+	\end{itemize}
+
+	Dado que $\mathbf{0}_v \cup \mathbf{1}_v = v$ y $\mathbf{0}_v \cap \mathbf{1}_v
+		= \emptyset$, tenemos:
+	%
+	\begin{align*}
+		\mathbf{1}_{q_j}             & = (\mathbf{1}_{q_j} \cap \mathbf{1}_v) \cup
+		(\mathbf{1}_{q_j} \cap \mathbf{0}_v)                                            \\
+		|\mathbf{1}_{q_j}|           & = |(\mathbf{1}_{q_j} \cap \mathbf{1}_v) \cup
+		(\mathbf{1}_{q_j} \cap \mathbf{0}_v)|                                           \\
+		|\mathbf{1}_{q_j}|           & = |\mathbf{1}_{q_j} \cap \mathbf{1}_v| +
+		|\mathbf{1}_{q_j} \cap \mathbf{0}_v|                                            \\
+		\frac{n}{2}                  & = \frac{n}{4} + |\mathbf{1}_{q_j} \cap \mathbf{0}_v| \\
+		\frac{n}{4}                  & = |\mathbf{1}_{q_j} \cap \mathbf{0}_v|               \\
+		\frac{n}{4}                  & = |\mathbf{1}_{q_j} \cap \mathbf{1}_{\bar{v}}|
+	\end{align*}
+	%
+	Por lo tanto, tenemos que $|\mathbf{1}_{q_j} \cap \mathbf{1}_{\bar{v}}| =
+		\frac{n}{4}$.
+
+	$\therefore q_i \cdot \bar{v} = \frac{n}{4}$.
+\end{proof}
+
+\section{Demostración del Teorema~\ref{theorem:binary_to_hadamard}}
+~\label{ap:proof:theorem4}
+
+\begin{proof}
+	Para demostrar que $\phi(M)$ es una matriz de Hadamard, necesitamos mostrar que
+	satisface que todas sus filas son ortogonales y que dada cualquier fila $q_i$
+	de $M$, donde $i \in [1, n]$, $\phi(q_i) \cdot \phi(q_i) = n$.
+
+	Comencemos mostrando que todas las filas de $\phi(M)$ tienen la misma norma.
+	Dada cualquier fila $q_i$ de $M$, donde $i \in [1, n]$, podemos calcular su
+	norma:
+	%
+	\begin{align*}
+		\phi(q_i) \cdot \phi(q_i) & = \sum_{k=1}^{n} \phi(q_{ik}) \cdot \phi(q_{ik})          \\
+		& = \sum_{k=1}^{n} (2q_{ik} - 1)(2q_{ik} - 1)               \\
+		& = \sum_{k=1}^{n} (4q_{ik}^2 - 4q_{ik} + 1)                \\
+		& = 4 \sum_{k=1}^{n} q_{ik}^2 - 4 \sum_{k=1}^{n} q_{ik}
+		+ \sum_{k=1}^{n} 1                                                                    \\
+		& = 4(q_i \cdot q_i) - 4(q_i \cdot \mathbf{1}_n) + n        \\
+		& = 4 \cdot \frac{n}{2} - 4 \cdot \frac{n}{2} + n           \\
+		& = 2n - 2n + n = n
+	\end{align*}
+	%
+	Ahora consideremos dos filas diferentes $q_i$ y $q_j$ de $M$, donde $i, j \in
+		[1, n-1]$ e $i \neq j$. Podemos calcular el producto punto de sus versiones
+	transformadas:
+	%
+	\begin{align*}
+		\phi(q_i) \cdot \phi(q_j) & = \sum_{k=1}^{n} \phi(q_{ik}) \cdot \phi(q_{jk})                   \\
+		& = \sum_{k=1}^{n} (2q_{ik} - 1)(2q_{jk} - 1)                        \\
+		& = \sum_{k=1}^{n} (4q_{ik}q_{jk} - 2q_{ik} - 2q_{jk} + 1)           \\
+		& = 4(q_i \cdot q_j) - 2(q_i \cdot q_i) - 2(q_j \cdot q_j) + n       \\
+		& = 4 \cdot \frac{n}{4} - 2 \cdot \frac{n}{2} - 2 \cdot \frac{n}{2} + n \\
+		& = n - n - n + n = 0
+	\end{align*}
+	%
+	Ahora, consideremos la última fila $\mathbf{1}_n$ de $M$ y una fila $q_i$ donde
+	$i \in [1, n-1]$. Podemos calcular el producto punto de sus versiones
+	transformadas:
+	%
+	\begin{align*}
+		\phi(q_i) \cdot \phi(\mathbf{1}_n) & = \sum_{k=1}^{n} \phi(q_{ik}) \cdot \phi(1) \\
+		& = \sum_{k=1}^{n} (2q_{ik} - 1)(1)           \\
+		& = \sum_{k=1}^{n} (2q_{ik} - 1)              \\
+		& = 2 \sum_{k=1}^{n} q_{ik} - \sum_{k=1}^{n} 1 \\
+		& = 2(q_i \cdot q_i) - n                      \\
+		& = 2 \cdot \frac{n}{2} - n                   \\
+		& = n - n = 0
+	\end{align*}
+	%
+	Podemos concluir que $\phi(M) \cdot \phi(M)^T = n \cdot I_n$. Por lo tanto,
+	$\phi(M)$ es una matriz de Hadamard.
+\end{proof}
+
+\section{Demostración del Teorema~\ref{theorem:hadamard_to_binary}}
+~\label{ap:proof:theorem5}
+
+\begin{proof}
+	Comencemos demostrando la primera propiedad. Dada cualquier fila $r_i$ de $H$,
+	donde $i \in [1, n-1]$, podemos calcular su norma:
+	%
+	\begin{align*}
+		\phi^{-1}(r_i) \cdot \phi^{-1}(r_i) & = \sum_{k=1}^{n} \phi^{-1}(r_{ik}) \cdot \phi^{-1}(r_{ik}) \\
+		& = \sum_{k=1}^{n} \frac{r_{ik} + 1}{2} \cdot \frac{r_{ik} + 1}{2} \\
+		& = \sum_{k=1}^{n} \frac{(r_{ik} + 1)(r_{ik} + 1)}{4} \\
+		& = \frac{1}{4} \sum_{k=1}^{n} (r_{ik}^2 + 2r_{ik} + 1) \\
+		& = \frac{1}{4} \left( \sum_{k=1}^{n} r_{ik}^2 + 2\sum_{k=1}^{n} r_{ik} + \sum_{k=1}^{n} 1 \right) \\
+		& = \frac{1}{4} (r_i \cdot r_i + 2(r_i \cdot \mathbf{1}_n) + n) \\
+		& = \frac{1}{4} (n + 2 \cdot 0 + n) \\
+		& = \frac{1}{4} (2n) = \frac{n}{2}
+	\end{align*}
+	%
+	Ahora demostremos la segunda propiedad. Consideremos dos filas diferentes $r_i$
+	y $r_j$ de $H$, donde $i, j \in [1, n-1]$ e $i \neq j$. Podemos calcular el
+	producto punto de sus versiones transformadas:
+	%
+	\begin{align*}
+		\phi^{-1}(r_i) \cdot \phi^{-1}(r_j) & = \sum_{k=1}^{n} \phi^{-1}(r_{ik}) \cdot \phi^{-1}(r_{jk}) \\
+		& = \sum_{k=1}^{n} \frac{r_{ik} + 1}{2} \cdot \frac{r_{jk} + 1}{2} \\
+		& = \sum_{k=1}^{n} \frac{(r_{ik} + 1)(r_{jk} + 1)}{4} \\
+		& = \frac{1}{4} \sum_{k=1}^{n} (r_{ik}r_{jk} + r_{ik} + r_{jk} + 1) \\
+		& = \frac{1}{4} \left( \sum_{k=1}^{n} r_{ik}r_{jk} + \sum_{k=1}^{n} r_{ik} + \sum_{k=1}^{n} r_{jk} + \sum_{k=1}^{n} 1 \right) \\
+		& = \frac{1}{4} (r_i \cdot r_j + (r_i \cdot \mathbf{1}_n) + (r_j \cdot \mathbf{1}_n) + n) \\
+		& = \frac{1}{4} (0 + 0 + 0 + n) \\
+		& = \frac{1}{4}(n) = \frac{n}{4}
+	\end{align*}
+\end{proof}

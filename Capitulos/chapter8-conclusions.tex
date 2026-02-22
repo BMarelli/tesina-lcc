@@ -1,5 +1,110 @@
 \chapter{Conclusiones}
 ~\label{cap:conclusions}
 
-\section{Trabajo Futuro}
+Esta tesina ha presentado, hasta donde sabemos, el primer marco de trabajo
+sistemático para generar conjuntos de datos reconstruibles a partir de
+publicaciones de datos agregados. Nuestra contribución aborda la brecha de
+permitir la generación automatizada de demostraciones convincentes que pueden
+crear conciencia sobre estos riesgos sin requerir acceso a los datos sensibles
+reales.
+
+Nuestro enfoque algorítmico, fundamentado en Programación Entera Mixta (MIP) e
+invariantes de independencia lineal, genera conjuntos de datos sintéticos y
+consultas agregadas correspondientes que garantizan la reconstruibilidad
+completa, produciendo estadísticas que aparentan ser legítimas para los
+publicadores de datos. También introdujimos extensiones prácticas para mejorar
+la escalabilidad: heurísticas para compresión y ofuscación de atributos, así
+como una conexión formal con las matrices de Hadamard, que permite la
+construcción recursiva de tablas reconstruibles más grandes.
+
+Para demostrar la aplicabilidad en el mundo real, aplicamos nuestro marco de
+trabajo a varios esquemas de conjuntos de datos de Kaggle que abarcan diversos
+dominios. Tener un generador sistemático de conjuntos de datos vulnerables
+también permite una evaluación más rigurosa de métricas de privacidad y
+ataques: los investigadores ahora pueden probar si estas herramientas detectan
+exitosamente casos con registros reconstruibles, proporcionando un punto de
+referencia crítico para evaluar su efectividad.
+
+\section{Contribuciones principales}
+~\label{cap:conclusions:sec:contributions}
+
+En resumen, las contribuciones de este trabajo son las siguientes:
+
+\begin{enumerate}
+	\item Un algoritmo que, dado un esquema de tabla inicial con un atributo visible y un
+	      atributo numérico sensible, genera sistemáticamente tanto promedios (o sumas)
+	      como atributos visibles adicionales, resultando en una tabla cuyos valores
+	      sensibles pueden inferirse de manera única.
+
+	\item Una formulación matemática del problema como encontrar ecuaciones linealmente
+	      independientes sobre el atributo sensible, aprovechando MIP y desarrollando
+	      varios invariantes para asegurar la solidez de nuestro enfoque.
+
+	\item Una conexión novedosa con las matrices de Hadamard que se vuelve relevante para
+	      superar algunos límites prácticos de los solvers de programación lineal.
+
+	\item Heurísticas que ajustan los atributos de los conjuntos de datos sintéticos
+	      generados al esquema apropiado, minimizando el número de atributos adicionales
+	      requeridos mientras mantienen las tablas generadas realistas.
+
+	\item Desarrollo de técnicas para ocultar registros vulnerables dentro de tablas más
+	      grandes que contienen registros benignos no reconstruibles, haciendo que los
+	      riesgos de privacidad sean más difíciles de detectar en entornos prácticos.
+
+	\item Una herramienta práctica que permite la generación automática de tablas y
+	      agregados, y muestra la generación de conjuntos de datos reconstruibles como
+	      los encontrados en Kaggle.
+\end{enumerate}
+
+\section{Trabajo futuro}
 ~\label{cap:conclusions:sec:future}
+
+Una dirección interesante es extender este marco de trabajo más allá de la
+reconstrucción exacta a casos donde los atributos sensibles pueden inferirse
+solo dentro de rangos acotados. Al hacer esto, podemos estudiar cómo la
+granularidad de los intervalos se correlaciona con los riesgos de privacidad
+debido a aproximaciones altamente informativas.
+
+Otras líneas de investigación futura incluyen:
+
+\begin{itemize}
+	\item \textbf{Extensión a otros tipos de agregados}: Explorar la aplicabilidad
+	      de nuestro enfoque a funciones de agregación más allá de promedios y sumas,
+	      como medianas, varianzas o percentiles.
+
+	\item \textbf{Análisis de contramedidas}: Estudiar qué mecanismos de protección
+	      de privacidad (como privacidad diferencial) serían necesarios para mitigar
+	      los riesgos identificados, y cuánto ruido sería necesario agregar para
+	      hacer la reconstrucción infactible.
+
+	\item \textbf{Detección automática de vulnerabilidades}: Desarrollar métodos
+	      para analizar conjuntos de datos y cargas de trabajo de consultas existentes
+	      para identificar si ya son vulnerables a este tipo de ataques de
+	      reconstrucción.
+
+	\item \textbf{Generalización a múltiples atributos sensibles}: Extender el
+	      marco para manejar casos donde hay múltiples atributos sensibles que
+	      pueden ser reconstruidos simultáneamente.
+
+	\item \textbf{Evaluación empírica más amplia}: Aplicar el marco a una gama más
+	      amplia de conjuntos de datos del mundo real y evaluar la factibilidad de
+	      los ataques en diferentes contextos y escalas.
+\end{itemize}
+
+\section{Reflexiones finales}
+~\label{cap:conclusions:sec:remarks}
+
+La publicación de estadísticas agregadas a menudo se considera una forma segura
+de compartir datos. Sin embargo, como hemos demostrado, bajo ciertas
+condiciones, tales agregados pueden permitir la reconstrucción de valores
+sensibles individuales. Una fortaleza clave de nuestro enfoque es que produce
+agregados no triviales que parecen inocentes y capturan porciones sustanciales
+del conjunto de datos (por ejemplo, la mitad de los registros), en lugar de
+estadísticas sospechosas que aíslan registros individuales.
+
+Este trabajo pretende contribuir a una comprensión más profunda de los riesgos
+de privacidad en la publicación de datos agregados y proporcionar bases sólidas
+para el diseño de técnicas de mitigación más robustas en el futuro. Esperamos
+que los resultados presentados aquí ayuden a crear conciencia sobre estos
+riesgos y motiven la adopción de técnicas de protección de privacidad más
+rigurosas en la práctica.
