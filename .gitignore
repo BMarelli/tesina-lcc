@@ -34,3 +34,6 @@
 *.loa
 .vscode
 report.synctex(busy)
+_minted/
+.claude/
+.DS_Store
