@@ -18,4 +18,5 @@ RUN apt-get update \
   biber \
 	texlive-fonts-extra \
 	chktex \
+  texlive-lang-spanish \
   && apt-get clean -y
