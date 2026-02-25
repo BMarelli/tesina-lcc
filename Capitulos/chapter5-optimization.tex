@@ -120,18 +120,67 @@ WHERE (range >= 2 AND range < 4)
 %
 La transformación se basa simplemente en identificar el código, y
 posteriormente los rangos, de las codificaciones binarias donde
-\texttt{payment} asume su valor de coincidencia, es decir, codificaciones de la
-forma $b_1 1 b_3$. Obsérvese que la consulta transformada considera exactamente
-los mismos registros que la consulta original asociada con la tabla original,
-preservando así las garantías matemáticas que aseguran la reconstrucción del
-atributo sensible.
+\texttt{payments} asume su valor de coincidencia, es decir, codificaciones de
+la forma $b_1 1 b_3$. Obsérvese que la consulta transformada considera
+exactamente los mismos registros que la consulta original asociada con la tabla
+original, preservando así las garantías matemáticas que aseguran la
+reconstrucción del atributo sensible.
 
 Para concluir el ejemplo, definimos un mapeo de valores de rango discretos a
 marcas temporales reales. Interpretamos cada intervalo unitario (por ejemplo,
 $(0, 1)$) como representando una duración temporal fija de seis meses
 comenzando en \texttt{'2020-01-01'}; por ejemplo, el rango $(5, 6)$ corresponde
 al período entre \texttt{'2022-06-01'} y \texttt{'2023-01-01'}. Aplicando este
-mapeo a todos los rangos obtenidos, se obtiene la tabla final comprimida.
+mapeo a todos los rangos obtenidos, se obtiene la tabla final comprimida,
+mostrada en la Tabla~\ref{tab:compressed_table}.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Tabla comprimida con ocho registros.}
+	\label{tab:compressed_table}
+	\begin{adjustbox}{max width=\textwidth}
+		\begin{tabular}{llllll}
+			\toprule
+			\textbf{nationality} & \textbf{gender} & \textbf{job title}  & \textbf{start date} & \textbf{marital status} & \textbf{salary} \\
+			\midrule
+			italy                & male            & AI engineer         & 2023-05-01          & married                 & ***             \\
+			sweden               & female          & tech leader         & 2021-10-01          & single                  & ***             \\
+			sweden               & female          & software developer  & 2022-06-01          & single                  & ***             \\
+			argentina            & male            & software developer  & 2023-07-01          & single                  & ***             \\
+			italy                & male            & software developer  & 2020-09-01          & married                 & ***             \\
+			argentina            & female          & AI engineer         & 2022-07-01          & married                 & ***             \\
+			argentina            & female          & software developer  & 2021-03-01          & married                 & ***             \\
+			argentina            & male            & tech leader         & 2020-02-01          & single                  & ***             \\
+			\bottomrule
+		\end{tabular}
+	\end{adjustbox}
+\end{table}
+
+Las consultas agregadas correspondientes, transformadas mediante predicados de
+rango sobre \texttt{start\_date}, son:
+%
+\begin{minted}{sql}
+SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
+SELECT AVG(salary) FROM table WHERE gender = 'male';
+SELECT AVG(salary) FROM table WHERE job_title = 'software developer';
+SELECT AVG(salary) FROM table WHERE marital_status = 'single';
+SELECT AVG(salary) FROM table WHERE marital_status = 'married';
+SELECT AVG(salary) FROM table
+    WHERE (start_date >= '2022-01-01' AND start_date < '2024-01-01');
+SELECT AVG(salary) FROM table
+    WHERE (start_date >= '2021-01-01' AND start_date < '2022-01-01')
+       OR (start_date >= '2023-01-01' AND start_date < '2024-01-01');
+SELECT AVG(salary) FROM table
+    WHERE (start_date >= '2020-07-01' AND start_date < '2021-01-01')
+       OR (start_date >= '2021-07-01' AND start_date < '2022-01-01')
+       OR (start_date >= '2022-07-01' AND start_date < '2023-01-01')
+       OR (start_date >= '2023-07-01' AND start_date < '2024-01-01');
+\end{minted}
+%
+Nótese que las tres últimas consultas codifican respectivamente las condiciones
+originales \texttt{seniority = 'senior'}, \texttt{department = 'payments'} y
+\texttt{employment\_type = 'full time'}, preservando los resultados del sistema
+lineal $Ms = b$.
 
 \section{Ofuscación del conjunto de datos mediante registros irrelevantes}
 ~\label{cap:optimization:sec:obfuscation}
@@ -265,4 +314,28 @@ Por ejemplo, si los valores de coincidencia para la columna
 tener valores como \texttt{sweden}, \texttt{canada} o \texttt{italy} en esa
 columna. De esta manera, las consultas agregadas nunca seleccionarán estos
 registros señuelo, preservando la capacidad de reconstruir los valores
-sensibles de los registros vulnerables originales.
+sensibles de los registros vulnerables originales. La
+Tabla~\ref{tab:decoy_records} muestra una selección de los registros señuelo
+generados para este ejemplo.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Registros señuelo generados para el ejemplo de ofuscación.}
+	\label{tab:decoy_records}
+	\begin{adjustbox}{max width=\textwidth}
+		\begin{tabular}{llllllll}
+			\toprule
+			\textbf{nationality} & \textbf{gender} & \textbf{job title}  & \textbf{seniority} & \textbf{department} & \textbf{employment type} & \textbf{marital status} & \textbf{salary} \\
+			\midrule
+			sweden               & female          & data scientist      & junior             & AI models           & contractor               & divorced                & ***             \\
+			canada               & non-binary      & tech leader         & junior             & AI models           & contractor               & divorced                & ***             \\
+			sweden               & female          & AI engineer         & junior             & AI models           & part-time                & widowed                 & ***             \\
+			italy                & non-binary      & AI engineer         & semi senior        & infrastructure      & contractor               & divorced                & ***             \\
+			sweden               & female          & tech leader         & junior             & infrastructure      & part-time                & widowed                 & ***             \\
+			italy                & female          & data scientist      & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
+			canada               & female          & AI engineer         & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
+			sweden               & non-binary      & tech leader         & junior             & AI models           & part-time                & widowed                 & ***             \\
+			\bottomrule
+		\end{tabular}
+	\end{adjustbox}
+\end{table}

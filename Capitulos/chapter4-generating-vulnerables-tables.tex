@@ -39,7 +39,15 @@ agregada, y nos referimos a él como el \textit{population value}. La elección
 de $p$ es crucial para simular escenarios más realistas en los cuales las
 consultas agregadas tienen en consideración una gran cantidad de registros y de
 esta forma cumplir con las políticas de privacidad que buscan proteger la
-información sensible de los individuos, y
+información sensible de los individuos, y así generar consultas que, a simple
+vista, resultan inofensivas pero que en conjunto son capaces de revelar
+información sensible.
+%
+Además del parámetro $p$, introducimos el \textit{commonality value} $c$,
+definido como $c = \frac{k}{n}$ para algún $k \in \{0, 1, \ldots, n-1\}$, con
+la restricción $0 \leq c < p$. Este parámetro controla la cantidad de
+solapamiento entre las consultas generadas: determina cuántas posiciones con
+valor 1 comparte cada nuevo vector con los vectores ya presentes en la matriz.
 %
 Una vez que tenemos nuestro vector inicial $q_1$, definimos la matriz inicial
 como:
@@ -74,9 +82,9 @@ fácilmente detectables por mecanismos de control de privacidad.
 %
 Para equilibrar estos aspectos, imponemos dos restricciones sobre $q_i$:
 \begin{enumerate}
-	\item El vector $q_i$ debe ser equilibrado, es decir, debe contener exactamente
-	      $\frac{n}{2}$ ceros y $\frac{n}{2}$ unos.
-	\item El vector $q_i$ debe compartir exactamente $\frac{n}{4}$ posiciones con valor 1
+	\item El vector $q_i$ debe contener exactamente $p \cdot n$ unos y $(1 - p) \cdot n$
+	      ceros.
+	\item El vector $q_i$ debe compartir exactamente $c \cdot n$ posiciones con valor 1
 	      en las mismas entradas que los otros vectores $q_j$ presentes en $M_{i-1}$.
 \end{enumerate}
 %
@@ -93,8 +101,8 @@ entre dos vectores $v_1$ y $v_2$.
 %
 \begin{theorem}\label{theorem:qm+1_li_2_span_M}
 	Sea $M \in \{0, 1\}^{m \times n}$ una matriz binaria de $m$ filas y $n$ columnas,
-	donde $0 < m < n - 1$, y cada fila de $M$ es la representación vectoria de una query
-	$q_i$:
+	con $0 < m \leq n - 1$ y $0 \leq c < p < 1$, y donde cada fila de $M$ es la
+	representación vectorial de una query $q_i$:
 	\[
 		M =
 		\begin{bmatrix}
@@ -106,14 +114,14 @@ entre dos vectores $v_1$ y $v_2$.
 	\]
 
 	La matriz $M$ cumple las siguientes condiciones: (i) $\forall i \in [1, m], q_i
-		\cdot q_i = \frac{n}{2}$, y (ii) $\forall i, j \in [1, m],\; i \neq j \implies
-		q_i \cdot q_j = \frac{n}{4}$.
+		\cdot q_i = p \cdot n$, y (ii) $\forall i, j \in [1, m],\; i \neq j \implies
+		q_i \cdot q_j = c \cdot n$.
 
 	Si existe un vector binario $q_{m+1} \in \{0, 1\}^n \neq \mathbf{0}$ (el vector
 	nulo) que cumple las mismas condiciones que las filas de $M$:
 	\begin{align}
-		q_{m+1} \cdot q_{m+1} & = \frac{n}{2} \label{eq:hypothesis1} \\
-		\quad \forall q_i \in M, q_{m+1} \cdot q_i & = \frac{n}{4} \label{eq:hypothesis2}
+		q_{m+1} \cdot q_{m+1} & = p \cdot n \label{eq:hypothesis1} \\
+		\quad \forall q_i \in M, q_{m+1} \cdot q_i & = c \cdot n \label{eq:hypothesis2}
 	\end{align}
 
 	Entonces, el vector $q_{m+1}$ es linealmente independiente de las filas de $M$,
@@ -134,25 +142,22 @@ de M sin violar esas restricciones de ortogonalidad parcial, lo que a su vez
 mantiene el significado semántico de las consultas (cada vector sigue
 representando un subconjunto interpretable de registros o filtros).
 %
-Una vez que el solver produce la matriz $M_{n-1}$ de rango $n-1$, demostramos
-que no es necesario invocar nuevamente al optimizador para alcanzar rango
-completo. En efecto, basta tomar cualquiera de los vectores previamente
-generados y negarlo (cambiar 0 por 1 y 1 por 0). Esa operación produce un
-vector que sigue respetando el tamaño del subconjunto, conserva la estructura
-combinatoria y, por construcción, introduce una ecuación lineal independiente.
-Para simplificar, aplicamos la negación al último vector $q_{n-1}$, obteniendo
-$\bar{q}_{n-1}$.
+Una vez que el solver produce la matriz $M_{n-1}$ de rango $n-1$, el siguiente
+teorema garantiza que no es necesario invocar nuevamente al optimizador para
+alcanzar rango completo.
 %
-Comentario adicional: esta técnica tiene un atractivo práctico. El solver MIP
-suele ser la parte más costosa del pipeline, por lo que evitar una ejecución
-adicional reduce tiempo de cómputo y probables problemas de convergencia.
-Además, la negación preserva cualquier simetría que se hubiese explorado en la
-fase previa; por ejemplo, si los vectores se construyeron con tamaños
-balanceados, su complemento también lo estará. En implementaciones reales,
-conviene validar después que el sistema lineal resultante mantiene coeficientes
-razonables (p. ej., promedios con denominadores plausibles) y, de ser
-necesario, reordenar las consultas para que la evidencia empírica luzca natural
-en una presentación o informe técnico.
+\begin{theorem}\label{theorem:ones_vector}
+	Sea $M \in \{0, 1\}^{(n-1) \times n}$ una matriz binaria que satisface las
+	invariantes del Teorema~\ref{theorem:qm+1_li_2_span_M}, con $m = n - 1$. Entonces
+	el vector de unos $\mathbf{1}_n \notin \text{RowSpace}(M)$.
+\end{theorem}
+%
+La demostración de este teorema se encuentra en el \ref{apendice:proofs}. Como
+consecuencia directa, basta agregar el vector de unos $\mathbf{1}_n$ a
+$M_{n-1}$ para obtener una matriz de rango completo, sin necesidad de invocar
+nuevamente al solver MIP. Esta última fila, que corresponde a la consulta sin
+condición de filtrado (es decir, sobre todos los registros), completa la base
+del espacio $\mathbb{R}^n$.
 %
 \clearpage
 \section{Formulación MIP para la generación de vectores independientes}
@@ -308,6 +313,7 @@ Por ejemplo, si la fila $i$ corresponde a la columna \texttt{gender} con
 valores posibles \texttt{male} y \texttt{female}, y el valor de coincidencia es
 \texttt{male}, la consulta sintetizada será:
 %
+\centering
 \begin{minted}{sql}
 SELECT AVG(salary) FROM table
 WHERE gender = 'male';
@@ -327,11 +333,10 @@ utilizando el método descrito, junto con el conjunto correspondiente de
 consultas agregadas que pueden utilizarse para reconstruir la información
 sensible en la tabla.
 %
-\begin{table}[htbp]
+\begin{figure*}
+	\small
 	\centering
-	\caption{Ejemplo de tabla sintética generada con $n = 8$.}
-	\label{tab:example_generated_table}
-	\begin{tabular}{llllllll}
+	\begin{tabular}{|| c | c | c | c | c | c | c | c ||}
 		\toprule
 		\textbf{nationality} & \textbf{gender} & \textbf{job title} & \textbf{seniority} & \textbf{department} & \textbf{emp. type} & \textbf{marital} & \textbf{salary} \\
 		\midrule
@@ -345,20 +350,21 @@ sensible en la tabla.
 		argentina            & male            & tech leader        & semi senior        & infrastructure      & part-time          & single           & ***             \\
 		\bottomrule
 	\end{tabular}
-\end{table}
-%
-Las consultas agregadas correspondientes a esta tabla son:
-%
-\begin{minted}{sql}
-SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
-SELECT AVG(salary) FROM table WHERE gender = 'male';
-SELECT AVG(salary) FROM table WHERE job_title = 'software developer';
-SELECT AVG(salary) FROM table WHERE seniority = 'senior';
-SELECT AVG(salary) FROM table WHERE department = 'payments';
-SELECT AVG(salary) FROM table WHERE employment_type = 'full time';
-SELECT AVG(salary) FROM table WHERE marital_status = 'single';
-SELECT AVG(salary) FROM table;
-\end{minted}
+
+	\vspace{0.5em}
+	\begin{minted}[fontsize=\small]{sql}
+	SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
+	SELECT AVG(salary) FROM table WHERE gender = 'male';
+	SELECT AVG(salary) FROM table WHERE job_title = 'software developer';
+	SELECT AVG(salary) FROM table WHERE seniority = 'senior';
+	SELECT AVG(salary) FROM table WHERE department = 'payments';
+	SELECT AVG(salary) FROM table WHERE employment_type = 'full time';
+	SELECT AVG(salary) FROM table WHERE marital_status = 'single';
+	SELECT AVG(salary) FROM table;
+	\end{minted}
+
+	\caption{\label{tab:example_generated_table}Ejemplo de tabla sintética generada con $n = 8$.}
+\end{figure*}
 %
 Cada una de estas consultas corresponde a una fila de la matriz $M_e$, donde el
 valor de coincidencia de cada atributo determina la condición \texttt{WHERE} de

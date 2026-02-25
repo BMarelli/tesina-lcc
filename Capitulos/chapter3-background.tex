@@ -9,14 +9,97 @@ empleadas.
 
 \section{Representación de consultas agregadas como vectores}
 
+Consideremos una base de datos con $n$ registros y un atributo numérico
+sensible. Cada consulta agrega un subconjunto $R_j \subseteq \{1, \ldots, n\}$
+de registros y devuelve el promedio de sus valores sensibles:
+
+\[
+	\frac{1}{|R_j|} \sum_{i \in R_j} s_i = \text{prom}_{R_j}
+\]
+
+Dadas $m$ consultas de esta forma, obtenemos el siguiente sistema de
+ecuaciones:
+
+\begin{equation}
+	\label{eq:system}
+	\begin{cases}
+		\dfrac{1}{|R_1|} \displaystyle\sum_{i \in R_1} s_i = \text{prom}_{R_1} \\[8pt]
+		\dfrac{1}{|R_2|} \displaystyle\sum_{i \in R_2} s_i = \text{prom}_{R_2} \\[8pt]
+		\quad \vdots                                                              \\[4pt]
+		\dfrac{1}{|R_m|} \displaystyle\sum_{i \in R_m} s_i = \text{prom}_{R_m}
+	\end{cases}
+\end{equation}
+
 Cada consulta puede codificarse como un vector binario $\vec{q}_i \in \{0,
 	1\}^n$, donde la $j$-ésima entrada es 1 si el $j$-ésimo registro está incluido
-en la consulta, y 0 en caso contrario. Utilizando esta representación, el
-sistema de ecuaciones puede escribirse en forma matricial como: $M\vec{s} =
-	\vec{b}$, donde $M \in \{0, 1\}^{m \times n}$ es la matriz de consultas cuya
-$i$-ésima fila es el vector $\vec{q}_i$, $\vec{s} \in \mathbb{R}^n$ es el
-vector de valores sensibles, y $\vec{b} \in \mathbb{R}^m$ es el vector de
-promedios reportados (publicados).
+en la consulta, y 0 en caso contrario. Cuando todas las consultas tienen el
+mismo tamaño $|R_j| = p \cdot n$ (donde $p \in (0, 1)$ es la proporción de
+registros incluidos, que llamaremos \textit{population value}), el factor
+$\frac{1}{p \cdot n}$ es constante y puede absorberse reescalando $\vec{b}$.
+Utilizando esta representación, el sistema \eqref{eq:system} puede escribirse
+en forma matricial como:
+
+\[
+	M\vec{s} = \vec{b}
+\]
+
+donde $M \in \{0, 1\}^{m \times n}$ es la matriz de consultas cuya $i$-ésima
+fila es el vector $\vec{q}_i$, $\vec{s} \in \mathbb{R}^n$ es el vector de
+valores sensibles, y $\vec{b} \in \mathbb{R}^m$ es el vector de promedios
+reportados (reescalados por $p \cdot n$).
+
+\subsection{Ejemplo}
+
+Para ilustrar la representación, consideremos una tabla con $n = 4$ registros y
+cuatro consultas con $p = 0.5$ (cada consulta cubre exactamente 2 registros):
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|| c | c | c ||}
+		\toprule
+		\textbf{registro} & \textbf{nacionalidad} & \textbf{salario} \\
+		\midrule
+		1                 & suecia                & ***              \\
+		2                 & italia                & ***              \\
+		3                 & argentina             & ***              \\
+		4                 & argentina             & ***              \\
+		\bottomrule
+	\end{tabular}
+	\caption{Tabla de ejemplo con 4 registros y columna sensible oculta.}
+	\label{tab:example_small}
+\end{table}
+
+Supongamos que se publican los siguientes promedios de salario:
+\begin{itemize}
+	\item $q_1$: registros con nacionalidad = \texttt{'argentina'} $\to$ \{3, 4\}
+	\item $q_2$: registros con género = \texttt{'masculino'} $\to$ \{2, 4\}
+	\item $q_3$: registros con antigüedad = \texttt{'senior'} $\to$ \{1, 3\}
+	\item $q_4$: todos los registros $\to$ \{1, 2, 3, 4\}
+\end{itemize}
+
+Los vectores de consulta correspondientes son:
+\[
+	\vec{q}_1 = (0,0,1,1), \quad \vec{q}_2 = (0,1,0,1), \quad
+	\vec{q}_3 = (1,0,1,0), \quad \vec{q}_4 = (1,1,1,1)
+\]
+
+y la matriz de consultas queda:
+
+\[
+	M =
+	\begin{bmatrix}
+		0 & 0 & 1 & 1 \\
+		0 & 1 & 0 & 1 \\
+		1 & 0 & 1 & 0 \\
+		1 & 1 & 1 & 1
+	\end{bmatrix}
+\]
+
+Se puede verificar que $\text{rango}(M) = 4 = n$, por lo que el sistema
+$M\vec{s} = \vec{b}$ tiene solución única y los cuatro salarios pueden
+reconstruirse exactamente a partir de los cuatro promedios publicados.
+
+\subsection{Rango e independencia lineal}
 
 Como en trabajos previos~\cite{Dinur&Nissim}, interpretamos los riesgos de
 privacidad a través del lente del álgebra lineal, lo que nos permite replantear
@@ -31,17 +114,14 @@ equivalentemente, sus columnas), y corresponde al número máximo de filas o
 columnas linealmente independientes. En este contexto, el rango cuantifica el
 número de restricciones independientes impuestas por el sistema de consultas.
 
-Se dice que un conjunto de ecuaciones es linealmente independiente si ninguna
-de ellas puede recrearse combinando las otras. En términos más simples, cada
-ecuación debe aportar información nueva que no esté ya proporcionada por el
-resto. Por ejemplo, si una ecuación puede obtenerse sumando o restando otras
-del sistema, entonces no es independiente---es redundante. Alternativamente,
-las filas de la matriz $M$ pueden pensarse como vectores que ``apuntan'' en
-diferentes direcciones en el espacio. Si todos los vectores de consulta apuntan
-en direcciones diferentes (matemáticamente hablando, generan un espacio de la
-máxima dimensión posible), entonces son linealmente independientes. En cambio,
-si algunos de ellos apuntan en la misma dirección o yacen en la misma
-superficie plana, entonces son dependientes.
+Se dice que un conjunto de vectores es linealmente independiente si ninguno de
+ellos puede escribirse como combinación lineal de los otros; en otras palabras,
+cada ecuación aporta información nueva que no está ya contenida en el resto. Si
+una ecuación puede obtenerse combinando otras del sistema, entonces es
+redundante y no incrementa el rango. Formalmente, los vectores $\vec{q}_1,
+	\ldots, \vec{q}_m$ son linealmente independientes si la única solución a
+$\sum_{i=1}^m \alpha_i \vec{q}_i = \vec{0}$ es $\alpha_1 = \cdots = \alpha_m =
+	0$~\cite{strang2016}.
 
 \section{Definiciones de privacidad y modelo de amenaza}
 
@@ -62,3 +142,79 @@ cuidadoso de consultas. El desafío radica en construir el conjunto de datos
 sintético y un conjunto de consultas que parezcan legítimas---al incluir
 múltiples registros---pero que colectivamente produzcan un sistema de
 ecuaciones con rango completo.
+
+\subsection{Modelo de amenaza}
+
+Formalizamos el escenario de ataque que motiva este trabajo. Consideramos un
+\textit{publicador} que posee una base de datos $D$ con $n$ registros. Cada
+registro $r_i$ contiene un conjunto de atributos visibles (no sensibles) y un
+atributo sensible $s_i \in \mathbb{R}$, cuyo valor se suprime en toda
+publicación. El publicador responde a consultas agregadas de la forma:
+
+\[
+	b_j = \text{avg}\{s_i \mid r_i \in R_j\}
+\]
+
+donde $R_j \subseteq D$ es el subconjunto de registros seleccionados por la
+$j$-ésima consulta, determinado por una condición sobre los atributos visibles.
+Los valores $b_j$ son públicos; los valores $s_i$ permanecen ocultos.
+
+El \textit{adversario} conoce: (1) la estructura de la tabla (nombres y valores
+posibles de los atributos visibles), (2) los valores publicados $b_1, \ldots,
+	b_m$, y (3) las condiciones exactas de cada consulta (es decir, qué registros
+conforman cada $R_j$). A partir de esta información, el adversario busca
+reconstruir el vector de valores sensibles $\vec{s} = (s_1, \ldots, s_n)^T$.
+
+La reconstrucción es posible cuando el sistema $M\vec{s} = \vec{b}$ tiene
+solución única, lo que ocurre si y solo si $\text{rango}(M) = n$. En ese caso,
+la solución exacta se obtiene como $\vec{s} = M^{-1}\vec{b}$.
+
+\subsection{Definición de vulnerabilidad}
+
+Decimos que una tabla con sus consultas agregadas asociadas es
+\textit{vulnerable} si el sistema lineal inducido por dichas consultas tiene
+rango completo, permitiendo la reconstrucción exacta de todos los valores
+sensibles. Más precisamente:
+
+\begin{definition}[Tabla vulnerable]
+	Sea $D$ una tabla con $n$ registros y un atributo sensible, y sea
+	$Q = \{q_1, \ldots, q_m\}$ un conjunto de consultas agregadas sobre $D$. El
+	par $(D, Q)$ es \textbf{vulnerable} si la matriz de consultas $M \in \{0,
+		1\}^{m \times n}$ asociada satisface $\text{rango}(M) = n$.
+\end{definition}
+
+Esta definición captura el peor caso desde el punto de vista de la privacidad:
+el adversario puede recuperar exactamente cada valor sensible, sin error ni
+incertidumbre. Nótese que la vulnerabilidad no requiere consultas maliciosas ni
+acceso privilegiado; surge únicamente de la estructura algebraica del conjunto
+de consultas publicadas.
+
+% \subsection{Relación con privacidad diferencial}
+
+% La Privacidad Diferencial (DP)~\cite{dwork2006calibrating} ofrece una
+% alternativa formal para cuantificar el riesgo de privacidad. Un mecanismo
+% aleatorizado $\mathcal{M}$ satisface $\varepsilon$-privacidad diferencial si
+% para todo par de bases de datos adyacentes $D, D'$ (que difieren en un único
+% registro) y todo subconjunto $S$ de posibles respuestas:
+
+% \[
+% 	\Pr[\mathcal{M}(D) \in S] \leq e^{\varepsilon} \cdot \Pr[\mathcal{M}(D') \in S]
+% \]
+
+% Bajo DP, responder con exactitud un número suficiente de consultas de suma es
+% imposible sin agregar ruido de magnitud $\Omega(\sqrt{n})$, resultado conocido
+% como el \textit{teorema de reconstrucción} de Dinur y
+% Nissim~\cite{Dinur&Nissim}. Nuestro modelo de amenaza es deliberadamente
+% \textit{no diferencialment privado}: asumimos que el publicador responde las
+% consultas con precisión exacta (o con perturbaciones despreciables), lo que
+% corresponde al escenario en que no se aplica ningún mecanismo de ruido. Este
+% escenario es relevante en la práctica porque muchas publicaciones estadísticas
+% reales---como censos, reportes salariales, o estadísticas de salud---reportan
+% promedios exactos sin añadir perturbación
+% alguna~\cite{garfinkel2018understanding,Cohen&Nissim}.
+
+% Así, nuestro trabajo puede interpretarse como una \textit{prueba de estrés}
+% para políticas de divulgación que no incorporan DP: demostramos
+% constructivamente que conjuntos pequeños de consultas agregadas aparentemente
+% inocuas, cuando se publican con precisión exacta, pueden ser suficientes para
+% una reconstrucción exacta de todos los valores sensibles.
