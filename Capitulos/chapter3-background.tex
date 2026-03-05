@@ -1,57 +1,78 @@
 \chapter{Antecedentes teóricos}
 ~\label{cap:background}
 
-El objetivo de este capítulo es proporcionar introducción y contexto teórico
-relevante para el desarrollo del proyecto. Se presentan conceptos fundamentales
-para el entendimiento de los temas abordados en capítulos posteriores y se
-explican las bases teóricas que sustentan las metodologías y técnicas
-empleadas.
+Para comprender cómo un conjunto de estadísticas agregadas puede revelar
+información individual, es necesario establecer el lenguaje matemático que
+conecta ambos mundos. En este capítulo se introduce la representación vectorial
+de las consultas agregadas y se formaliza el vínculo entre la estructura
+algebraica del sistema de consultas y la posibilidad de reconstrucción de datos
+sensibles. A partir de esa base, se define formalmente el modelo de amenaza y
+el concepto de vulnerabilidad que guía el resto del trabajo.
 
 \section{Representación de consultas agregadas como vectores}
 
-Consideremos una base de datos con $n$ registros y un atributo numérico
-sensible. Cada consulta agrega un subconjunto $R_j \subseteq \{1, \ldots, n\}$
-de registros y devuelve el promedio de sus valores sensibles:
+Una base de datos estadística no publica valores individuales, sino promedios
+sobre grupos de registros. La pregunta central es: ¿pueden esos promedios,
+acumulados a lo largo de múltiples consultas, reconstruir los valores
+originales? Para responderla, primero hace falta un lenguaje preciso.
+
+Consideremos una base de datos con $n$ registros, donde $s_i \in \mathbb{R}$
+denota el valor sensible del $i$-ésimo registro. Cada consulta toma un
+subconjunto $R_j \subseteq \{1, \ldots, n\}$ y devuelve el promedio de los
+valores sensibles de sus registros:
 
 \[
-	\frac{1}{|R_j|} \sum_{i \in R_j} s_i = \text{prom}_{R_j}
+	\operatorname{prom}_{R_j} = \frac{1}{|R_j|} \sum_{i \in R_j} s_i
 \]
 
-Dadas $m$ consultas de esta forma, obtenemos el siguiente sistema de
-ecuaciones:
+Cada consulta puede codificarse como un vector binario $\vec{q}_j \in \{0,
+	1\}^n$, donde $(\vec{q}_j)_i = 1$ si y solo si $i \in R_j$, y 0 en caso
+contrario. Con esto, el promedio se expresa como un producto escalar entre
+$\vec{q}_j$ y el vector de valores sensibles $\vec{s} = (s_1, \ldots, s_n)^T$:
+
+\[
+	\operatorname{prom}_{R_j} = \frac{\vec{q}_j \cdot \vec{s}}{|R_j|}
+\]
+
+Por ejemplo, con $n = 4$ y la consulta $R_1 = \{3, 4\}$:
+
+\[
+	\vec{q}_1 = (0,\, 0,\, 1,\, 1), \qquad
+	\operatorname{prom}_{R_1}
+	= \frac{(0,0,1,1) \cdot (s_1,s_2,s_3,s_4)}{2}
+	= \frac{s_3 + s_4}{2}
+\]
+
+\subsection{De múltiples consultas a un sistema de ecuaciones}
+
+Cuando se acumulan $m$ consultas sobre la misma base de datos, cada una aporta
+una ecuación que relaciona los valores sensibles desconocidos con un promedio
+observado. Esto da lugar al sistema:
 
 \begin{equation}
 	\label{eq:system}
 	\begin{cases}
-		\dfrac{1}{|R_1|} \displaystyle\sum_{i \in R_1} s_i = \text{prom}_{R_1} \\[8pt]
-		\dfrac{1}{|R_2|} \displaystyle\sum_{i \in R_2} s_i = \text{prom}_{R_2} \\[8pt]
-		\quad \vdots                                                              \\[4pt]
-		\dfrac{1}{|R_m|} \displaystyle\sum_{i \in R_m} s_i = \text{prom}_{R_m}
+		\operatorname{prom}_{R_1} = \dfrac{1}{|R_1|} \displaystyle\sum_{i \in R_1} s_i \\[8pt]
+		\operatorname{prom}_{R_2} = \dfrac{1}{|R_2|} \displaystyle\sum_{i \in R_2} s_i \\[8pt]
+		\quad \vdots                                                                     \\[4pt]
+		\operatorname{prom}_{R_m} = \dfrac{1}{|R_m|} \displaystyle\sum_{i \in R_m} s_i
 	\end{cases}
 \end{equation}
 
-Cada consulta puede codificarse como un vector binario $\vec{q}_i \in \{0,
-	1\}^n$, donde la $j$-ésima entrada es 1 si el $j$-ésimo registro está incluido
-en la consulta, y 0 en caso contrario. Cuando todas las consultas tienen el
-mismo tamaño $|R_j| = p \cdot n$ (donde $p \in (0, 1)$ es la proporción de
-registros incluidos, que llamaremos \textit{population value}), el factor
-$\frac{1}{p \cdot n}$ es constante y puede absorberse reescalando $\vec{b}$.
-Utilizando esta representación, el sistema \eqref{eq:system} puede escribirse
-en forma matricial como:
+Apilando los vectores $\vec{q}_j$ como filas de una matriz $M \in \{0, 1\}^{m
+			\times n}$, el sistema puede escribirse en forma matricial como:
 
 \[
 	M\vec{s} = \vec{b}
 \]
 
-donde $M \in \{0, 1\}^{m \times n}$ es la matriz de consultas cuya $i$-ésima
-fila es el vector $\vec{q}_i$, $\vec{s} \in \mathbb{R}^n$ es el vector de
-valores sensibles, y $\vec{b} \in \mathbb{R}^m$ es el vector de promedios
-reportados (reescalados por $p \cdot n$).
+donde $\vec{s} \in \mathbb{R}^n$ es el vector de valores sensibles y $\vec{b}
+	\in \mathbb{R}^m$ es el vector de promedios reportados.
 
 \subsection{Ejemplo}
 
 Para ilustrar la representación, consideremos una tabla con $n = 4$ registros y
-cuatro consultas con $p = 0.5$ (cada consulta cubre exactamente 2 registros):
+cuatro consultas, cada una cubriendo exactamente 2 registros:
 
 \begin{table}[h]
 	\centering
@@ -95,9 +116,9 @@ y la matriz de consultas queda:
 	\end{bmatrix}
 \]
 
-Se puede verificar que $\text{rango}(M) = 4 = n$, por lo que el sistema
-$M\vec{s} = \vec{b}$ tiene solución única y los cuatro salarios pueden
-reconstruirse exactamente a partir de los cuatro promedios publicados.
+% Se puede verificar que $\text{rango}(M) = 4 = n$, por lo que el sistema
+% $M\vec{s} = \vec{b}$ tiene solución única y los cuatro salarios pueden
+% reconstruirse exactamente a partir de los cuatro promedios publicados.
 
 \subsection{Rango e independencia lineal}
 
@@ -106,33 +127,46 @@ privacidad a través del lente del álgebra lineal, lo que nos permite replantea
 la cuestión de la privacidad como un problema de resolución de sistemas de
 ecuaciones. Específicamente, preguntamos: ¿cuántas y cuáles consultas (es
 decir, ecuaciones) se requieren para determinar de manera única todos los
-valores sensibles? Un sistema de $m$ ecuaciones lineales en $n$ variables
-admite una solución única si y solo si la matriz de coeficientes $M$ tiene
-rango columna completo, es decir, $\text{rango}(M) = n$. El rango de una matriz
-es la dimensión del espacio vectorial generado por sus filas (o
-equivalentemente, sus columnas), y corresponde al número máximo de filas o
-columnas linealmente independientes. En este contexto, el rango cuantifica el
-número de restricciones independientes impuestas por el sistema de consultas.
+valores sensibles? Para responder esto, se necesitan dos conceptos del álgebra
+lineal.
 
-Se dice que un conjunto de vectores es linealmente independiente si ninguno de
-ellos puede escribirse como combinación lineal de los otros; en otras palabras,
-cada ecuación aporta información nueva que no está ya contenida en el resto. Si
-una ecuación puede obtenerse combinando otras del sistema, entonces es
-redundante y no incrementa el rango. Formalmente, los vectores $\vec{q}_1,
-	\ldots, \vec{q}_m$ son linealmente independientes si la única solución a
-$\sum_{i=1}^m \alpha_i \vec{q}_i = \vec{0}$ es $\alpha_1 = \cdots = \alpha_m =
-	0$~\cite{strang2016}.
+\begin{definition}[Independencia lineal]
+	Los vectores $\vec{q}_1, \ldots, \vec{q}_m$ son \textbf{linealmente
+		independientes} si la única solución a $\sum_{j=1}^m \alpha_j \vec{q}_j =
+		\vec{0}$ es $\alpha_1 = \cdots = \alpha_m = 0$~\cite{strang2016}. En caso
+	contrario, algún vector puede expresarse como combinación lineal de los
+	demás y se dice que el conjunto es linealmente dependiente.
+\end{definition}
+
+\begin{definition}[Rango de una matriz]
+	El \textbf{rango} de una matriz $M$, denotado $\text{rango}(M)$, es la
+	dimensión del espacio vectorial generado por sus filas, o equivalentemente,
+	el número máximo de filas linealmente independientes~\cite{strang2016}.
+\end{definition}
+
+En este contexto, el rango cuantifica el número de restricciones independientes
+que impone el sistema de consultas: cada fila de $M$ aporta información nueva
+solo si es linealmente independiente de las anteriores. Un sistema de $m$
+ecuaciones en $n$ variables admite solución única si y solo si $\text{rango}(M)
+	= n$, es decir, si las $m$ consultas generan suficientes restricciones
+independientes para determinar completamente $\vec{s}$.
 
 \section{Definiciones de privacidad y modelo de amenaza}
 
-Vale la pena señalar que existe un caso trivial donde cada consulta apunta
-exactamente a un registro individual---revelando directamente su valor sensible
-sin requerir resolver ningún sistema. Por ejemplo, si $R = \{i\}$ para un único
-individuo $i$, entonces $\text{avg}_{\{i\}} = s_i$. Con $n$ tales consultas,
-una por individuo, todos los valores sensibles se reconstruirían trivialmente.
-Esto corresponde a usar la matriz identidad $I_n$ donde $\text{rango}(I_n) =
-	n$. Sin embargo, este escenario rara vez ocurre en la práctica ya que las bases
-de datos estadísticas del mundo real típicamente evitan publicar estadísticas
+El marco algebraico de la sección anterior permite reformular la privacidad
+como un problema de álgebra lineal: ¿tiene el sistema $M\vec{s} = \vec{b}$
+solución única? Esta sección formaliza ese vínculo, define el escenario de
+ataque que motiva el trabajo, y establece cuándo un conjunto de consultas
+constituye una amenaza real.
+
+Nótese que existe un caso trivial donde cada consulta apunta exactamente a un
+registro individual---revelando directamente su valor sensible sin requerir
+resolver ningún sistema. Por ejemplo, si $R = \{i\}$ para un único individuo
+$i$, entonces $\text{avg}_{\{i\}} = s_i$. Con $n$ tales consultas, una por
+individuo, todos los valores sensibles se reconstruirían trivialmente. Esto
+corresponde a usar la matriz identidad $I_n$ donde $\text{rango}(I_n) = n$. Sin
+embargo, este escenario rara vez ocurre en la práctica ya que las bases de
+datos estadísticas del mundo real típicamente evitan publicar estadísticas
 sobre individuos únicos. Nuestro trabajo se enfoca deliberadamente en el
 escenario más realista donde cada consulta agrega múltiples registros (por
 ejemplo, $|R_i| \approx \frac{n}{2}$ para todo $i$, donde $n$ es el número de
