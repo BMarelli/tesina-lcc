@@ -9,12 +9,14 @@ y lemmas que fundamentan su correcto funcionamiento.
 %
 \section{Algoritmo de generación de tablas vulnerables}
 %
-El algoritmo propuesto fue diseñado para la generación de tablas sinteticas
-vulnerables con el conjunto minimo de consultas agregadas necesarias para
-comprometer el valor sensible (el cual esta suprimido en la tabla) de cada
-registro. Para realizar esto, el algoritmo genera una matriz binaria de rango
-completo, que puede ser utilizada para definir tanto la tabla vulnerable como
-las consultas agregadas asociadas.
+El algoritmo propuesto fue diseñado para la generación de tablas sintéticas
+vulnerables con el conjunto mínimo de consultas agregadas necesarias para
+comprometer el valor sensible (el cual está suprimido en la tabla) de cada
+registro. Formalmente, el objetivo es construir pares $(D, Q)$ vulnerables en
+el sentido de la Definición~\ref{def:tabla_vulnerable}: el algoritmo genera una
+matriz binaria $M \in \{0,1\}^{m \times n}$ con $\text{rango}(M) = n$,
+condición suficiente para garantizar que los valores sensibles puedan ser
+reconstruidos exactamente a partir de los promedios publicados.
 %
 % La generación de la matriz binaria de rango completo comienza con un vector
 % binario inicial de tamaño $n$, donde $n$ es el número de registros sintéticos
@@ -43,11 +45,13 @@ información sensible de los individuos, y así generar consultas que, a simple
 vista, resultan inofensivas pero que en conjunto son capaces de revelar
 información sensible.
 %
-Además del parámetro $p$, introducimos el \textit{commonality value} $c$,
-definido como $c = \frac{k}{n}$ para algún $k \in \{0, 1, \ldots, n-1\}$, con
-la restricción $0 \leq c < p$. Este parámetro controla la cantidad de
-solapamiento entre las consultas generadas: determina cuántas posiciones con
-valor 1 comparte cada nuevo vector con los vectores ya presentes en la matriz.
+Además del parámetro $p$, es necesario controlar cuántas posiciones con valor 1
+comparte cada nuevo vector con los vectores ya presentes en la matriz, es
+decir, el grado de solapamiento entre las consultas generadas. A este fin,
+definimos el \textit{commonality value} $c = \frac{k}{n}$ para algún $k \in
+	\{0, 1, \ldots, n-1\}$, con la restricción $0 \leq c < p$: un valor $c$ bajo
+produce consultas con poca superposición entre sí, mientras que un valor alto
+acerca las consultas a cubrir los mismos registros.
 %
 Una vez que tenemos nuestro vector inicial $q_1$, definimos la matriz inicial
 como:
@@ -96,8 +100,10 @@ y, simultáneamente, para evitar que los vectores se vuelvan colineales.
 %
 El cumplimiento conjunto de estas restricciones garantiza la independencia
 lineal entre los vectores generados, como se demostrará en la siguiente
-proposición. En lo que sigue, denotamos por $v_1 \cdot v_2$ el producto punto
-entre dos vectores $v_1$ y $v_2$.
+proposición.
+%
+% En lo que sigue, denotamos por $v_1 \cdot v_2$ el producto punto
+% entre dos vectores $v_1$ y $v_2$.
 %
 \begin{theorem}\label{theorem:qm+1_li_2_span_M}
 	Sea $M \in \{0, 1\}^{m \times n}$ una matriz binaria de $m$ filas y $n$ columnas,
@@ -117,15 +123,15 @@ entre dos vectores $v_1$ y $v_2$.
 		\cdot q_i = p \cdot n$, y (ii) $\forall i, j \in [1, m],\; i \neq j \implies
 		q_i \cdot q_j = c \cdot n$.
 
-	Si existe un vector binario $q_{m+1} \in \{0, 1\}^n \neq \mathbf{0}$ (el vector
-	nulo) que cumple las mismas condiciones que las filas de $M$:
+	Si existe un vector binario $q_{m+1} \in \{0, 1\}^n$ que cumple las mismas
+	condiciones que las filas de $M$:
 	\begin{align}
 		q_{m+1} \cdot q_{m+1} & = p \cdot n \label{eq:hypothesis1} \\
 		\quad \forall q_i \in M, q_{m+1} \cdot q_i & = c \cdot n \label{eq:hypothesis2}
 	\end{align}
 
 	Entonces, el vector $q_{m+1}$ es linealmente independiente de las filas de $M$,
-	es decir: $q_{m+1} \notin \text{span}(M)$.
+	es decir: $q_{m+1} \notin \text{RowSpace}(M)$.
 \end{theorem}
 %
 La demostración de este teorema se encuentra en el \ref{apendice:proofs}. La
@@ -137,10 +143,13 @@ formulamos un problema de optimización matemática basado en
 las restricciones \eqref{eq:hypothesis1} y \eqref{eq:hypothesis2} impuestas
 sobre las componentes de $q_{m+1}$, ya que ellas garantizan que el nuevo vector
 será linealmente independiente respecto de las filas ya presentes en la matriz.
+%
 En la práctica, el solver MIP busca un vector binario que incremente el rango
-de M sin violar esas restricciones de ortogonalidad parcial, lo que a su vez
-mantiene el significado semántico de las consultas (cada vector sigue
-representando un subconjunto interpretable de registros o filtros).
+de M sin violar esas restricciones.
+% En la práctica, el solver MIP busca un vector binario que incremente el rango
+% de M sin violar esas restricciones de ortogonalidad parcial, lo que a su vez
+% mantiene el significado semántico de las consultas (cada vector sigue
+% representando un subconjunto interpretable de registros o filtros).
 %
 Una vez que el solver produce la matriz $M_{n-1}$ de rango $n-1$, el siguiente
 teorema garantiza que no es necesario invocar nuevamente al optimizador para
@@ -159,17 +168,16 @@ nuevamente al solver MIP. Esta última fila, que corresponde a la consulta sin
 condición de filtrado (es decir, sobre todos los registros), completa la base
 del espacio $\mathbb{R}^n$.
 %
-\clearpage
 \section{Formulación MIP para la generación de vectores independientes}
 ~\label{section:mip}
 %
 La aplicación exitosa del Teorema~\ref{theorem:qm+1_li_2_span_M} depende de
 nuestra capacidad para generar el vector $q_{m+1}$. Para lograrlo, formulamos
 un problema de optimización matemática utilizando \textit{Programación Entera
-	Mixta} (MIP, por sus siglas en inglés). La función objetivo no es crítica; lo
-que importa son las restricciones \eqref{eq:hypothesis1} y
-\eqref{eq:hypothesis2} impuestas sobre las componentes del vector $q_{m+1}$,
-las cuales garantizan la independencia lineal respecto a la matriz actual.
+	Mixta} (MIP). La función objetivo no es importante; lo que nos interesa son las
+restricciones \eqref{eq:hypothesis1} y \eqref{eq:hypothesis2} impuestas sobre
+las componentes del vector $q_{m+1}$, las cuales garantizan la independencia
+lineal respecto a la matriz actual.
 %
 El solver MIP, invocado en cada iteración, explora eficientemente el espacio de
 soluciones para identificar vectores que satisfagan las condiciones requeridas:
@@ -182,30 +190,106 @@ generadas. Esta diversidad es valiosa ya que permite crear múltiples conjuntos
 de datos vulnerables, todos los cuales habilitan las mismas capacidades de
 reconstrucción cuando se publican las consultas asociadas.
 %
+\subsection{Implementación en Python}
+%
+La formulación MIP se implementó en Python utilizando la biblioteca
+\texttt{CVXPY}~\cite{diamond2016cvxpy}, un lenguaje de modelado para
+optimización convexa y entera que permite expresar las restricciones del
+problema de forma declarativa, cercana a la notación matemática. La variable de
+decisión $q_{m+1} \in \{0,1\}^n$ se declara como un vector booleano mediante
+\texttt{Variable(n, boolean=True)}, y las dos restricciones del
+Teorema~\ref{theorem:qm+1_li_2_span_M} se traducen directamente a ecuaciones de
+igualdad: la restricción~\eqref{eq:hypothesis1} exige que la suma de las
+componentes sea $p \cdot n$ (población de unos), mientras que la
+restricción~\eqref{eq:hypothesis2} impone que el producto matricial $M \cdot
+	q_{m+1}$ sea igual al vector constante $c \cdot n$, garantizando el
+solapamiento uniforme con todos los vectores previos de la matriz. Ambas
+restricciones se expresan mediante la clase \texttt{Zero}, que modela
+ecuaciones de igualdad $f(x) = 0$. La función objetivo es \texttt{Minimize(0)},
+ya que el problema es de factibilidad pura: basta con encontrar cualquier
+vector que satisfaga las restricciones. La resolución se delega al solver
+\texttt{GLPK\_MI}~\cite{glpk} (GNU Linear Programming Kit para problemas
+enteros mixtos), que explora el espacio de soluciones.
+%
+\begin{figure}
+	\begin{minted}[linenos,fontsize=\footnotesize]{python}
+def generate_constraints(self, matrix, v):
+    m, n = matrix.shape
+    return [
+        Zero(sum(v) - round(n * self._population_value)),
+        Zero(
+            array(matrix.tolist()) @ v
+            - array([round(n * self._communality_value)
+                     for _ in range(m)])
+        ),
+    ]
+
+def generate_li_vector(self, matrix):
+    _, n = matrix.shape
+    v = Variable(n, boolean=True)
+    constraints = self.generate_constraints(matrix, v)
+    problem = Problem(Minimize(0), constraints)
+    problem.solve(solver=GLPK_MI)
+    if v.value is not None:
+        return [int(x) for x in v.value]
+    raise Exception("no optimal solution")
+	\end{minted}
+	\caption{Implementación en Python del solver MIP para la generación del vector
+		$q_{m+1}$ linealmente independiente, utilizando \texttt{CVXPY} y el solver
+		\texttt{GLPK\_MI}.}
+	\label{fig:mip_python}
+\end{figure}
+%
+
+%
 \subsection{Pseudocódigo del algoritmo}
 %
 La Figura~\ref{fig:generate_matrix_pseudocode} presenta el pseudocódigo del
 algoritmo para construir la matriz de rango completo.
 %
+% \begin{figure}[htbp]
+% 	\centering
+% 	\begin{minted}[linenos,fontsize=\footnotesize]{python}
+% def generate_matrix(initial_vector, n):
+%     n = len(initial_vector)
+%     M = []
+%     M.append(initial_vector)
+%     while rank(M) < n:  # iteramos hasta n vectores
+%         found, q_i = try_mip_li_vector(M)  # llamada al solver MIP
+%         if not found:
+%             raise Error("No se pudo encontrar un nuevo vector")
+%         M.append(q_i)
+%     if rank(M) == n - 1:
+%         ones_n = vector_of_ones(n)  # crear vector de unos
+%         M.append(ones_n)
+%     return M
+% \end{minted}
+% 	\caption{Pseudocódigo para la generación de la matriz de rango completo.}
+% 	\label{fig:generate_matrix_pseudocode}
+% \end{figure}
 \begin{figure}[htbp]
+	\small
 	\centering
-	\begin{minted}[linenos,fontsize=\footnotesize]{python}
-def generate_matrix(initial_vector, n):
-    n = len(initial_vector)
-    M = []
-    M.append(initial_vector)
-    while rank(M) < n:  # iteramos hasta n vectores
-        found, q_i = try_mip_li_vector(M)  # llamada al solver MIP
-        if not found:
-            raise Error("No se pudo encontrar un nuevo vector")
-        M.append(q_i)
-    if rank(M) == n - 1:
-        ones_n = vector_of_ones(n)  # crear vector de unos
-        M.append(ones_n)
-    return M
-\end{minted}
-	\caption{Pseudocódigo para la generación de la matriz de rango completo.}
-	\label{fig:generate_matrix_pseudocode}
+	\begin{algorithmic}[1]
+		\Procedure{GenerateMatrix}{$initial\_vector$,$n$}
+		\State $n \gets \text{length}(initial\_vector)$
+		\State $M \gets \text{Matrix.empty()}$
+		\State $M \gets M.\text{append}(initial\_vector)$
+		\While{$M.\text{rank()} < n$} \Comment{iteramos hasta $n$ vectores}
+		\State $(found, q_i) \gets \text{try\_mips\_li\_vector}(M)$ \Comment{llamada al solver MIP}
+		\If{$found == \text{false}$}
+		\State \Return $\text{Error: no se encontró un nuevo vector}$
+		\EndIf
+		\State $M \gets M.\text{append}(q_i)$
+		\EndWhile
+		\If{$M.\text{rank()} == n - 1$}
+		\State $1_n \gets \text{vector\_of\_ones}(n)$ \Comment{crear vector de unos}
+		\State $M \gets M.\text{append}(1_n)$
+		\EndIf
+		\State \Return $M$
+		\EndProcedure
+	\end{algorithmic}
+	\caption{\label{fig:generate_matrix_pseudocode}Pseudocódigo para la generación de la tabla sintética y consultas.}
 \end{figure}
 %
 \section{Generación de datos sintéticos}
@@ -242,25 +326,98 @@ consulta agregada.
 %
 Interpretamos cada fila de la matriz como un vector que indica qué registros
 están incluidos (los 1s) en una consulta agregada dada, basada en un atributo
-particular. Por ejemplo, consideremos el primer vector en $M_e$ de la
+particular.
+%
+Por ejemplo, consideremos el primer vector en $M_e$ de la
 Figura~\ref{fig:example_matrix} y un atributo binario dado. La fila define el
 contenido de una columna sintética, donde los 0s y 1s se mapean a los valores
 binarios del atributo. La consulta agregada asociada a esta fila consiste en el
 promedio de los datos sensibles donde el atributo es verdadero.
 %
+La Figura~\ref{fig:vector_as_binary_column} ilustra esta interpretación: el
+primer vector de $M_e$ se mapea directamente a una columna binaria
+\texttt{attribute}.
+%
+\begin{figure}[htbp]
+	\centering
+	\[
+		\begin{bmatrix} 0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 \end{bmatrix}
+		\;\Rightarrow\;
+		\begin{tabular}{|c|}
+			\hline
+			\rowcolor{LightGrey}
+			\textbf{attribute} \\
+			\hline
+			\texttt{false} \\
+			\hline
+			\texttt{false} \\
+			\hline
+			\texttt{false} \\
+			\hline
+			\texttt{true}  \\
+			\hline
+			\texttt{false} \\
+			\hline
+			\texttt{true}  \\
+			\hline
+			\texttt{true}  \\
+			\hline
+			\texttt{true}  \\
+			\hline
+		\end{tabular}
+	\]
+	\caption{El vector como columna de atributo binario de la tabla.}
+	\label{fig:vector_as_binary_column}
+\end{figure}
+%
 \subsection{Extensión a atributos no binarios}
 %
 ¿Qué sucede si queremos tablas sintéticas con más que solo atributos binarios?
 En ese caso, asociamos el 1 con un valor específico del atributo no
-binario---denominado \textit{valor de coincidencia} (\textit{matching
-	value})---y el 0 a cualquier otra opción posible. Por ejemplo, si consideramos
+binario, denominado \textit{valor de coincidencia} (\textit{matching
+	value}), y el 0 a cualquier otra opción posible. Por ejemplo, si consideramos
 la primera fila de $M_e$ y la columna categórica \texttt{nationality},
 asociamos el valor 1 con \texttt{'argentina'}, y asignamos el valor 0 a
-cualquier otra opción como \texttt{'sweden'} o \texttt{'italy'}---generalizando
+cualquier otra opción como \texttt{'sweden'} o \texttt{'italy'}, generalizando
 así la generación de datos sintéticos a atributos no binarios (por ejemplo,
 categóricos). La consulta agregada para esta fila es simplemente un promedio
 sobre los datos sensibles para los registros donde \texttt{nationality} es
 \texttt{'argentina'}.
+%
+La Figura~\ref{fig:vector_as_nationality_column} muestra esta correspondencia
+para la columna \texttt{nationality}.
+%
+\begin{figure}[htbp]
+	\centering
+	\[
+		\begin{bmatrix} 0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 \end{bmatrix}
+		\;\Rightarrow\;
+		\begin{tabular}{|c|}
+			\hline
+			\rowcolor{LightGrey}
+			\textbf{nationality} \\
+			\hline
+			\texttt{italy}     \\
+			\hline
+			\texttt{sweden}    \\
+			\hline
+			\texttt{sweden}    \\
+			\hline
+			\texttt{argentina} \\
+			\hline
+			\texttt{italy}     \\
+			\hline
+			\texttt{argentina} \\
+			\hline
+			\texttt{argentina} \\
+			\hline
+			\texttt{argentina} \\
+			\hline
+		\end{tabular}
+	\]
+	\caption{El vector como columna \texttt{nationality} de la tabla.}
+	\label{fig:vector_as_nationality_column}
+\end{figure}
 %
 \subsection{Algoritmo para la generación de tabla y consultas}
 %
@@ -270,43 +427,79 @@ correspondientes a partir de la matriz de rango completo. El procedimiento
 \texttt{synthetic\_column} es una función auxiliar que genera una columna
 sintética a partir de una fila dada de la matriz y el mapeo de valores de
 atributos. El argumento de entrada \texttt{mapping} es una estructura de datos
-que contiene: (1) una lista de nombres de atributos para cada columna con (2)
-sus correspondientes valores posibles. El algoritmo considera el primer valor
-proporcionado para cada atributo como el valor de coincidencia, es decir, el
-valor asociado al valor 1 en las filas de $M$. La función
-\texttt{create\_query} genera la consulta SQL asociada correspondiente a la
-$i$-ésima fila de la tabla.
+que contiene: (1) una lista de nombres de atributos para cada columna y (2) sus
+correspondientes valores posibles. El algoritmo considera el primer valor
+proporcionado para cada atributo como el valor de coincidencia
+(\texttt{mapping.value[i].head()}), es decir, el valor asociado al valor 1 en
+las filas de $M$. La función \texttt{create\_query} genera la consulta SQL
+asociada correspondiente a la $i$-ésima fila de la tabla.
 %
-\begin{figure}[htbp]
-	\centering
-	\begin{minted}[linenos,fontsize=\footnotesize]{python}
-def synthetic_column(row, mapping):
-    column = []
-    for binary_value in row:
-        if binary_value == 1:
-            value = mapping.value[0]  # matching value
-        else:
-            value = random.choice(mapping.value[1:])  # valor aleatorio
-        column.append(value)
-    return column
+% \begin{figure}[htbp]
+% 	\centering
+% 	\begin{minted}[linenos,fontsize=\footnotesize]{python}
+% def synthetic_column(row, mapping):
+%     column = []
+%     for binary_value in row:
+%         if binary_value == 1:
+%             value = mapping.value[0]  # matching value
+%         else:
+%             value = random.choice(mapping.value[1:])  # valor aleatorio
+%         column.append(value)
+%     return column
 
-def synthetic_table_and_queries(M, mapping):
-    table = {}
-    queries = []
-    n, _ = M.shape
-    for i in range(n - 1):
-        row = M[i]
-        attribute = mapping.name[i]  # nombre del atributo
-        column = synthetic_column(row, mapping[i])
-        table[attribute] = column
-        query = create_query(i, mapping)  # consulta agregada
-        queries.append(query)
-    last_query = select_all_query()  # ultima consulta
-    queries.append(last_query)
-    return table, queries
-\end{minted}
-	\caption{Pseudocódigo para la generación de la tabla sintética y consultas.}
-	\label{fig:synthetic_table_pseudocode}
+% def synthetic_table_and_queries(M, mapping):
+%     table = {}
+%     queries = []
+%     n, _ = M.shape
+%     for i in range(n - 1):
+%         row = M[i]
+%         attribute = mapping.name[i]  # nombre del atributo
+%         column = synthetic_column(row, mapping[i])
+%         table[attribute] = column
+%         query = create_query(i, mapping)  # consulta agregada
+%         queries.append(query)
+%     last_query = select_all_query()  # ultima consulta
+%     queries.append(last_query)
+%     return table, queries
+% \end{minted}
+% 	\caption{Pseudocódigo para la generación de la tabla sintética y consultas.}
+% 	\label{fig:synthetic_table_pseudocode}
+% \end{figure}
+\begin{figure}[htbp]
+	\small
+	\centering
+	\begin{algorithmic}[1]
+		\Procedure{SyntheticColumn}{$row$,$mapping$}
+		\State $column \gets \text{List.empty()}$
+		\For{$binaryValue \in row$}
+		\If{$binaryValue == 1$}
+		\State $value \gets mapping.value[i].\text{head()}$ \Comment{\textit{matching value} como el primer elemento de la lista de opciones}
+		\Else
+		\State $value \gets mapping.value[i].\text{tail()}.\text{rand()}$ \Comment{elijimos alertoriamente un valor de la cola de la lista}
+		\EndIf
+		\State $column.\text{append}(value)$
+		\EndFor
+		\State \Return $column$
+		\EndProcedure
+
+		\Procedure{SyntheticTableAndQueries}{$M$,$mapping$}
+		\State $table \gets \text{Table.empty()}$
+		\State $queries \gets \text{List.empty()}$
+		\State $(n, n) \gets M.\text{shape}$
+		\For{$i \in [1, n - 1]$}
+		\State $row \gets M[i]$
+		\State $attribute \gets mapping.name[i]$ \Comment{nombre del atributo}
+		\State $column \gets \text{SyntheticColumn}(row, mapping[i])$
+		\State $table.\text{add\_column}(attribute, column)$
+		\State $query \gets \text{create\_query}(i, mapping)$ \Comment{consulta agregada}
+		\State $queries.\text{append}(query)$
+		\EndFor
+		\State $last\_query \gets \text{select\_all\_query}()$ \Comment{ultima consulta}
+		\State $queries.\text{append}(last\_query)$
+		\State \Return $(table, queries)$
+		\EndProcedure
+	\end{algorithmic}
+	\caption{\label{fig:synthetic_table_pseudocode}Pseudocode of the table and queries generation algorithm.}
 \end{figure}
 %
 Por ejemplo, si la fila $i$ corresponde a la columna \texttt{gender} con
@@ -336,19 +529,27 @@ sensible en la tabla.
 \begin{figure*}
 	\small
 	\centering
-	\begin{tabular}{|| c | c | c | c | c | c | c | c ||}
-		\toprule
+	\begin{tabular}{| c | c | c | c | c | c | c | c |}
+		\hline
+		\rowcolor{LightGrey}
 		\textbf{nationality} & \textbf{gender} & \textbf{job title} & \textbf{seniority} & \textbf{department} & \textbf{emp. type} & \textbf{marital} & \textbf{salary} \\
-		\midrule
+		\hline
 		italy                & male            & AI engineer        & senior             & payments            & contractor         & married          & ***             \\
+		\hline
 		sweden               & female          & tech leader        & semi senior        & payments            & full time          & single           & ***             \\
+		\hline
 		sweden               & female          & software dev       & senior             & AI models           & part-time          & single           & ***             \\
+		\hline
 		argentina            & male            & software dev       & senior             & payments            & full time          & single           & ***             \\
+		\hline
 		italy                & male            & software dev       & junior             & AI models           & full time          & married          & ***             \\
+		\hline
 		argentina            & female          & AI engineer        & senior             & infrastructure      & full time          & married          & ***             \\
+		\hline
 		argentina            & female          & software dev       & junior             & payments            & contractor         & married          & ***             \\
+		\hline
 		argentina            & male            & tech leader        & semi senior        & infrastructure      & part-time          & single           & ***             \\
-		\bottomrule
+		\hline
 	\end{tabular}
 
 	\vspace{0.5em}

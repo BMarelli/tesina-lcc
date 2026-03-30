@@ -8,12 +8,12 @@ demostrar la existencia del riesgo: incluso cargas de trabajo limitadas sobre
 grupos bien poblados pueden ser suficientes para la inferencia exacta. Esto se
 alinea con la idea de que, aunque solo se infieran unos pocos atributos
 sensibles, el riesgo de privacidad sigue siendo significativo, como lo ha
-demostrado trabajo previo --- desde los ataques de \textit{tracker} clásicos
-que aíslan pequeñas
-subpoblaciones~\cite{denning1979tracker,denning1980tracker}, hasta resultados
-teóricos que muestran que respuestas suficientemente precisas a consultas de
-conteo permiten una recuperación casi exacta~\cite{Dinur&Nissim,dwork2008}, y
-análisis modernos de reconstrucción del Censo y verificación de
+demostrado trabajo previo: desde los ataques de \textit{tracker} clásicos que
+aíslan pequeñas subpoblaciones~\cite{denning1979tracker,denning1980tracker},
+hasta resultados teóricos que muestran que respuestas suficientemente precisas
+a consultas de conteo permiten una recuperación casi
+exacta~\cite{Dinur&Nissim,dwork2008}, y análisis modernos de reconstrucción del
+Censo y verificación de
 singletons~\cite{garfinkel2018understanding,liu2025generatethenverifyreconstructingdatalimited}.
 A menudo, un riesgo de divulgación se compone mediante el \textit{efecto
 	mosaico}, donde algunos hechos correctos pueden desbloquear muchos
@@ -37,8 +37,8 @@ esquemas de datos inspirados en conjuntos de datos del mundo real. Estos
 ejemplos sirven como demostraciones concretas de cómo nuestro método puede
 generar registros reconstruibles en conjuntos de datos sintéticos que se
 asemejan a los reales. En cada caso, partimos de un esquema públicamente
-disponible --- adaptado de conjuntos de datos abiertos existentes en Kaggle ---
-y lo usamos como referencia estructural para nuestro proceso de generación.
+disponible (adaptado de conjuntos de datos abiertos existentes en Kaggle) y lo
+usamos como referencia estructural para nuestro proceso de generación.
 
 Los experimentos se realizaron en una MacBook Air con 8 GB de RAM y un chip
 Apple M2 usando el paquete GLPK (GNU Linear Programming Kit) para resolver los
@@ -58,16 +58,17 @@ demográficos y financieros como \texttt{city}, \texttt{credit\_score},
 \texttt{loan\_amount}, \texttt{years\_employed}, \texttt{points} y
 \texttt{loan\_approval}, junto con el atributo sensible \texttt{income} a ser
 reconstruido. El esquema está inspirado en un conjunto de datos públicamente
-disponible de Kaggle~\cite{kaggle-loan} --- ver Tabla~\ref{tab:loan_schema}.
+disponible de Kaggle~\cite{kaggle-loan} (ver Tabla~\ref{tab:loan_schema}).
 
 \begin{table}[htbp]
 	\centering
 	\caption{Esquema de un conjunto de datos de aprobación de préstamos.}
 	\label{tab:loan_schema}
 	\begin{tabular}{ll}
-		\toprule
+		\hline
+		\rowcolor{LightGrey}
 		\textbf{Campo}  & \textbf{Tipo}                                               \\
-		\midrule
+		\hline
 		name            & varchar(100)                                                \\
 		city            & enum('New York', 'Miami', 'Tulsa', 'Atlanta', 'Boston')     \\
 		credit\_score   & int                                                         \\
@@ -76,7 +77,7 @@ disponible de Kaggle~\cite{kaggle-loan} --- ver Tabla~\ref{tab:loan_schema}.
 		points          & int                                                         \\
 		loan\_approval  & boolean                                                     \\
 		income          & int                                                         \\
-		\bottomrule
+		\hline
 	\end{tabular}
 \end{table}
 
@@ -129,15 +130,16 @@ nuestra herramienta.
 	\label{tab:loan_sample}
 	\small
 	\begin{tabular}{lllllll}
-		\toprule
+		\hline
+		\rowcolor{LightGrey}
 		\textbf{city} & \textbf{credit\_score} & \textbf{loan\_amount} & \textbf{years} & \textbf{points} & \textbf{approval} & \textbf{income} \\
-		\midrule
+		\hline
 		New York      & 616                    & 25312                 & 21             & 56              & False             & ***             \\
 		New York      & 415                    & 7247                  & 7              & 36              & True              & ***             \\
 		New York      & 302                    & 25920                 & 1              & 32              & True              & ***             \\
 		Miami         & 497                    & 10005                 & 13             & 41              & False             & ***             \\
 		New York      & 515                    & 5839                  & 17             & 13              & True              & ***             \\
-		\bottomrule
+		\hline
 	\end{tabular}
 \end{table}
 
@@ -158,8 +160,8 @@ WHERE (points >= 22 AND points < 34)
 \subsection{Extensión con registros señuelo}
 
 Extendemos este experimento incrustando el conjunto de datos reconstruible
-dentro de uno mucho más grande --- recordemos la
-Sección~\ref{cap:optimization:sec:obfuscation}. Dado que nos basamos en la
+dentro de uno mucho más grande (recordemos la
+Sección~\ref{cap:optimization:sec:obfuscation}). Dado que nos basamos en la
 construcción basada en Hadamard, la carga de trabajo de consultas agregadas
 resultante incluye una sobre todos los registros en la tabla:
 
@@ -171,10 +173,10 @@ Para ocultar el subconjunto reconstruible dentro de un conjunto de datos más
 grande, necesitamos reemplazar este agregado con la negación de otra consulta,
 permitiendo efectivamente la inclusión de registros adicionales e irrelevantes
 sin romper las garantías de reconstrucción. Por ejemplo, podemos sustituir la
-consulta anterior con la negación de la consulta sobre \texttt{city} ---
-recordemos que lo consideramos como un atributo binario con valores \texttt{New
-	York} y \texttt{Miami}. Es precisamente porque ese atributo es binario que
-podemos agregar la negación de la consulta de la siguiente manera:
+consulta anterior con la negación de la consulta sobre \texttt{city}
+(recordemos que lo consideramos como un atributo binario con valores
+\texttt{New York} y \texttt{Miami}). Es precisamente porque ese atributo es
+binario que podemos agregar la negación de la consulta de la siguiente manera:
 
 \begin{minted}{sql}
 SELECT AVG(income) FROM table
@@ -182,15 +184,15 @@ WHERE city = 'Miami';
 \end{minted}
 
 Esta modificación nos permite agregar registros arbitrarios que no contienen
-\texttt{New York} ni \texttt{Miami} --- mientras seguimos manteniendo la
-capacidad de recuperar el atributo sensible. En este caso, podemos agregar
-registros con valores de \texttt{city} de \texttt{Tulsa}, \texttt{Atlanta} y
-\texttt{Boston}. En este experimento, generamos un conjunto de datos expandido
-que contiene 1,600 registros, de los cuales solo el 1\% corresponde al
-subconjunto reconstruible. A pesar de la pequeña proporción, estos registros
-permanecen completamente recuperables, ilustrando cómo una pequeña fracción de
-entradas vulnerables puede ocultarse dentro de un conjunto de datos a gran
-escala sin alterar las respuestas de las consultas agregadas.
+\texttt{New York} ni \texttt{Miami}, mientras seguimos manteniendo la capacidad
+de recuperar el atributo sensible. En este caso, podemos agregar registros con
+valores de \texttt{city} de \texttt{Tulsa}, \texttt{Atlanta} y \texttt{Boston}.
+En este experimento, generamos un conjunto de datos expandido que contiene
+1,600 registros, de los cuales solo el 1\% corresponde al subconjunto
+reconstruible. A pesar de la pequeña proporción, estos registros permanecen
+completamente recuperables, ilustrando cómo una pequeña fracción de entradas
+vulnerables puede ocultarse dentro de un conjunto de datos a gran escala sin
+alterar las respuestas de las consultas agregadas.
 
 \section{Otros conjuntos de datos vulnerables}
 ~\label{cap:results:sec:other}
@@ -207,14 +209,15 @@ Tabla~\ref{tab:datasets_full} resume estas ejecuciones.
 	\caption{Configuraciones completamente reconstruibles (sin señuelos): todos los registros son vulnerables.}
 	\label{tab:datasets_full}
 	\begin{tabular}{lccc}
-		\toprule
+		\hline
+		\rowcolor{LightGrey}
 		\textbf{Nombre del conjunto de datos} & \textbf{Registros} & \textbf{$p$} & \textbf{$c$} \\
-		\midrule
+		\hline
 		Costos de seguro médico               & 8                  & 0.5          & 0.25         \\
 		Aprobación de préstamos               & 16                 & 0.5          & 0.25         \\
 		CGPA de estudiantes                   & 16                 & 0.625        & 0.375        \\
 		Telemetría para sistemas de red       & 24                 & 0.5          & 0.25         \\
-		\bottomrule
+		\hline
 	\end{tabular}
 \end{table}
 
@@ -224,25 +227,26 @@ publicada (10\%, 5\% y 1\%). Estas configuraciones se obtienen incrustando el
 subconjunto completamente reconstruible en conjuntos de datos progresivamente
 más grandes usando registros irrelevantes como señuelos
 (Sección~\ref{cap:optimization:sec:obfuscation}). El punto clave es que los
-agregados permanecen sin cambios --- ya que las filas señuelo nunca satisfacen
-los predicados publicados --- y por lo tanto las garantías de reconstrucción
-para los registros vulnerables se preservan.
+agregados permanecen sin cambios, ya que las filas señuelo nunca satisfacen los
+predicados publicados, y por lo tanto las garantías de reconstrucción para los
+registros vulnerables se preservan.
 
 \begin{table}[htbp]
 	\centering
 	\caption{Configuraciones con registros señuelo: solo un subconjunto de registros es reconstruible.}
 	\label{tab:datasets_decoy}
 	\begin{tabular}{lcc}
-		\toprule
+		\hline
+		\rowcolor{LightGrey}
 		\textbf{Nombre del conjunto de datos} & \textbf{Total registros} & \textbf{\% vulnerables} \\
-		\midrule
+		\hline
 		Aprobación de préstamos               & 80                       & 10\%                    \\
 		Aprobación de préstamos               & 160                      & 5\%                     \\
 		Aprobación de préstamos               & 800                      & 1\%                     \\
 		Telemetría para sistemas de red       & 240                      & 10\%                    \\
 		Telemetría para sistemas de red       & 480                      & 5\%                     \\
 		Telemetría para sistemas de red       & 2400                     & 1\%                     \\
-		\bottomrule
+		\hline
 	\end{tabular}
 \end{table}
 
@@ -269,7 +273,7 @@ que el modelo aprendido se generaliza a la distribución sintética dominante en
 lugar del subconjunto reconstruible.
 
 De manera similar, Privacy Meter~\cite{shokri2017membership} indica que las
-predicciones del atributo sensible son altamente inexactas --- nuevamente
+predicciones del atributo sensible son altamente inexactas, lo que nuevamente
 sugiriendo buena protección de privacidad. Métricas basadas en distancia como
 las usadas por reprosyn~\cite{reprosyn} y herramientas enfocadas en divulgación
 como SDMetrics~\cite{sdv2020} reportan métricas que indican buena protección de

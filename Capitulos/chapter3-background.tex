@@ -34,7 +34,8 @@ $\vec{q}_j$ y el vector de valores sensibles $\vec{s} = (s_1, \ldots, s_n)^T$:
 	\operatorname{prom}_{R_j} = \frac{\vec{q}_j \cdot \vec{s}}{|R_j|}
 \]
 
-Por ejemplo, con $n = 4$ y la consulta $R_1 = \{3, 4\}$:
+Por ejemplo, con $n = 4$ y la consulta que involucra al conjunto $R_1 = \{3,
+	4\}$:
 
 \[
 	\vec{q}_1 = (0,\, 0,\, 1,\, 1), \qquad
@@ -52,10 +53,10 @@ observado. Esto da lugar al sistema:
 \begin{equation}
 	\label{eq:system}
 	\begin{cases}
-		\operatorname{prom}_{R_1} = \dfrac{1}{|R_1|} \displaystyle\sum_{i \in R_1} s_i \\[8pt]
-		\operatorname{prom}_{R_2} = \dfrac{1}{|R_2|} \displaystyle\sum_{i \in R_2} s_i \\[8pt]
+		\dfrac{1}{|R_1|} \displaystyle\sum_{i \in R_1} s_i = \operatorname{prom}_{R_1}   \\[8pt]
+		\dfrac{1}{|R_2|} \displaystyle\sum_{i \in R_2} s_i = \operatorname{prom}_{R_2}   \\[8pt]
 		\quad \vdots                                                                     \\[4pt]
-		\operatorname{prom}_{R_m} = \dfrac{1}{|R_m|} \displaystyle\sum_{i \in R_m} s_i
+		\dfrac{1}{|R_m|} \displaystyle\sum_{i \in R_m} s_i = \operatorname{prom}_{R_m}
 	\end{cases}
 \end{equation}
 
@@ -76,15 +77,19 @@ cuatro consultas, cada una cubriendo exactamente 2 registros:
 
 \begin{table}[h]
 	\centering
-	\begin{tabular}{|| c | c | c ||}
-		\toprule
-		\textbf{registro} & \textbf{nacionalidad} & \textbf{salario} \\
-		\midrule
-		1                 & suecia                & ***              \\
-		2                 & italia                & ***              \\
-		3                 & argentina             & ***              \\
-		4                 & argentina             & ***              \\
-		\bottomrule
+	\begin{tabular}{| c | c | c | c | c |}
+		\hline
+		\rowcolor{LightGrey}
+		\textbf{registro} & \textbf{nacionalidad} & \textbf{género} & \textbf{antigüedad} & \textbf{salario} \\
+		\hline
+		1                 & suecia                & femenino        & senior              & ***              \\
+		\hline
+		2                 & italia                & masculino       & junior              & ***              \\
+		\hline
+		3                 & argentina             & femenino        & senior              & ***              \\
+		\hline
+		4                 & argentina             & masculino       & junior              & ***              \\
+		\hline
 	\end{tabular}
 	\caption{Tabla de ejemplo con 4 registros y columna sensible oculta.}
 	\label{tab:example_small}
@@ -131,6 +136,7 @@ valores sensibles? Para responder esto, se necesitan dos conceptos del álgebra
 lineal.
 
 \begin{definition}[Independencia lineal]
+	\label{def:independencia_lineal}
 	Los vectores $\vec{q}_1, \ldots, \vec{q}_m$ son \textbf{linealmente
 		independientes} si la única solución a $\sum_{j=1}^m \alpha_j \vec{q}_j =
 		\vec{0}$ es $\alpha_1 = \cdots = \alpha_m = 0$~\cite{strang2016}. En caso
@@ -139,6 +145,7 @@ lineal.
 \end{definition}
 
 \begin{definition}[Rango de una matriz]
+	\label{def:rango_matriz}
 	El \textbf{rango} de una matriz $M$, denotado $\text{rango}(M)$, es la
 	dimensión del espacio vectorial generado por sus filas, o equivalentemente,
 	el número máximo de filas linealmente independientes~\cite{strang2016}.
@@ -160,7 +167,7 @@ ataque que motiva el trabajo, y establece cuándo un conjunto de consultas
 constituye una amenaza real.
 
 Nótese que existe un caso trivial donde cada consulta apunta exactamente a un
-registro individual---revelando directamente su valor sensible sin requerir
+registro individual, revelando directamente su valor sensible sin requerir
 resolver ningún sistema. Por ejemplo, si $R = \{i\}$ para un único individuo
 $i$, entonces $\text{avg}_{\{i\}} = s_i$. Con $n$ tales consultas, una por
 individuo, todos los valores sensibles se reconstruirían trivialmente. Esto
@@ -173,9 +180,9 @@ ejemplo, $|R_i| \approx \frac{n}{2}$ para todo $i$, donde $n$ es el número de
 registros). Este entorno refleja mejor las publicaciones estadísticas genuinas
 mientras que aún potencialmente permite la reconstrucción a través de un diseño
 cuidadoso de consultas. El desafío radica en construir el conjunto de datos
-sintético y un conjunto de consultas que parezcan legítimas---al incluir
-múltiples registros---pero que colectivamente produzcan un sistema de
-ecuaciones con rango completo.
+sintético y un conjunto de consultas que parezcan legítimas (al incluir
+múltiples registros) pero que colectivamente produzcan un sistema de ecuaciones
+con rango completo.
 
 \subsection{Modelo de amenaza}
 
@@ -211,6 +218,7 @@ rango completo, permitiendo la reconstrucción exacta de todos los valores
 sensibles. Más precisamente:
 
 \begin{definition}[Tabla vulnerable]
+	\label{def:tabla_vulnerable}
 	Sea $D$ una tabla con $n$ registros y un atributo sensible, y sea
 	$Q = \{q_1, \ldots, q_m\}$ un conjunto de consultas agregadas sobre $D$. El
 	par $(D, Q)$ es \textbf{vulnerable} si la matriz de consultas $M \in \{0,

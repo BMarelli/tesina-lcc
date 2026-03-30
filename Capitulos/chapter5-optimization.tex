@@ -85,19 +85,27 @@ muestra en la Tabla~\ref{tab:compression_ranges}.
 	\centering
 	\caption{Compresión de registros en rangos.}
 	\label{tab:compression_ranges}
-	\begin{tabular}{llll}
-		\toprule
+	\begin{tabular}{| c | c | c | c |}
+		\hline
+		\rowcolor{LightGrey}
 		\textbf{seniority} & \textbf{department}  & \textbf{employment type} & \textbf{range} \\
-		\midrule
+		\hline
 		senior             & payments             & contractor               & (6, 7)         \\
+		\hline
 		semi senior        & payments             & full time                & (3, 4)         \\
+		\hline
 		senior             & AI models            & part-time                & (4, 5)         \\
+		\hline
 		senior             & payments             & full time                & (7, 8)         \\
+		\hline
 		junior             & AI models            & full time                & (1, 2)         \\
+		\hline
 		senior             & infrastructure       & full time                & (5, 6)         \\
+		\hline
 		junior             & payments             & contractor               & (2, 3)         \\
+		\hline
 		semi senior        & infrastructure       & part-time                & (0, 1)         \\
-		\bottomrule
+		\hline
 	\end{tabular}
 \end{table}
 
@@ -110,7 +118,7 @@ SELECT AVG(salary) FROM table
 WHERE department = 'payments';
 \end{minted}
 %
-se transforma en:
+Se transforma en:
 %
 \begin{minted}{sql}
 SELECT AVG(salary) FROM table
@@ -134,48 +142,67 @@ al período entre \texttt{'2022-06-01'} y \texttt{'2023-01-01'}. Aplicando este
 mapeo a todos los rangos obtenidos, se obtiene la tabla final comprimida,
 mostrada en la Tabla~\ref{tab:compressed_table}.
 
-\begin{table}[htbp]
+\begin{figure}[htbp]
+	\small
 	\centering
-	\caption{Tabla comprimida con ocho registros.}
-	\label{tab:compressed_table}
 	\begin{adjustbox}{max width=\textwidth}
-		\begin{tabular}{llllll}
-			\toprule
+		\begin{tabular}{| c | c | c | c | c | c |}
+			\hline
 			\textbf{nationality} & \textbf{gender} & \textbf{job title}  & \textbf{start date} & \textbf{marital status} & \textbf{salary} \\
-			\midrule
+			\hline
 			italy                & male            & AI engineer         & 2023-05-01          & married                 & ***             \\
 			sweden               & female          & tech leader         & 2021-10-01          & single                  & ***             \\
-			sweden               & female          & software developer  & 2022-06-01          & single                  & ***             \\
-			argentina            & male            & software developer  & 2023-07-01          & single                  & ***             \\
-			italy                & male            & software developer  & 2020-09-01          & married                 & ***             \\
+			sweden               & female          & software dev   & 2022-06-01          & single                  & ***             \\
+			argentina            & male            & software dev   & 2023-07-01          & single                  & ***             \\
+			italy                & male            & software dev   & 2020-09-01          & married                 & ***             \\
 			argentina            & female          & AI engineer         & 2022-07-01          & married                 & ***             \\
-			argentina            & female          & software developer  & 2021-03-01          & married                 & ***             \\
+			argentina            & female          & software dev   & 2021-03-01          & married                 & ***             \\
 			argentina            & male            & tech leader         & 2020-02-01          & single                  & ***             \\
-			\bottomrule
+			\hline
 		\end{tabular}
 	\end{adjustbox}
-\end{table}
 
-Las consultas agregadas correspondientes, transformadas mediante predicados de
-rango sobre \texttt{start\_date}, son:
-%
-\begin{minted}{sql}
-SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
-SELECT AVG(salary) FROM table WHERE gender = 'male';
-SELECT AVG(salary) FROM table WHERE job_title = 'software developer';
-SELECT AVG(salary) FROM table WHERE marital_status = 'single';
-SELECT AVG(salary) FROM table WHERE marital_status = 'married';
-SELECT AVG(salary) FROM table
-    WHERE (start_date >= '2022-01-01' AND start_date < '2024-01-01');
-SELECT AVG(salary) FROM table
-    WHERE (start_date >= '2021-01-01' AND start_date < '2022-01-01')
-       OR (start_date >= '2023-01-01' AND start_date < '2024-01-01');
-SELECT AVG(salary) FROM table
-    WHERE (start_date >= '2020-07-01' AND start_date < '2021-01-01')
-       OR (start_date >= '2021-07-01' AND start_date < '2022-01-01')
-       OR (start_date >= '2022-07-01' AND start_date < '2023-01-01')
-       OR (start_date >= '2023-07-01' AND start_date < '2024-01-01');
-\end{minted}
+	\vspace{0.5em}
+	\begin{minted}[fontsize=\small]{sql}
+		SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
+		SELECT AVG(salary) FROM table WHERE gender = 'male';
+		SELECT AVG(salary) FROM table WHERE job_title = 'software dev ';
+		SELECT AVG(salary) FROM table WHERE marital_status = 'single';
+		SELECT AVG(salary) FROM table WHERE marital_status = 'married';
+		SELECT AVG(salary) FROM table
+		WHERE (start_date >= '2022-01-01' AND start_date < '2024-01-01');
+		SELECT AVG(salary) FROM table
+		WHERE (start_date >= '2021-01-01' AND start_date < '2022-01-01')
+		OR (start_date >= '2023-01-01' AND start_date < '2024-01-01');
+		SELECT AVG(salary) FROM table
+		WHERE (start_date >= '2020-07-01' AND start_date < '2021-01-01')
+		OR (start_date >= '2021-07-01' AND start_date < '2022-01-01')
+		OR (start_date >= '2022-07-01' AND start_date < '2023-01-01')
+		OR (start_date >= '2023-07-01' AND start_date < '2024-01-01');
+	\end{minted}
+	\caption{\label{tab:compressed_table}Tabla comprimida con ocho registros.}
+\end{figure}
+
+% Las consultas agregadas correspondientes, transformadas mediante predicados de
+% rango sobre \texttt{start\_date}, son:
+% %
+% \begin{minted}{sql}
+% SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
+% SELECT AVG(salary) FROM table WHERE gender = 'male';
+% SELECT AVG(salary) FROM table WHERE job_title = 'software dev ';
+% SELECT AVG(salary) FROM table WHERE marital_status = 'single';
+% SELECT AVG(salary) FROM table WHERE marital_status = 'married';
+% SELECT AVG(salary) FROM table
+%     WHERE (start_date >= '2022-01-01' AND start_date < '2024-01-01');
+% SELECT AVG(salary) FROM table
+%     WHERE (start_date >= '2021-01-01' AND start_date < '2022-01-01')
+%        OR (start_date >= '2023-01-01' AND start_date < '2024-01-01');
+% SELECT AVG(salary) FROM table
+%     WHERE (start_date >= '2020-07-01' AND start_date < '2021-01-01')
+%        OR (start_date >= '2021-07-01' AND start_date < '2022-01-01')
+%        OR (start_date >= '2022-07-01' AND start_date < '2023-01-01')
+%        OR (start_date >= '2023-07-01' AND start_date < '2024-01-01');
+% \end{minted}
 %
 Nótese que las tres últimas consultas codifican respectivamente las condiciones
 originales \texttt{seniority = 'senior'}, \texttt{department = 'payments'} y
@@ -303,11 +330,11 @@ y $c = \frac{1}{2}$.
 
 Ilustramos nuestro enfoque con una tabla de ocho registros, donde los
 \textit{valores de coincidencia} son: \texttt{argentina}, \texttt{male},
-\texttt{software developer}, \texttt{senior}, \texttt{payments}, \texttt{full
-	time}, \texttt{single} y \texttt{married}. Estos valores son seleccionados por
-las consultas $q_1, q_2, \ldots, q_n$, respectivamente. Para generar los
-registros irrelevantes, creamos nuevas filas en la tabla que no contienen
-ninguno de los valores de coincidencia en sus respectivas columnas.
+\texttt{software dev }, \texttt{senior}, \texttt{payments}, \texttt{full time},
+\texttt{single} y \texttt{married}. Estos valores son seleccionados por las
+consultas $q_1, q_2, \ldots, q_n$, respectivamente. Para generar los registros
+irrelevantes, creamos nuevas filas en la tabla que no contienen ninguno de los
+valores de coincidencia en sus respectivas columnas.
 
 Por ejemplo, si los valores de coincidencia para la columna
 \texttt{nationality} son \texttt{argentina}, los registros señuelo podrían
@@ -315,27 +342,115 @@ tener valores como \texttt{sweden}, \texttt{canada} o \texttt{italy} en esa
 columna. De esta manera, las consultas agregadas nunca seleccionarán estos
 registros señuelo, preservando la capacidad de reconstruir los valores
 sensibles de los registros vulnerables originales. La
-Tabla~\ref{tab:decoy_records} muestra una selección de los registros señuelo
+Tabla~\ref{fig:decoy_records} muestra una selección de los registros señuelo
 generados para este ejemplo.
 
-\begin{table}[htbp]
+% \begin{table}[htbp]
+% 	\centering
+% 	\caption{Registros señuelo generados para el ejemplo de ofuscación.}
+% 	\label{tab:decoy_records}
+% 	\begin{adjustbox}{max width=\textwidth}
+% 		\begin{tabular}{llllllll}
+% 			\hline
+% 			\textbf{nationality} & \textbf{gender} & \textbf{job title}  & \textbf{seniority} & \textbf{department} & \textbf{employment type} & \textbf{marital status} & \textbf{salary} \\
+% 			\hline
+% 			sweden               & female          & data scientist      & junior             & AI models           & contractor               & divorced                & ***             \\
+% 			canada               & non-binary      & tech leader         & junior             & AI models           & contractor               & divorced                & ***             \\
+% 			sweden               & female          & AI engineer         & junior             & AI models           & part-time                & widowed                 & ***             \\
+% 			italy                & non-binary      & AI engineer         & semi senior        & infrastructure      & contractor               & divorced                & ***             \\
+% 			sweden               & female          & tech leader         & junior             & infrastructure      & part-time                & widowed                 & ***             \\
+% 			italy                & female          & data scientist      & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
+% 			canada               & female          & AI engineer         & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
+% 			sweden               & non-binary      & tech leader         & junior             & AI models           & part-time                & widowed                 & ***             \\
+% 			\hline
+% 		\end{tabular}
+% 	\end{adjustbox}
+% \end{table}
+
+\begin{figure*}
+	\small
 	\centering
-	\caption{Registros señuelo generados para el ejemplo de ofuscación.}
-	\label{tab:decoy_records}
-	\begin{adjustbox}{max width=\textwidth}
-		\begin{tabular}{llllllll}
-			\toprule
-			\textbf{nationality} & \textbf{gender} & \textbf{job title}  & \textbf{seniority} & \textbf{department} & \textbf{employment type} & \textbf{marital status} & \textbf{salary} \\
-			\midrule
-			sweden               & female          & data scientist      & junior             & AI models           & contractor               & divorced                & ***             \\
-			canada               & non-binary      & tech leader         & junior             & AI models           & contractor               & divorced                & ***             \\
-			sweden               & female          & AI engineer         & junior             & AI models           & part-time                & widowed                 & ***             \\
-			italy                & non-binary      & AI engineer         & semi senior        & infrastructure      & contractor               & divorced                & ***             \\
-			sweden               & female          & tech leader         & junior             & infrastructure      & part-time                & widowed                 & ***             \\
-			italy                & female          & data scientist      & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
-			canada               & female          & AI engineer         & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
-			sweden               & non-binary      & tech leader         & junior             & AI models           & part-time                & widowed                 & ***             \\
-			\bottomrule
-		\end{tabular}
-	\end{adjustbox}
-\end{table}
+	\begin{tabular}{| c | c | c | c | c | c | c | c |}
+		\hline
+		\rowcolor{LightGrey}
+		\textbf{nationality} & \textbf{gender} & \textbf{job title} & \textbf{seniority} & \textbf{department} & \textbf{emp. type} & \textbf{marital} & \textbf{salary} \\
+		\hline
+		sweden               & female          & data scientist     & junior             & AI models           & contractor               & divorced                & ***             \\
+		\hline
+		canada               & non-binary      & tech leader        & junior             & AI models           & contractor               & divorced                & ***             \\
+		\hline
+		\rowcolor{LightGreen}
+		italy                & male            & AI engineer        & senior             & payments            & contractor               & married                 & ***             \\
+		\hline
+		sweden               & female          & AI engineer        & junior             & AI models           & part-time                & widowed                 & ***             \\
+		\hline
+		italy                & non-binary      & AI engineer        & semi senior        & infrastructure      & contractor               & divorced                & ***             \\
+		\hline
+		sweden               & female          & tech leader        & junior             & infrastructure      & part-time                & widowed                 & ***             \\
+		\hline
+		\rowcolor{LightGreen}
+		sweden               & female          & tech leader        & semi senior        & payments            & full time                & single                  & ***             \\
+		\hline
+		italy                & female          & data scientist     & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
+		\hline
+		italy                & non-binary      & tech leader        & semi senior        & infrastructure      & contractor               & divorced                & ***             \\
+		\hline
+		\rowcolor{LightGreen}
+		sweden               & female          & software dev  & senior             & AI models           & part-time                & single                  & ***             \\
+		\hline
+		canada               & female          & AI engineer        & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
+		\hline
+		\rowcolor{LightGreen}
+		argentina            & male            & software dev  & senior             & payments            & full time                & single                  & ***             \\
+		\hline
+		italy                & female          & AI engineer        & junior             & AI models           & contractor               & divorced                & ***             \\
+		\hline
+		sweden               & non-binary      & tech leader        & junior             & infrastructure      & part-time                & widowed                 & ***             \\
+		\hline
+		\rowcolor{LightGreen}
+		italy                & male            & software dev  & junior             & AI models           & full time                & married                 & ***             \\
+		\hline
+		italy                & female          & tech leader        & semi senior        & AI models           & contractor               & divorced                & ***             \\
+		\hline
+		sweden               & non-binary      & AI engineer        & junior             & infrastructure      & part-time                & widowed                 & ***             \\
+		\hline
+		italy                & female          & AI engineer        & semi senior        & AI models           & contractor               & divorced                & ***             \\
+		\hline
+		sweden               & non-binary      & tech leader        & junior             & AI models           & part-time                & widowed                 & ***             \\
+		\hline
+		\rowcolor{LightGreen}
+		argentina            & female          & AI engineer        & senior             & infrastructure      & full time                & married                 & ***             \\
+		\hline
+		canada               & female          & data scientist     & junior             & AI models           & contractor               & divorced                & ***             \\
+		\hline
+		canada               & non-binary      & data scientist     & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
+		\hline
+		\rowcolor{LightGreen}
+		argentina            & female          & software dev  & junior             & payments            & contractor               & married                 & ***             \\
+		\hline
+		italy                & female          & data scientist     & junior             & AI models           & contractor               & divorced                & ***             \\
+		\hline
+		sweden               & non-binary      & data scientist     & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
+		\hline
+		\rowcolor{LightGreen}
+		argentina            & male            & tech leader        & semi senior        & infrastructure      & part-time                & single                  & ***             \\
+		\hline
+		canada               & female          & tech leader        & junior             & AI models           & contractor               & divorced                & ***             \\
+		\hline
+		italy                & non-binary      & AI engineer        & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
+		\hline
+	\end{tabular}
+
+	\vspace{0.5em}
+	\begin{minted}[fontsize=\small]{sql}
+	SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
+	SELECT AVG(salary) FROM table WHERE gender = 'male';
+	SELECT AVG(salary) FROM table WHERE job_title = 'software dev ';
+	SELECT AVG(salary) FROM table WHERE seniority = 'senior';
+	SELECT AVG(salary) FROM table WHERE department = 'payments';
+	SELECT AVG(salary) FROM table WHERE employment_type = 'full time';
+	SELECT AVG(salary) FROM table WHERE marital_status = 'single';
+	SELECT AVG(salary) FROM table WHERE marital_status = 'married';
+	\end{minted}
+	\caption{\label{fig:decoy_records} Tabla generada mediante ofuscación con registros señuelo. Los registros vulnerables se muestran en verde.}
+\end{figure*}
