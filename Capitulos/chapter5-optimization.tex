@@ -17,11 +17,18 @@ desanonimización de datos sensibles.
 \section{Compresión de columnas}
 ~\label{cap:optimization:sec:compression}
 
-Comenzamos asumiendo que deseamos comprimir $c$ columnas categóricas $C_1,
+La idea es reemplazar varias columnas categóricas por un único atributo
+numérico, reduciendo así la cantidad de columnas en la tabla sin perder la
+capacidad de reconstrucción. Cada combinación posible de valores de las
+columnas originales se codifica como un intervalo disjunto dentro del nuevo
+atributo, de modo que las consultas categóricas originales pueden reformularse
+como consultas de rango equivalentes.
+
+Formalmente, asumimos que deseamos comprimir $c$ columnas categóricas $C_1,
 	\ldots, C_c$ en un único atributo numérico $Z$. Para cada columna $C_j$,
-consideramos el \textit{valor de coincidencia} $v_j^{\star}$ (es decir, el
-valor correspondiente a un 1 en los vectores de consulta). Para cada registro
-$r$, definimos un vector de bits:
+consideramos el \textit{matching value} $v_j^{\star}$ (es decir, el valor
+correspondiente a un 1 en los vectores de consulta). Para cada registro $r$,
+definimos un vector de bits:
 %
 \[
 	b(r) = (b_1(r), \ldots, b_c(r)) \in \{0, 1\}^c
@@ -38,8 +45,8 @@ donde:
 \]
 %
 Intuitivamente, la función $b$ simplemente registra (por fila) si cada columna
-comprimida toma su valor de coincidencia. Luego, mapeamos cada vector de bits a
-un código entero único en $0, \ldots, 2^c - 1$ utilizando la codificación
+comprimida toma su \textit{matching value}. Luego, mapeamos cada vector de bits
+a un código entero único en $0, \ldots, 2^c - 1$ utilizando la codificación
 binaria estándar:
 %
 \[
@@ -60,31 +67,41 @@ Esta ``búsqueda por intervalo'' hace que la codificación sea compatible con
 formatos de publicación comunes que utilizan predicados de rango (por ejemplo,
 ventanas temporales o rangos de edad).
 
-Como ejemplo concreto, supongamos tres columnas a comprimir: \texttt{city},
-\texttt{loan\_approval} y \texttt{points}, con valores de coincidencia
-\texttt{'New York'}, \texttt{true} y \texttt{high}, respectivamente. Si un
-registro coincide con \texttt{city = 'New York'} y \texttt{points = high}, pero
-no con \texttt{loan\_approval = true}, entonces $(b_2, b_1, b_0) = (1, 0, 1)$,
-por lo tanto $\text{code} = 4 \cdot 1 + 2 \cdot 0 + 1 = 5$, y colocamos el
-registro en el intervalo $I_5 = [5, 6)$.
+Como ejemplo concreto, supongamos tres columnas a comprimir:
+\texttt{seniority}, \texttt{department} y \texttt{employment\_type}, con
+\textit{matching values} \texttt{senior}, \texttt{payments} y \texttt{full
+	time}, respectivamente. Si un registro coincide con \texttt{seniority =
+	'senior'} y \texttt{employment\_type = 'full time'}, pero no con
+\texttt{department = 'payments'}, entonces $(b_2, b_1, b_0) = (1, 0, 1)$, por
+lo tanto $\text{code} = 4 \cdot 1 + 2 \cdot 0 + 1 = 5$, y colocamos el registro
+en el intervalo $I_5 = [5, 6)$.
 
 \subsection{Ejemplo de compresión}
 
-Para demostrar nuestra técnica de compresión, la aplicamos a una tabla generada
-con ocho registros. Comprimiremos la información de tres columnas:
-\texttt{seniority}, \texttt{department} y \texttt{employment\_type}, en una
-única columna de marca temporal \texttt{start\_date}. Recordemos que
-\texttt{senior}, \texttt{payments} y \texttt{full time} son los valores de
-coincidencia para \texttt{seniority}, \texttt{department} y
+Para demostrar la técnica de compresión, se aplica a la tabla generada en el
+Capítulo~\ref{cap:generating_vulnerables_tables}
+(Figura~\ref{tab:example_generated_table}), con ocho registros. Se comprimen
+tres columnas ($c = 3$): \texttt{seniority}, \texttt{department} y
+\texttt{employment\_type}, en una única columna de fecha \texttt{start\_date}.
+Los \textit{matching values} son \texttt{senior}, \texttt{payments} y
+\texttt{full time} para \texttt{seniority}, \texttt{department} y
 \texttt{employment\_type}, respectivamente.
 
-El mapeo resultante de la codificación binaria a los intervalos disjuntos se
-muestra en la Tabla~\ref{tab:compression_ranges}.
+A modo ilustrativo, se detalla el proceso de codificación para el primer
+registro de la tabla (\texttt{senior}, \texttt{payments}, \texttt{contractor}):
+%
+\begin{itemize}
+	\item $b_1 = 1$, ya que \texttt{seniority = 'senior'} coincide con el valor de coincidencia.
+	\item $b_2 = 1$, ya que \texttt{department = 'payments'} coincide con el valor de coincidencia.
+	\item $b_3 = 0$, ya que \texttt{employment\_type = 'contractor'} no coincide con \texttt{'full time'}.
+	\item $\text{code}(r) = 4 \cdot 1 + 2 \cdot 1 + 0 = 6$, por lo tanto el registro cae en el intervalo $I_6 = [6, 7)$.
+\end{itemize}
+%
+El mapeo resultante para todos los registros se muestra en la
+Figura~\ref{tab:compression_ranges}.
 
-\begin{table}[htbp]
+\begin{figure}[htbp]
 	\centering
-	\caption{Compresión de registros en rangos.}
-	\label{tab:compression_ranges}
 	\begin{tabular}{| c | c | c | c |}
 		\hline
 		\rowcolor{LightGrey}
@@ -107,74 +124,121 @@ muestra en la Tabla~\ref{tab:compression_ranges}.
 		semi senior        & infrastructure       & part-time                & (0, 1)         \\
 		\hline
 	\end{tabular}
-\end{table}
+	\caption{\label{tab:compression_ranges} Compresión de registros en rangos.}
+\end{figure}
 
 Procedemos a generar consultas agregadas que emplean la sentencia \texttt{>=
 	AND <} en SQL para especificar un rango de valores para un atributo dado. Por
 ejemplo, la consulta agregada original de la columna \texttt{department}:
 %
 \begin{minted}{sql}
-SELECT AVG(salary) FROM table
-WHERE department = 'payments';
+SELECT AVG(salary) FROM table WHERE department = 'payments';
 \end{minted}
 %
 Se transforma en:
 %
 \begin{minted}{sql}
 SELECT AVG(salary) FROM table
-WHERE (range >= 2 AND range < 4)
-   OR (range >= 6 AND range < 8);
+	WHERE (range >= 2 AND range < 4)
+	OR (range >= 6 AND range < 8);
 \end{minted}
 %
 La transformación se basa simplemente en identificar el código, y
 posteriormente los rangos, de las codificaciones binarias donde
-\texttt{payments} asume su valor de coincidencia, es decir, codificaciones de
+\texttt{payments} asume su \textit{matching value}, es decir, codificaciones de
 la forma $b_1 1 b_3$. Obsérvese que la consulta transformada considera
 exactamente los mismos registros que la consulta original asociada con la tabla
 original, preservando así las garantías matemáticas que aseguran la
 reconstrucción del atributo sensible.
 
 Para concluir el ejemplo, definimos un mapeo de valores de rango discretos a
-marcas temporales reales. Interpretamos cada intervalo unitario (por ejemplo,
-$(0, 1)$) como representando una duración temporal fija de seis meses
-comenzando en \texttt{'2020-01-01'}; por ejemplo, el rango $(5, 6)$ corresponde
-al período entre \texttt{'2022-06-01'} y \texttt{'2023-01-01'}. Aplicando este
-mapeo a todos los rangos obtenidos, se obtiene la tabla final comprimida,
-mostrada en la Tabla~\ref{tab:compressed_table}.
+fechas reales. Interpretamos cada intervalo unitario (por ejemplo, $(0, 1)$)
+como representando una duración de seis meses comenzando en
+\texttt{'2020-01-01'}; por ejemplo, el rango $(5, 6)$ corresponde al período
+entre \texttt{'2022-07-01'} y \texttt{'2023-01-01'}. Aplicando este mapeo a
+todos los rangos obtenidos se obtiene la
+Figura~\ref{tab:compression_date_ranges}.
 
 \begin{figure}[htbp]
-	\small
 	\centering
-	\begin{adjustbox}{max width=\textwidth}
-		\begin{tabular}{| c | c | c | c | c | c |}
-			\hline
-			\textbf{nationality} & \textbf{gender} & \textbf{job title}  & \textbf{start date} & \textbf{marital status} & \textbf{salary} \\
-			\hline
-			italy                & male            & AI engineer         & 2023-05-01          & married                 & ***             \\
-			sweden               & female          & tech leader         & 2021-10-01          & single                  & ***             \\
-			sweden               & female          & software dev   & 2022-06-01          & single                  & ***             \\
-			argentina            & male            & software dev   & 2023-07-01          & single                  & ***             \\
-			italy                & male            & software dev   & 2020-09-01          & married                 & ***             \\
-			argentina            & female          & AI engineer         & 2022-07-01          & married                 & ***             \\
-			argentina            & female          & software dev   & 2021-03-01          & married                 & ***             \\
-			argentina            & male            & tech leader         & 2020-02-01          & single                  & ***             \\
-			\hline
-		\end{tabular}
-	\end{adjustbox}
+	\begin{tabular}{| c | c | c | c |}
+		\hline
+		\rowcolor{LightGrey}
+		\textbf{seniority} & \textbf{department}  & \textbf{employment type} & \textbf{start date} \\
+		\hline
+		senior             & payments             & contractor               & {[}2023-01-01, 2023-07-01) \\
+		\hline
+		semi senior        & payments             & full time                & {[}2021-07-01, 2022-01-01) \\
+		\hline
+		senior             & AI models            & part-time                & {[}2022-01-01, 2022-07-01) \\
+		\hline
+		senior             & payments             & full time                & {[}2023-07-01, 2024-01-01) \\
+		\hline
+		junior             & AI models            & full time                & {[}2020-07-01, 2021-01-01) \\
+		\hline
+		senior             & infrastructure       & full time                & {[}2022-07-01, 2023-01-01) \\
+		\hline
+		junior             & payments             & contractor               & {[}2021-01-01, 2021-07-01) \\
+		\hline
+		semi senior        & infrastructure       & part-time                & {[}2020-01-01, 2020-07-01) \\
+		\hline
+	\end{tabular}
+	\caption{\label{tab:compression_date_ranges} Compresión de registros en rangos de fechas.}
+\end{figure}
+%
+Con este mapeo, la consulta sobre \texttt{range} se reescribe usando
+\texttt{start\_date}. Los registros con \texttt{department = 'payments'}
+corresponden a los rangos $[2, 4)$ y $[6, 8)$, que en fechas equivalen a
+$[\texttt{2021-01-01}, \texttt{2022-01-01})$ y $[\texttt{2023-01-01},
+	\texttt{2024-01-01})$:
+%
+\begin{minted}{sql}
+SELECT AVG(salary) FROM table
+    WHERE (start_date >= '2021-01-01' AND start_date < '2022-01-01')
+       OR (start_date >= '2023-01-01' AND start_date < '2024-01-01');
+\end{minted}
+%
+Y finalmente la tabla comprimida resultante se muestra en la
+Figura~\ref{tab:compressed_table}.
+%
+\begin{figure}[htbp]
+	\centering
+	\begin{tabular}{| c | c | c | c | c | c |}
+		\hline
+		\rowcolor{LightGrey}
+		\textbf{nationality} & \textbf{gender} & \textbf{job title}  & \textbf{start date} & \textbf{marital status} & \textbf{salary} \\
+		\hline
+		italy                & male            & AI engineer         & 2023-05-01          & married                 & ***             \\
+		\hline
+		sweden               & female          & tech leader         & 2021-10-01          & single                  & ***             \\
+		\hline
+		sweden               & female          & software dev   & 2022-06-01          & single                  & ***             \\
+		\hline
+		argentina            & male            & software dev   & 2023-07-01          & single                  & ***             \\
+		\hline
+		italy                & male            & software dev   & 2020-09-01          & married                 & ***             \\
+		\hline
+		argentina            & female          & AI engineer         & 2022-07-01          & married                 & ***             \\
+		\hline
+		argentina            & female          & software dev   & 2021-03-01          & married                 & ***             \\
+		\hline
+		argentina            & male            & tech leader         & 2020-02-01          & single                  & ***             \\
+		\hline
+	\end{tabular}
 
 	\vspace{0.5em}
 	\begin{minted}[fontsize=\small]{sql}
-		SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
-		SELECT AVG(salary) FROM table WHERE gender = 'male';
-		SELECT AVG(salary) FROM table WHERE job_title = 'software dev ';
-		SELECT AVG(salary) FROM table WHERE marital_status = 'single';
-		SELECT AVG(salary) FROM table WHERE marital_status = 'married';
-		SELECT AVG(salary) FROM table
+	SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
+	SELECT AVG(salary) FROM table WHERE gender = 'male';
+	SELECT AVG(salary) FROM table WHERE job_title = 'software dev ';
+	SELECT AVG(salary) FROM table WHERE marital_status = 'single';
+	SELECT AVG(salary) FROM table WHERE marital_status = 'married';
+	SELECT AVG(salary) FROM table
 		WHERE (start_date >= '2022-01-01' AND start_date < '2024-01-01');
-		SELECT AVG(salary) FROM table
+	SELECT AVG(salary) FROM table
 		WHERE (start_date >= '2021-01-01' AND start_date < '2022-01-01')
 		OR (start_date >= '2023-01-01' AND start_date < '2024-01-01');
-		SELECT AVG(salary) FROM table
+	SELECT AVG(salary) FROM table
 		WHERE (start_date >= '2020-07-01' AND start_date < '2021-01-01')
 		OR (start_date >= '2021-07-01' AND start_date < '2022-01-01')
 		OR (start_date >= '2022-07-01' AND start_date < '2023-01-01')
@@ -182,27 +246,6 @@ mostrada en la Tabla~\ref{tab:compressed_table}.
 	\end{minted}
 	\caption{\label{tab:compressed_table}Tabla comprimida con ocho registros.}
 \end{figure}
-
-% Las consultas agregadas correspondientes, transformadas mediante predicados de
-% rango sobre \texttt{start\_date}, son:
-% %
-% \begin{minted}{sql}
-% SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
-% SELECT AVG(salary) FROM table WHERE gender = 'male';
-% SELECT AVG(salary) FROM table WHERE job_title = 'software dev ';
-% SELECT AVG(salary) FROM table WHERE marital_status = 'single';
-% SELECT AVG(salary) FROM table WHERE marital_status = 'married';
-% SELECT AVG(salary) FROM table
-%     WHERE (start_date >= '2022-01-01' AND start_date < '2024-01-01');
-% SELECT AVG(salary) FROM table
-%     WHERE (start_date >= '2021-01-01' AND start_date < '2022-01-01')
-%        OR (start_date >= '2023-01-01' AND start_date < '2024-01-01');
-% SELECT AVG(salary) FROM table
-%     WHERE (start_date >= '2020-07-01' AND start_date < '2021-01-01')
-%        OR (start_date >= '2021-07-01' AND start_date < '2022-01-01')
-%        OR (start_date >= '2022-07-01' AND start_date < '2023-01-01')
-%        OR (start_date >= '2023-07-01' AND start_date < '2024-01-01');
-% \end{minted}
 %
 Nótese que las tres últimas consultas codifican respectivamente las condiciones
 originales \texttt{seniority = 'senior'}, \texttt{department = 'payments'} y
@@ -212,30 +255,31 @@ lineal $Ms = b$.
 \section{Ofuscación del conjunto de datos mediante registros irrelevantes}
 ~\label{cap:optimization:sec:obfuscation}
 
-En línea con la creación de conjuntos de datos más realistas, exploramos un
-enfoque que incrusta un conjunto de datos vulnerable dentro de uno más grande.
-Este enfoque ayuda a producir un conjunto de datos más creíble que, aunque no
-es completamente reconstruible, aún permite la reconstrucción parcial de
-información sensible~\cite{liu2025generatethenverifyreconstructingdatalimited}.
+Para producir conjuntos de datos más realistas, se presenta un enfoque que
+esconde la tabla vulnerable dentro de una más grande, incorporando registros
+adicionales que no afectan la reconstrucción. La tabla resultante termina
+siendo más creíble y, aunque no es completamente reconstruible en su totalidad,
+preserva la capacidad de reconstruir los valores sensibles de los registros
+originales~\cite{liu2025generatethenverifyreconstructingdatalimited}.
 
 Nuestro enfoque consiste en agregar registros irrelevantes (señuelos) que
 preservan las garantías de reconstrucción para los atributos sensibles. Los
 registros irrelevantes pueden generarse aleatoriamente, pero crucialmente no
-deben contener ninguno de los \textit{valores de coincidencia} originales.
-Partiendo de la tabla y las consultas agregadas producidas por el algoritmo
-descrito en el Capítulo~\ref{cap:generating_vulnerables_tables}, agregamos
-señuelos que las consultas agregadas nunca seleccionan. Dado que las consultas
-continúan seleccionando solo los registros originales, los resultados de las
-consultas agregadas permanecen sin cambios, y por lo tanto el ataque de
-reconstrucción sigue siendo factible.
+deben contener ninguno de los \textit{matching values} originales. Partiendo de
+la tabla y las consultas agregadas producidas por el algoritmo descrito en el
+Capítulo~\ref{cap:generating_vulnerables_tables}, agregamos señuelos que las
+consultas agregadas nunca seleccionan. Dado que las consultas continúan
+seleccionando solo los registros originales, los resultados de las consultas
+agregadas permanecen sin cambios, y por lo tanto el ataque de reconstrucción
+sigue siendo factible.
 
-Formalmente, sea $M = [q_1, q_2, \ldots, q_n]^T$ la matriz de consultas, $s$ el
-vector de valores del atributo sensible, y $b$ el vector de resultados de
-consultas agregadas. Como explicamos anteriormente, el proceso de
-reconstrucción está gobernado por el sistema lineal $Ms = b$. Cuando se agregan
-$k$ registros señuelo a la tabla, el conjunto de consultas en $M$ permanece sin
-cambios, mientras que se obtiene un sistema actualizado $M's' = b$, donde $M'$
-toma la siguiente forma:
+Formalmente, dado un par vulnerable $(D, Q)$ (ver
+Definición~\ref{def:tabla_vulnerable}), con matriz de consultas $M$, vector de
+atributos sensibles $s$ y resultados $b$, el proceso de reconstrucción está
+gobernado por el sistema lineal $Ms = b$. Cuando se agregan $k$ registros
+señuelo a la tabla, el conjunto de consultas en $M$ permanece sin cambios,
+mientras que se obtiene un sistema actualizado $M's' = b$, donde $M'$ toma la
+siguiente forma:
 %
 \[
 	M' =
@@ -256,8 +300,9 @@ sensible $s$.
 
 Esta técnica también puede aplicarse a las tablas generadas mediante una ligera
 modificación de nuestro algoritmo original (descrito en el
-Capítulo~\ref{cap:generating_vulnerables_tables}). Sin embargo, para acomodar
-los registros señuelo, necesitamos introducir una pequeña modificación.
+Capítulo~\ref{cap:generating_vulnerables_tables}).
+% Sin embargo, para acomodar
+% los registros señuelo, necesitamos introducir una pequeña modificación.
 Específicamente, las matrices de rango completo construidas hasta ahora son de
 la forma $M = [q_1, q_2, \ldots, \mathbf{1}_n]^T$, donde hay una consulta que
 involucra a todos los registros, es decir, $\mathbf{1}_n$. Si agregamos
@@ -305,7 +350,7 @@ vector balanceado $v$ (es decir, uno con exactamente $\frac{n}{2}$ entradas con
 valor 1 y $\frac{n}{2}$ con valor 0) también es balanceado.
 
 \begin{lemma}\label{lemma:negation_balanced}
-	Sea $v \neq \mathbf{0} \in \{0, 1\}^n$ con $v \cdot v = \frac{n}{2}$ un vector
+	Sea $v \in \{0, 1\}^n$ con $v \cdot v = \frac{n}{2}$ un vector
 	que representa una consulta, entonces $\bar{v} \cdot \bar{v} = \frac{n}{2}$.
 \end{lemma}
 
@@ -315,7 +360,7 @@ vector $q_i$, entonces su negación $\bar{v}$ también compartirá exactamente
 $\frac{n}{4}$ entradas con valor 1 con cada $q_i$.
 
 \begin{lemma}\label{lemma:negation_overlap}
-	Dado $v \neq \mathbf{0} \in \{0, 1\}^n$ con
+	Dado $v \in \{0, 1\}^n$ con
 	$v \cdot v = \frac{n}{2} \land q_i \cdot v = \frac{n}{4}$, y
 	$q_i \cdot q_i = \frac{n}{2}$, entonces $q_i \cdot \bar{v} = \frac{n}{4}$.
 \end{lemma}
@@ -328,44 +373,55 @@ y $c = \frac{1}{2}$.
 
 \subsection{Ejemplo de ofuscación}
 
-Ilustramos nuestro enfoque con una tabla de ocho registros, donde los
-\textit{valores de coincidencia} son: \texttt{argentina}, \texttt{male},
-\texttt{software dev }, \texttt{senior}, \texttt{payments}, \texttt{full time},
-\texttt{single} y \texttt{married}. Estos valores son seleccionados por las
-consultas $q_1, q_2, \ldots, q_n$, respectivamente. Para generar los registros
-irrelevantes, creamos nuevas filas en la tabla que no contienen ninguno de los
-valores de coincidencia en sus respectivas columnas.
+Para mostrar este enfoque, aplicamos el metodo a la tabla generada
+anteriormente en el Capítulo~\ref{cap:generating_vulnerables_tables}
+(Figura~\ref{tab:example_generated_table}), con ocho registros. Los
+\textit{matching values} de cada columna se listan en la
+Tabla~\ref{tab:decoy_matching_values}.
 
-Por ejemplo, si los valores de coincidencia para la columna
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{| c | c |}
+		\hline
+		\rowcolor{LightGrey}
+		\textbf{columna} & \textbf{matching value} \\
+		\hline
+		\texttt{nationality}      & \texttt{argentina}   \\
+		\hline
+		\texttt{gender}           & \texttt{male}        \\
+		\hline
+		\texttt{job\_title}       & \texttt{software dev} \\
+		\hline
+		\texttt{seniority}        & \texttt{senior}      \\
+		\hline
+		\texttt{department}       & \texttt{payments}    \\
+		\hline
+		\texttt{employment\_type} & \texttt{full time}   \\
+		\hline
+		\texttt{marital\_status}  & \texttt{single}      \\
+		\hline
+		\texttt{marital\_status}  & \texttt{married}     \\
+		\hline
+	\end{tabular}
+	\caption{\label{tab:decoy_matching_values} \textit{Matching values} utilizados en el ejemplo de ofuscación.}
+\end{table}
+
+Dado que se aplica la modificación descripta en la sección anterior, la última
+consulta no es \texttt{SELECT ALL} sino la negación de la consulta anterior;
+como \texttt{marital\_status} solo toma los valores \texttt{single} y
+\texttt{married}, su negación equivale exactamente a \texttt{married}, que se
+convierte así en el octavo \textit{matching value}. Para generar los registros
+irrelevantes, se crean nuevas filas que no contienen ninguno de estos
+\textit{matching values} en sus respectivas columnas.
+
+Por ejemplo, si los \textit{matching values} para la columna
 \texttt{nationality} son \texttt{argentina}, los registros señuelo podrían
 tener valores como \texttt{sweden}, \texttt{canada} o \texttt{italy} en esa
 columna. De esta manera, las consultas agregadas nunca seleccionarán estos
 registros señuelo, preservando la capacidad de reconstruir los valores
 sensibles de los registros vulnerables originales. La
-Tabla~\ref{fig:decoy_records} muestra una selección de los registros señuelo
-generados para este ejemplo.
-
-% \begin{table}[htbp]
-% 	\centering
-% 	\caption{Registros señuelo generados para el ejemplo de ofuscación.}
-% 	\label{tab:decoy_records}
-% 	\begin{adjustbox}{max width=\textwidth}
-% 		\begin{tabular}{llllllll}
-% 			\hline
-% 			\textbf{nationality} & \textbf{gender} & \textbf{job title}  & \textbf{seniority} & \textbf{department} & \textbf{employment type} & \textbf{marital status} & \textbf{salary} \\
-% 			\hline
-% 			sweden               & female          & data scientist      & junior             & AI models           & contractor               & divorced                & ***             \\
-% 			canada               & non-binary      & tech leader         & junior             & AI models           & contractor               & divorced                & ***             \\
-% 			sweden               & female          & AI engineer         & junior             & AI models           & part-time                & widowed                 & ***             \\
-% 			italy                & non-binary      & AI engineer         & semi senior        & infrastructure      & contractor               & divorced                & ***             \\
-% 			sweden               & female          & tech leader         & junior             & infrastructure      & part-time                & widowed                 & ***             \\
-% 			italy                & female          & data scientist      & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
-% 			canada               & female          & AI engineer         & semi senior        & infrastructure      & part-time                & widowed                 & ***             \\
-% 			sweden               & non-binary      & tech leader         & junior             & AI models           & part-time                & widowed                 & ***             \\
-% 			\hline
-% 		\end{tabular}
-% 	\end{adjustbox}
-% \end{table}
+Figura~\ref{fig:decoy_records} muestra una parte de una tabla resultante de
+aplicar este metodo.
 
 \begin{figure*}
 	\small
