@@ -3,37 +3,40 @@
 
 Aunque nuestro algoritmo no está teóricamente limitado por ningún valor
 particular de $n$, en la práctica su escalabilidad podría verse restringida al
-intentar generar tablas más grandes. La dificultad radica en el procedimiento
-de búsqueda para identificar nuevos vectores durante la construcción de la
-matriz: el solver MIP podría fallar en obtener soluciones factibles con
-vectores de alta dimensionalidad dentro de un tiempo razonable. Esto se debe en
-parte a la naturaleza iterativa del proceso, donde el espacio de búsqueda
-factible se reduce progresivamente, y la construcción de cada nuevo vector
-depende de los previamente seleccionados.
+intentar generar tablas más grandes. El cuello de botella es la búsqueda de
+nuevos vectores durante la construcción de la matriz: a medida que $n$ crece,
+el solver MIP enfrenta un espacio de búsqueda que se reduce con cada vector
+incorporado, ya que cada nuevo vector debe ser linealmente independiente de
+todos los anteriores. Esta dependencia acumulativa hace que las instancias de
+alta dimensionalidad resulten computacionalmente costosas o directamente
+infactibles dentro de un tiempo razonable.
 
-Mientras investigábamos posibles soluciones a este problema de escalabilidad,
-identificamos una clase de matrices particularmente relevante conocida como
-\textit{matrices de Hadamard}~\cite{horadam2007}. Las matrices de Hadamard han
-sido ampliamente estudiadas en matemáticas y ciencias de la computación debido
-a sus propiedades estructurales.
+Una posible solución a este problema de escalabilidad, es una clase de matrices
+particularmente relevante conocida como \textit{matrices de
+	Hadamard}~\cite{horadam2007}. Las matrices de Hadamard han sido ampliamente
+estudiadas en matemáticas y ciencias de la computación debido a sus propiedades
+estructurales.
 
 \section{Definición y propiedades de las matrices de Hadamard}
 ~\label{cap:hadamard:sec:definition}
 
-Una matriz de Hadamard es una matriz cuadrada cuyas entradas están restringidas
-a $1$ y $-1$, y cuyas filas son mutuamente ortogonales. Formalmente, una matriz
-$H$ de $n \times n$ es una matriz de Hadamard si:
-%
-\[
-	HH^T = nI_n
-\]
-%
-donde $I_n$ es la matriz identidad de $n \times n$. Esta condición asegura que
-las filas de $H$ están balanceadas y son ortogonales entre sí (lo que significa
-que el producto punto entre dos filas distintas cualesquiera es igual a cero).
-Esta ortogonalidad implica que cada par de filas difiere en exactamente la
-mitad de sus entradas. Por definición, la misma propiedad se cumple para las
-columnas.
+\begin{definition}[Matriz de Hadamard]
+	\label{def:hadamard}
+	Una \textbf{matriz de Hadamard} de orden $n$ es una matriz cuadrada $H \in
+		\{-1, 1\}^{n \times n}$ cuyas filas son mutuamente ortogonales, es decir:
+	%
+	\[
+		HH^T = nI_n
+	\]
+	%
+	donde $I_n$ es la matriz identidad de $n \times n$.
+\end{definition}
+
+Esta condición asegura que las filas de $H$ están balanceadas y son ortogonales
+entre sí (lo que significa que el producto punto entre dos filas distintas
+cualesquiera es igual a cero). Esta ortogonalidad implica que cada par de filas
+difiere en exactamente la mitad de sus entradas. Por definición, la misma
+propiedad se cumple para las columnas.
 
 \subsection{Conexión con las matrices generadas}
 
@@ -65,48 +68,36 @@ demostraciones se dan en el Apéndice~\ref{apendice:proofs}).
 La interpretación del vector $\mathbf{1}_n$ corresponde a una consulta agregada
 que involucra a todos los registros del conjunto de datos (es decir, una
 consulta que devuelve el salario promedio de todos los registros en el conjunto
-de datos). Como ejemplo, consideremos una matriz $M_e$ de $8 \times 8$ generada
-con $p = 0.5$ y $c = 0.25$:
-%
-\[
-	M_e =
-	\begin{bmatrix}
-		0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 \\
-		1 & 0 & 0 & 1 & 1 & 0 & 0 & 1 \\
-		0 & 0 & 1 & 1 & 1 & 0 & 1 & 0 \\
-		1 & 0 & 1 & 1 & 0 & 1 & 0 & 0 \\
-		1 & 1 & 0 & 1 & 0 & 0 & 1 & 0 \\
-		0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 \\
-		0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 \\
-		1 & 1 & 1 & 1 & 1 & 1 & 1 & 1
-	\end{bmatrix}
-\]
-%
-Después de aplicar la transformación $\phi$ a cada una de sus entradas,
-obtenemos la matriz de Hadamard:
-%
-\[
-	\phi(M_e) =
-	\begin{bmatrix}
-		-1 &  1 &  1 &  1 &  1 &  1 &  1 &  1 \\
-		-1 & -1 & -1 &  1 & -1 &  1 &  1 &  1 \\
-		1 & -1 & -1 &  1 &  1 & -1 & -1 &  1 \\
-		-1 & -1 &  1 &  1 &  1 & -1 &  1 & -1 \\
-		1 & -1 &  1 &  1 & -1 &  1 & -1 & -1 \\
-		1 &  1 & -1 &  1 & -1 & -1 &  1 & -1 \\
-		-1 &  1 & -1 &  1 &  1 &  1 & -1 & -1 \\
-		-1 &  1 &  1 &  1 & -1 & -1 & -1 &  1
-	\end{bmatrix}
-\]
+de datos). Como ejemplo, aplicamos $\phi$ a la matriz $M_e$ de la
+Figura~\ref{fig:example_matrix}. El resultado se muestra en la
+Figura~\ref{fig:hadamard_phi_Me}.
+
+\begin{figure}[htbp]
+	\[
+		\phi(M_e) =
+		\begin{bmatrix}
+			-1 &  1 &  1 &  1 &  1 &  1 &  1 &  1 \\
+			-1 & -1 & -1 &  1 & -1 &  1 &  1 &  1 \\
+			1 & -1 & -1 &  1 &  1 & -1 & -1 &  1 \\
+			-1 & -1 &  1 &  1 &  1 & -1 &  1 & -1 \\
+			1 & -1 &  1 &  1 & -1 &  1 & -1 & -1 \\
+			1 &  1 & -1 &  1 & -1 & -1 &  1 & -1 \\
+			-1 &  1 & -1 &  1 &  1 &  1 & -1 & -1 \\
+			-1 &  1 &  1 &  1 & -1 & -1 & -1 &  1
+		\end{bmatrix}
+	\]
+	\caption{Matriz de Hadamard $\phi(M_e)$ obtenida al aplicar la transformación $\phi$ a la matriz de la Figura~\ref{fig:example_matrix}.}
+	\label{fig:hadamard_phi_Me}
+\end{figure}
 
 \section{Construcción de Sylvester}
 ~\label{cap:hadamard:sec:sylvester}
 
-Nuestro algoritmo construye matrices que comparten propiedades fundamentales
-con las matrices de Hadamard, a saber, ortogonalidad y balance. Esta conexión
-abre nuevas vías para explotar el \textit{método de construcción de Sylvester}
-para generar matrices de Hadamard~\cite{horadam2007,sylvester1867}, mejorando
-así la escalabilidad.
+El algoritmo definido construye matrices que comparten propiedades
+fundamentales con las matrices de Hadamard, a saber, ortogonalidad y balance.
+Esta conexión abre nuevas vías para explotar el \textit{método de construcción
+	de Sylvester} para generar matrices de
+Hadamard~\cite{horadam2007,sylvester1867}, mejorando así la escalabilidad.
 
 El método de Sylvester se define recursivamente de la siguiente manera:
 comenzando con la matriz de Hadamard de $1 \times 1$ $H_1 = [1]$, luego
@@ -133,28 +124,26 @@ la matriz:
 	\end{bmatrix}
 \]
 %
-es también una matriz de Hadamard de orden $2n$~\cite{sylvester1867}. Mostramos
-que podemos adaptar la construcción de Sylvester para considerar la matriz
-producida por nuestro algoritmo como el caso base, y aún generar matrices de
-Hadamard siguiendo un patrón recursivo.
+es también una matriz de Hadamard de orden $2n$~\cite{sylvester1867}.
+%
+% Mostramosque podemos adaptar la construcción de Sylvester para considerar la matriz
+% producida por nuestro algoritmo como el caso base, y aún generar matrices de
+% Hadamard siguiendo un patrón recursivo.
 
 \subsection{Uso de Sylvester para escalabilidad}
 
-Antes de proceder, observamos que la construcción de Sylvester proporciona una
-forma limpia y escalable de generar cargas de trabajo de consultas, pero usarla
-únicamente haría que nuestro generador de conjuntos de datos sea
-\textit{determinista}: para un tamaño dado $n = 2^k$, la matriz producida es
-esencialmente fija (salvo simetrías triviales como permutaciones de
-filas/columnas). En este contexto, mantenemos una fase guiada por el solver
-(MIP), que puede explorar muchas matrices factibles que satisfacen nuestras
-restricciones, produciendo así potencialmente instancias estructuralmente
-diferentes entre ejecuciones. Usamos la construcción de Sylvester como un
-mecanismo de escalabilidad cuando se necesitan instancias más grandes.
+Una limitación de la construcción de Sylvester es que es completamente
+\textit{determinista}: dado un tamaño $n = 2^k$, la matriz resultante es
+siempre la misma, sin variabilidad entre ejecuciones. Esto contrasta con el
+solver MIP, que puede producir distintas matrices válidas para un mismo $n$
+explorando el espacio de soluciones factibles. Por ello, utilizamos un enfoque
+híbrido: usar el solver para tamaños pequeños, donde la variedad de instancias
+es deseable, y aplicar Sylvester como mecanismo de escalabilidad cuando $n$
+crece y el solver se vuelve ineficiente.
 
 Por el Teorema~\ref{theorem:binary_to_hadamard}, a partir de $M$, obtenemos la
 matriz de Hadamard $\phi(M)$. Ahora podemos aplicar recursivamente la
-construcción de Sylvester para generar matrices de Hadamard más grandes, donde
-la primera fila siempre será el vector $\mathbf{1}$.
+construcción de Sylvester para generar matrices de Hadamard más grandes.
 
 Una vez que tenemos una matriz de Hadamard del tamaño deseado, podemos aplicar
 el siguiente teorema para convertirla en una matriz binaria que mantiene las
@@ -198,28 +187,54 @@ escenario. Supongamos que necesitamos generar una tabla vulnerable con 16
 registros, pero nuestro solver MIP solo puede generar eficientemente matrices
 de tamaño 8.
 
-El procedimiento es el siguiente:
+El procedimiento es el siguiente, usando como base $M_e$ de la
+Figura~\ref{fig:example_matrix}:
 \begin{enumerate}
-	\item Generamos una matriz $M_8$ de tamaño $8 \times 8$ usando nuestro algoritmo con
-	      $p = \frac{1}{2}$ y $c = \frac{1}{4}$.
-	\item Aplicamos la transformación $\phi$ para obtener la matriz de Hadamard
-	      $\phi(M_8)$.
-	\item Aplicamos la construcción de Sylvester para obtener una matriz de Hadamard de
-	      tamaño $16 \times 16$:
+	\item Se parte de $M_e$ (Figura~\ref{fig:example_matrix}), generada con $p =
+		      \frac{1}{2}$ y $c = \frac{1}{4}$.
+	\item Se aplica $\phi$ para obtener $\phi(M_e)$ (Figura~\ref{fig:hadamard_phi_Me}).
+	\item Se aplica la construcción de Sylvester:
 	      \[
 		      H_{16} =
 		      \begin{bmatrix}
-			      \phi(M_8)  & \phi(M_8)  \\
-			      \phi(M_8)  & -\phi(M_8)
+			      \phi(M_e)  & \phi(M_e)  \\
+			      \phi(M_e)  & -\phi(M_e)
 		      \end{bmatrix}
 	      \]
-	\item Aplicamos la transformación inversa $\phi^{-1}$ para obtener una matriz binaria
-	      $M_{16}$ de tamaño $16 \times 16$ que satisface las propiedades requeridas.
+	\item Se aplica $\phi^{-1}$ para recuperar la matriz binaria $M_{16}$
+	      (Figura~\ref{fig:sylvester_M16}).
 \end{enumerate}
 
+\begin{figure}[htbp]
+	{\setcounter{MaxMatrixCols}{16}%
+		\[
+			M_{16} =
+			\begin{bmatrix}
+				1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 \\
+				0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 \\
+				1 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 & 0 & 0 & 1 \\
+				0 & 0 & 1 & 1 & 1 & 0 & 1 & 0 & 0 & 0 & 1 & 1 & 1 & 0 & 1 & 0 \\
+				1 & 0 & 1 & 1 & 0 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 0 & 1 & 0 & 0 \\
+				1 & 1 & 0 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 0 & 1 & 0 & 0 & 1 & 0 \\
+				0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 \\
+				0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 \\
+				1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+				0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 & 1 & 1 & 1 & 0 & 1 & 0 & 0 & 0 \\
+				1 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 0 & 0 & 1 & 1 & 0 \\
+				0 & 0 & 1 & 1 & 1 & 0 & 1 & 0 & 1 & 1 & 0 & 0 & 0 & 1 & 0 & 1 \\
+				1 & 0 & 1 & 1 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 1 & 0 & 1 & 1 \\
+				1 & 1 & 0 & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 1 & 1 & 0 & 1 \\
+				0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 & 1 & 0 & 1 & 0 & 0 & 0 & 1 & 1 \\
+				0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 & 1 & 0 & 0 & 0 & 1 & 1 & 1 & 0
+			\end{bmatrix}
+		\]}%
+	\caption{Matriz binaria $M_{16}$ obtenida aplicando la construcción de Sylvester sobre $\phi(M_e)$ y luego $\phi^{-1}$.}
+	\label{fig:sylvester_M16}
+\end{figure}
+
 Esta matriz $M_{16}$ puede entonces usarse para generar una tabla vulnerable
-con 16 registros y sus consultas agregadas correspondientes, siguiendo el mismo
-procedimiento descrito en el Capítulo~\ref{cap:generating_vulnerables_tables}.
+con 16 registros y sus consultas agregadas correspondientes, siguiendo el
+procedimiento del Capítulo~\ref{cap:generating_vulnerables_tables}.
 
 \section{Limitaciones y consideraciones}
 ~\label{cap:hadamard:sec:limitations}
@@ -228,22 +243,23 @@ Es importante notar que la conexión con las matrices de Hadamard tiene algunas
 limitaciones:
 
 \begin{enumerate}
-	\item \textbf{Restricción en el tamaño}: La construcción de Sylvester solo
-	      genera matrices de Hadamard de orden $2^k$. Para otros tamaños, existen
-	      construcciones alternativas (como la de Paley), pero estas no siempre
-	      producen matrices que satisfagan nuestras restricciones específicas.
-
-	\item \textbf{Pérdida de diversidad}: El uso exclusivo de la construcción de
-	      Sylvester produce matrices deterministas. Por esto, recomendamos usar
-	      esta técnica solo para escalar matrices base generadas por MIP, preservando
-	      así cierta diversidad en las soluciones.
-
 	\item \textbf{Parámetros fijos}: La conexión con Hadamard solo funciona cuando
 	      $p = \frac{1}{2}$ y $c = \frac{1}{4}$. Para otros valores de estos
 	      parámetros, no podemos garantizar la equivalencia con matrices de Hadamard.
+
+	\item \textbf{Restricción en el tamaño}: La construcción de Sylvester solo
+	      genera matrices de Hadamard de orden $2^k$, por lo que el escalado queda
+	      limitado a esos tamaños.
+
+	\item \textbf{Diversidad acotada por la matriz base}: Dado que Sylvester
+	      expande una matriz existente sin introducir nueva variación estructural,
+	      la diversidad de las instancias escaladas queda determinada por la matriz
+	      base generada por MIP. Dos bases distintas producirán matrices grandes
+	      distintas, pero una misma base siempre dará el mismo resultado.
 \end{enumerate}
 
-A pesar de estas limitaciones, la conexión con las matrices de Hadamard
-proporciona una herramienta valiosa para superar las limitaciones prácticas de
-los solvers de programación lineal cuando se necesitan generar tablas
-vulnerables de mayor tamaño.
+Aun así, el enfoque híbrido propuesto (usar el solver MIP para tamaños pequeños
+y la construcción de Sylvester para escalar) permite generar tablas vulnerables
+de mayor tamaño sin perder las garantías de ortogonalidad y balance,
+compensando así la ineficiencia computacional del solver en alta
+dimensionalidad.
