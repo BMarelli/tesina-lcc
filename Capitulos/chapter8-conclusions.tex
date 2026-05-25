@@ -1,29 +1,28 @@
 \chapter{Conclusiones}
 ~\label{cap:conclusions}
 
-Esta tesina ha presentado, hasta donde sabemos, el primer marco de trabajo
-sistemático para generar conjuntos de datos reconstruibles a partir de
-publicaciones de datos agregados. Nuestra contribución aborda la brecha de
-permitir la generación automatizada de demostraciones convincentes que pueden
-crear conciencia sobre estos riesgos sin requerir acceso a los datos sensibles
-reales.
+Esta tesina ha presentado un marco de trabajo sistemático para generar
+conjuntos de datos reconstruibles a partir de publicaciones de datos agregados.
+Con ello, cubrimos una brecha existente: la posibilidad de generar
+automáticamente demostraciones convincentes que pueden crear conciencia sobre
+estos riesgos sin necesidad de acceder a datos sensibles reales.
 
 Nuestro enfoque algorítmico, fundamentado en Programación Entera Mixta (MIP) e
 invariantes de independencia lineal, genera conjuntos de datos sintéticos y
 consultas agregadas correspondientes que garantizan la reconstruibilidad
 completa, produciendo estadísticas que aparentan ser legítimas para los
-publicadores de datos. También introdujimos extensiones prácticas para mejorar
-la escalabilidad: heurísticas para compresión y ofuscación de atributos, así
-como una conexión formal con las matrices de Hadamard, que permite la
-construcción recursiva de tablas reconstruibles más grandes.
+publicadores de datos. Además, se incorporó extensiones prácticas orientadas a
+mejorar la escalabilidad: por un lado, heurísticas para comprimir y ofuscar
+atributos; por otro, una conexión formal con las matrices de Hadamard que
+habilita la construcción recursiva de tablas reconstruibles de mayor tamaño.
 
-Para demostrar la aplicabilidad en el mundo real, aplicamos nuestro marco de
-trabajo a varios esquemas de conjuntos de datos de Kaggle que abarcan diversos
-dominios. Tener un generador sistemático de conjuntos de datos vulnerables
-también permite una evaluación más rigurosa de métricas de privacidad y
-ataques: los investigadores ahora pueden probar si estas herramientas detectan
-exitosamente casos con registros reconstruibles, proporcionando un punto de
-referencia crítico para evaluar su efectividad.
+Para mostrar que el enfoque funciona en escenarios reales, lo aplicamos sobre
+varios esquemas de conjuntos de datos de Kaggle, que cubren dominios muy
+distintos. Además, contar con un generador sistemático de datos vulnerables
+abre la puerta a evaluar de forma más rigurosa las métricas de privacidad y los
+ataques existentes: los investigadores pueden ahora poner a prueba si sus
+herramientas realmente detectan los casos con registros reconstruibles, lo que
+ofrece un punto de referencia útil para medir su efectividad.
 
 \section{Contribuciones principales}
 ~\label{cap:conclusions:sec:contributions}
@@ -31,29 +30,29 @@ referencia crítico para evaluar su efectividad.
 En resumen, las contribuciones de este trabajo son las siguientes:
 
 \begin{enumerate}
-	\item Un algoritmo que, dado un esquema de tabla inicial con un atributo visible y un
-	      atributo numérico sensible, genera sistemáticamente tanto promedios (o sumas)
-	      como atributos visibles adicionales, resultando en una tabla cuyos valores
-	      sensibles pueden inferirse de manera única.
+	\item Un algoritmo que, partiendo de un esquema de tabla con un atributo visible y
+	      uno numérico sensible, genera de manera sistemática los promedios (o sumas)
+	      junto con los atributos visibles adicionales necesarios para que los valores
+	      sensibles puedan inferirse de forma única.
 
-	\item Una formulación matemática del problema como encontrar ecuaciones linealmente
-	      independientes sobre el atributo sensible, aprovechando MIP y desarrollando
-	      varios invariantes para asegurar la solidez de nuestro enfoque.
+	\item Una formulación matemática del problema como la búsqueda de ecuaciones
+	      linealmente independientes sobre el atributo sensible, que se apoya en MIP y en
+	      una serie de invariantes que dan solidez al enfoque.
 
-	\item Una conexión novedosa con las matrices de Hadamard que se vuelve relevante para
-	      superar algunos límites prácticos de los solvers de programación lineal.
+	\item Una conexión novedosa con las matrices de Hadamard, que resulta clave para
+	      sortear algunas limitaciones prácticas de los solvers de programación lineal.
 
-	\item Heurísticas que ajustan los atributos de los conjuntos de datos sintéticos
-	      generados al esquema apropiado, minimizando el número de atributos adicionales
-	      requeridos mientras mantienen las tablas generadas realistas.
+	\item Heurísticas que adaptan los atributos de los conjuntos sintéticos al esquema
+	      deseado, reduciendo la cantidad de atributos extra necesarios y manteniendo
+	      tablas con apariencia realista.
 
-	\item Desarrollo de técnicas para ocultar registros vulnerables dentro de tablas más
-	      grandes que contienen registros benignos no reconstruibles, haciendo que los
-	      riesgos de privacidad sean más difíciles de detectar en entornos prácticos.
+	\item Técnicas para esconder los registros vulnerables dentro de tablas más grandes
+	      con registros benignos no reconstruibles, lo que hace más difícil detectar el
+	      riesgo en escenarios reales.
 
-	\item Una herramienta práctica que permite la generación automática de tablas y
-	      agregados, y muestra la generación de conjuntos de datos reconstruibles como
-	      los encontrados en Kaggle.
+	\item Una herramienta práctica que automatiza la generación de tablas y agregados, y
+	      muestra cómo construir conjuntos de datos reconstruibles similares a los que
+	      aparecen en Kaggle.
 \end{enumerate}
 
 \section{Trabajo futuro}
@@ -72,39 +71,50 @@ Otras líneas de investigación futura incluyen:
 	      de nuestro enfoque a funciones de agregación más allá de promedios y sumas,
 	      como medianas, varianzas o percentiles.
 
-	\item \textbf{Análisis de contramedidas}: Estudiar qué mecanismos de protección
-	      de privacidad (como privacidad diferencial) serían necesarios para mitigar
-	      los riesgos identificados, y cuánto ruido sería necesario agregar para
-	      hacer la reconstrucción infactible.
+	      % \item \textbf{Análisis de contramedidas}: Estudiar qué mecanismos de protección
+	      %       de privacidad (como privacidad diferencial) serían necesarios para mitigar
+	      %       los riesgos identificados, y cuánto ruido sería necesario agregar para
+	      %       hacer la reconstrucción infactible.
 
-	\item \textbf{Detección automática de vulnerabilidades}: Desarrollar métodos
-	      para analizar conjuntos de datos y cargas de trabajo de consultas existentes
-	      para identificar si ya son vulnerables a este tipo de ataques de
-	      reconstrucción.
+	      % \item \textbf{Detección automática de vulnerabilidades}: Desarrollar métodos
+	      %       para analizar conjuntos de datos y cargas de trabajo de consultas existentes
+	      %       para identificar si ya son vulnerables a este tipo de ataques de
+	      %       reconstrucción.
 
 	\item \textbf{Generalización a múltiples atributos sensibles}: Extender el
 	      marco para manejar casos donde hay múltiples atributos sensibles que
 	      pueden ser reconstruidos simultáneamente.
 
-	\item \textbf{Evaluación empírica más amplia}: Aplicar el marco a una gama más
-	      amplia de conjuntos de datos del mundo real y evaluar la factibilidad de
-	      los ataques en diferentes contextos y escalas.
+	      % \item \textbf{Evaluación empírica más amplia}: Aplicar el marco a una gama más
+	      %       amplia de conjuntos de datos del mundo real y evaluar la factibilidad de
+	      %       los ataques en diferentes contextos y escalas.
+
+	\item \textbf{Generalización de la estrategia de ofuscación}: Analizar si la
+	      técnica de registros señuelo puede extenderse a valores arbitrarios de
+	      $p$ y $c$, más allá del caso $p = \frac{1}{2}$ y $c = \frac{1}{4}$ para
+	      el que se demostró su validez. Esto permitiría aplicar la ofuscación a
+	      un rango mucho más amplio de tablas generadas y aportaría flexibilidad
+	      adicional al momento de ajustarlas a esquemas reales.
 \end{itemize}
 
 \section{Reflexiones finales}
 ~\label{cap:conclusions:sec:remarks}
 
-La publicación de estadísticas agregadas a menudo se considera una forma segura
-de compartir datos. Sin embargo, como hemos demostrado, bajo ciertas
-condiciones, tales agregados pueden permitir la reconstrucción de valores
-sensibles individuales. Una fortaleza clave de nuestro enfoque es que produce
-agregados no triviales que parecen inocentes y capturan porciones sustanciales
-del conjunto de datos (por ejemplo, la mitad de los registros), en lugar de
-estadísticas sospechosas que aíslan registros individuales.
+La publicación de estadísticas agregadas se suele considerar como una forma
+segura de compartir datos. Sin embargo, como fue demostrado en este trabajo,
+bajo ciertas condiciones, tales agregados pueden permitir la reconstrucción de
+valores sensibles individuales. Una fortaleza clave de nuestro enfoque es que
+produce agregados no triviales que parecen inocentes y capturan porciones
+sustanciales del conjunto de datos (por ejemplo, la mitad de los registros), en
+lugar de estadísticas sospechosas que aíslan registros individuales.
 
-Este trabajo pretende contribuir a una comprensión más profunda de los riesgos
-de privacidad en la publicación de datos agregados y proporcionar bases sólidas
-para el diseño de técnicas de mitigación más robustas en el futuro. Esperamos
-que los resultados presentados aquí ayuden a crear conciencia sobre estos
-riesgos y motiven la adopción de técnicas de protección de privacidad más
-rigurosas en la práctica.
+Con este trabajo buscamos aportar una mirada más clara sobre los riesgos de
+privacidad que existen al publicar datos agregados. Y aunque el marco de
+trabajo se centra en la generación de conjuntos de datos vulnerables, el
+objetivo final es crear conciencia sobre estos riesgos y fomentar prácticas de
+publicación de datos más responsables.
+
+% Ojalá los
+% resultados que presentamos ayuden a hacer más visibles estos riesgos y
+% empujen a que las prácticas de protección de privacidad se tomen con la
+% seriedad que merecen.
