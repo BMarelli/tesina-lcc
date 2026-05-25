@@ -106,37 +106,16 @@ presentados en los capítulos anteriores.
 \section{Demostración del Teorema~\ref{theorem:ones_vector}}
 ~\label{ap:proof:theorem2}
 
-\begin{theorem}[Replanteamiento]
-	Sea $M \in \{0, 1\}^{(n-1) \times n}$ una matriz, donde cada fila es la
-	representación vectorial de una consulta $q_i$:
-	\[
-		M =
-		\begin{bmatrix}
-			q_1     \\
-			q_2     \\
-			\vdots  \\
-			q_{n-1}
-		\end{bmatrix}
-	\]
-	Donde $M$ satisface las propiedades:
-	\begin{enumerate}
-		\item $\forall i \in [1, n-1], q_i \cdot q_i = pn$
-		\item $\forall i, j \in [1, n-1], q_i \cdot q_j = cn$ para $i \neq j$
-	\end{enumerate}
-	donde $0 \leq c < p < 1$ múltiplos de $\frac{1}{n}$.
-
-	Dado $\mathbf{1}_n$ el vector fila de todos los 1 de tamaño $n$ $\Rightarrow
-		\mathbf{1}_n \notin \text{span}(M)$
-\end{theorem}
-
 \begin{proof}
-	Supongamos que $\mathbf{1}_n \in \text{span}(M)$, entonces sabemos que
-	$\exists \alpha_i \in \mathbb{R}$ tal que $\mathbf{1}_n = \sum_{i=1}^{m} \alpha_i q_i$
-	con $\alpha_j \neq 0$. Entonces podemos calcular:
+	Supongamos que $\mathbf{1}_n \in \text{RowSpace}(M)$, entonces sabemos que
+	$\exists \alpha_i \in \mathbb{R}$ tal que $\mathbf{1}_n = \sum_{i=1}^{n-1} \alpha_i q_i$
+	con $\alpha_j \neq 0$. Entonces, a partir de la hipótesis $M \mathbf{1}_n^T = pn \mathbf{1}_{n-1}^T$,
+	podemos calcular lo siguiente:
 	%
 	\begin{align*}
-		M \mathbf{1}_n^T & = pn \mathbf{1}_{n-1}^T = M \left( \sum_{i=1}^{n-1} \alpha_i q_i \right)^T \\
-		pn \mathbf{1}_{n-1}        & = \sum_{i=1}^{n-1} \alpha_i M q_i^T
+		M \mathbf{1}_n^T    & = pn \mathbf{1}_{n-1}^T = M \left( \sum_{i=1}^{n-1} \alpha_i q_i \right)^T               \\
+		pn \mathbf{1}_{n-1} & = M \left( \sum_{i=1}^{n-1} \alpha_i q_i^T \right) = \sum_{i=1}^{n-1} \alpha_i M q_i^T   \\
+		& = \alpha_1 M q_1^T + \alpha_2 M q_2^T + \cdots + \alpha_{n-1} M q_{n-1}^T
 	\end{align*}
 	%
 	Lo que resulta en:
@@ -150,10 +129,23 @@ presentados en los capítulos anteriores.
 		\begin{bmatrix} cn \\ cn \\ \vdots \\ pn \end{bmatrix}
 	\]
 	%
-	Definimos la matriz $A \in \{0, 1\}^{(n-1) \times (n-1)}$ y reescribimos como
-	$A\alpha = pn \mathbf{1}_{n-1}^T$.
+	Definimos el vector $\alpha = [\alpha_1, \alpha_2, \ldots, \alpha_{n-1}]^T$ y
+	la matriz $A \in \{0, 1\}^{(n-1) \times (n-1)}$:
+	%
+	\[
+		A =
+		\begin{bmatrix}
+			pn     & cn     & \cdots & cn     \\
+			cn     & pn     & \cdots & cn     \\
+			\vdots & \vdots & \ddots & \vdots \\
+			cn     & cn     & \cdots & pn
+		\end{bmatrix}
+	\]
+	%
+	Entonces podemos reescribir la ecuación como $A\alpha = pn \mathbf{1}_{n-1}^T$.
 
-	Dado que $\det(A) \neq 0$, el sistema tiene una única solución:
+	Dado que el determinante de $A$ es no cero ($\det(A) \neq 0$), el sistema de
+	ecuaciones $A\alpha = pn \mathbf{1}_{n-1}^T$ tiene una única solución:
 	%
 	\[
 		\alpha =
@@ -166,46 +158,49 @@ presentados en los capítulos anteriores.
 	\]
 	%
 	Ahora sabemos que $\mathbf{1}_n = \sum_{i=1}^{n-1} \alpha_i q_i = \alpha \left(
-		\sum_{i=1}^{n-1} q_i \right)$. Considerando $\alpha$ como una constante,
-	definimos el vector:
+		\sum_{i=1}^{n-1} q_i \right)$. De aquí en adelante, consideramos a $\alpha$ una
+	constante. Definamos el vector:
 	%
 	\[
 		s = \sum_{i=1}^{n-1} q_i
 	\]
 	%
-	donde $s_j$ es la suma de la $j$-ésima columna de $M$. Entonces la ecuación se
-	ve como $\mathbf{1}_n = \alpha s$.
+	donde $s_j$ es la suma de la $j$-ésima columna de $M$. Entonces la ecuación
+	queda como $\mathbf{1}_n = \alpha s$.
 
-	De esto podemos decir que la suma de cada columna de $M$ es la misma
-	$\frac{1}{\alpha} \in \mathbb{N}$. Entonces, podemos contar el número total de
-	unos en la matriz $M$ de dos formas:
+	De esto podemos afirmar que la suma de cada columna de $M$ es la misma
+	$\frac{1}{\alpha} \in \mathbb{N}$. Luego, podemos contar la cantidad total de
+	unos en la matriz $M$ de dos maneras:
 	%
 	\begin{align*}
-		\text{Suma por columnas:} & = \sum_{j=1}^{n} s_j = n \cdot \frac{1}{\alpha}   \\
-		\text{Suma por filas:}    & = \sum_{i=1}^{n-1} q_i \cdot q_i = pn(n-1)
+		\text{Suma por columnas:} & = \sum_{j=1}^{n} s_j = n \frac{1}{\alpha}      \\
+		\text{Suma por filas:}    & = \sum_{i=1}^{n-1} q_i \cdot q_i = pn(n - 1)
 	\end{align*}
 	%
-	Igualando ambas sumas:
+	Entonces, podemos igualar ambas sumas:
 	%
-	\[
-		n \cdot \frac{1}{\alpha} = pn(n-1) \quad \Rightarrow \quad \frac{1}{\alpha} = p(n-1)
-	\]
+	\begin{align*}
+		n \frac{1}{\alpha} & = pn (n - 1) \\
+		\frac{1}{\alpha}   & = p (n - 1)
+	\end{align*}
 	%
-	Dado que $p$ es un múltiplo de $\frac{1}{n}$, sabemos que $p = \frac{k}{n}$ con
-	$k \in \{1, 2, \ldots, n-1\}$ y $\frac{1}{\alpha} = \frac{k}{n}(n-1) \in
-		\mathbb{N}$ ya que $\frac{1}{\alpha}$ es el número de unos en una columna dada.
-	Entonces, existe $t \in \mathbb{N}$ tal que:
+	Dado que $p$ es múltiplo de $\frac{1}{n}$, sabemos que $p = \frac{k}{n}$ con $k
+		\in \left\{1, 2, \dots, n-1 \right\}$ y $\frac{1}{\alpha} = \frac{k}{n}(n-1)
+		\in \mathbb{N}$ ya que $\frac{1}{\alpha}$ es la cantidad de unos en una columna
+	dada. Entonces, existe $t \in \mathbb{N}$ tal que:
 	%
-	\[
-		t = \frac{k}{n}(n-1) \quad \Rightarrow \quad nt = k(n-1)
-	\]
+	\begin{align*}
+		t   & = \frac{k}{n}(n-1) \\
+		n t & = k (n - 1)
+	\end{align*}
 	%
-	De lo anterior, podemos ver que $n | k(n-1)$ (es decir, $n$ divide a $k(n-1)$).
-	Pero dado que $\gcd(n, n-1) = 1$ (el máximo común divisor de $n$ y $n-1$ es 1),
-	entonces $n | k$ (por el Lema de Euclides). Por lo tanto, $k$ es un múltiplo
-	entero de $n$. Sin embargo, por definición de $k$, sabemos que $1 \leq k \leq
-		n-1$. Por lo tanto, hemos llegado a una contradicción, lo que significa que
-	$\mathbf{1}_n \notin \text{span}(M)$.
+	De lo anterior, podemos ver que $n \mid k (n - 1)$ (es decir, $n$ divide a $k
+		(n - 1)$). Pero como $\gcd(n, n - 1) = 1$ (el máximo común divisor de $n$ y
+	$n-1$ es 1), entonces $n \mid k$\footnote{Esto se sigue del Lema de
+		Euclides~\cite{reed-euclem}.}. Por lo tanto, $k$ es un múltiplo entero de $n$.
+	Sin embargo, por definición de $k$, sabemos que $1 \leq k \leq n - 1$. Por lo
+	tanto, hemos llegado a una contradicción, lo que significa que $\mathbf{1}_n
+		\notin \text{RowSpace}(M)$.
 \end{proof}
 
 \section{Demostración del Lema~\ref{lemma:negation_balanced}}
