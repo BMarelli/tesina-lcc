@@ -107,7 +107,7 @@ proposición.
 %
 \begin{theorem}\label{theorem:qm+1_li_2_span_M}
 	Sea $M \in \{0, 1\}^{m \times n}$ una matriz binaria de $m$ filas y $n$ columnas,
-	con $0 < m \leq n - 1$ y $0 \leq c < p < 1$, y donde cada fila de $M$ es la
+	con $0 < m \leq n - 1$, donde cada fila de $M$ es la
 	representación vectorial de una query $q_i$:
 	\[
 		M =
@@ -121,7 +121,8 @@ proposición.
 
 	La matriz $M$ cumple las siguientes condiciones: (i) $\forall i \in [1, m], q_i
 		\cdot q_i = p \cdot n$, y (ii) $\forall i, j \in [1, m],\; i \neq j \implies
-		q_i \cdot q_j = c \cdot n$.
+		q_i \cdot q_j = c \cdot n$. Donde $p$ y $c$ son multiplos de $\frac{1}{n}$ y $0
+		\leq c < p < 1$.
 
 	Si existe un vector binario $q_{m+1} \in \{0, 1\}^n$ que cumple las mismas
 	condiciones que las filas de $M$:
