@@ -33,12 +33,18 @@ estadísticas~\cite{denning1979tracker,denning1980tracker,DBLP:journals/tods/Sch
 
 Una línea fundamental de resultados formalizó el poder de las consultas de
 conteo para reconstruir datos subyacentes cuando las respuestas son demasiado
-precisas. El trabajo de Dinur y Nissim~\cite{Dinur&Nissim} muestra que, si se
-responde una cantidad de $n * \log n$ de consultas de suma sobre subconjuntos
-aleatorios de una base de datos binaria con errores aditivos pequeños (de
-magnitud menor a $\sqrt{n}$), donde $n$ es la cantidad de registros que
-contiene la base de datos, es posible reconstruir casi toda la base de datos
-original mediante un algoritmo de reconstrucción eficiente.
+precisas. El trabajo de Dinur y Nissim~\cite{Dinur&Nissim} estudia bases de
+datos estadísticas, es decir, bases de datos que no permiten acceder a los
+registros individuales sino únicamente a consultas agregadas, como sumas o
+conteos sobre grupos de registros. Para proteger la privacidad, estas bases de
+datos no publican el resultado exacto de cada consulta, sino uno alterado por
+un pequeño error. Los autores muestran que, si ese error es menor que
+$\sqrt{n}$, donde $n$ es la cantidad de registros, alcanza con responder
+alrededor de $n \log^2 n$ consultas sobre grupos elegidos al azar para
+reconstruir casi toda la base de datos original. Este resultado vale sin
+importar cómo se genere el error, por lo que establece un límite para cualquier
+mecanismo de protección: si la alteración de las respuestas es demasiado chica,
+los datos individuales quedan expuestos.
 
 Dwork y Yekhanin~\cite{dwork2008} extendieron estos resultados, mostrando
 ataques eficientes contra mecanismos de control de divulgación estadística.
@@ -52,10 +58,9 @@ así reconstrucciones concretas de extremo a extremo.
 ~\label{cap:art:sec:reconstruction}
 
 Investigaciones más recientes han demostrado la viabilidad práctica de estos
-ataques. El artículo \textit{Linear Program Reconstruction in
-	Practice}~\cite{Cohen&Nissim} estudia de qué manera los métodos de
-reconstrucción basados en programación lineal (fundamentados en resultados
-teóricos previos) pueden aplicarse eficazmente en escenarios reales,
+ataques. El trabajo de Cohen y Nissim~\cite{Cohen&Nissim} estudia de qué manera
+los métodos de reconstrucción basados en programación lineal (fundamentados en
+resultados teóricos previos) pueden aplicarse eficazmente en escenarios reales,
 caracterizados por datos que incluyen tanto atributos categóricos como
 continuos, y donde las perturbaciones son mínimas o inexistentes.
 
@@ -89,8 +94,9 @@ ofrece una noción robusta de privacidad para publicar estadísticas,
 garantizando estabilidad de las salidas ante la adición, eliminación o cambios
 de cualquier individuo. Un gran cuerpo de trabajo ha estudiado mecanismos para
 responder una carga de trabajo de consultas lineales/de conteo bajo
-DP~\cite{hardt2010mw,li2010matrix}. Sistemas tipo PINQ operacionalizan estas
-ideas para analistas~\cite{pinq,dpella,duet,ektello}.
+DP~\cite{hardt2010mw,li2010matrix}. Sistemas como \textit{Privacy Integrated
+	Queries} (PINQ) operacionalizan estas ideas para
+analistas~\cite{pinq,dpella,duet,ektello}.
 
 Nuestra construcción es \textit{no privada} por diseño y puede verse como una
 prueba de estrés para políticas de divulgación: señala cargas de trabajo

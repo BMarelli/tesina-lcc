@@ -7,14 +7,14 @@ Con ello, cubrimos una brecha existente: la posibilidad de generar
 automáticamente demostraciones convincentes que pueden crear conciencia sobre
 estos riesgos sin necesidad de acceder a datos sensibles reales.
 
-Nuestro enfoque algorítmico, fundamentado en Programación Entera Mixta (MIP) e
-invariantes de independencia lineal, genera conjuntos de datos sintéticos y
-consultas agregadas correspondientes que garantizan la reconstruibilidad
-completa, produciendo estadísticas que aparentan ser legítimas para los
-publicadores de datos. Además, se incorporó extensiones prácticas orientadas a
-mejorar la escalabilidad: por un lado, heurísticas para comprimir y ofuscar
-atributos; por otro, una conexión formal con las matrices de Hadamard que
-habilita la construcción recursiva de tablas reconstruibles de mayor tamaño.
+Nuestro enfoque algorítmico, fundamentado en MIP e invariantes de independencia
+lineal, genera conjuntos de datos sintéticos y consultas agregadas
+correspondientes que garantizan la reconstruibilidad completa, produciendo
+estadísticas que aparentan ser legítimas para los publicadores de datos.
+Además, se incorporaron extensiones prácticas orientadas a mejorar la
+escalabilidad: por un lado, heurísticas para comprimir y ofuscar atributos; por
+otro, una conexión formal con las matrices de Hadamard que habilita la
+construcción recursiva de tablas reconstruibles de mayor tamaño.
 
 Para mostrar que el enfoque funciona en escenarios reales, lo aplicamos sobre
 varios esquemas de conjuntos de datos de Kaggle, que cubren dominios muy
@@ -47,8 +47,8 @@ En resumen, las contribuciones de este trabajo son las siguientes:
 	      tablas con apariencia realista.
 
 	\item Técnicas para esconder los registros vulnerables dentro de tablas más grandes
-	      con registros benignos no reconstruibles, lo que hace más difícil detectar el
-	      riesgo en escenarios reales.
+	      con registros no vulnerables, lo que hace más difícil detectar el riesgo en
+	      escenarios reales.
 
 	\item Una herramienta práctica que automatiza la generación de tablas y agregados, y
 	      muestra cómo construir conjuntos de datos reconstruibles similares a los que
@@ -61,7 +61,7 @@ En resumen, las contribuciones de este trabajo son las siguientes:
 Una dirección interesante es extender este marco de trabajo más allá de la
 reconstrucción exacta a casos donde los atributos sensibles pueden inferirse
 solo dentro de rangos acotados. Al hacer esto, podemos estudiar cómo la
-granularidad de los intervalos se correlaciona con los riesgos de privacidad
+granularidad de los intervalos se relaciona con los riesgos de privacidad
 debido a aproximaciones altamente informativas.
 
 Otras líneas de investigación futura incluyen:

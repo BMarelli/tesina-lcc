@@ -144,7 +144,7 @@ Apéndice~\ref{apendice:proofs}. La aplicación efectiva del Teorema
 \ref{theorem:qm+1_li_2_span_M} depende, sin embargo, de nuestra capacidad para
 construir el vector $q_{m+1}$. Para lograrlo formulamos un problema de
 optimización matemática basado en \textit{Programación Entera Mixta} (MIP), lo
-cual desarrollare en la Sección \ref{section:mip}. La función objetivo es
+cual desarrollaré en la Sección \ref{section:mip}. La función objetivo es
 secundaria: el punto clave radica en las restricciones \eqref{eq:hypothesis1} y
 \eqref{eq:hypothesis2} impuestas sobre las componentes de $q_{m+1}$, ya que
 ellas garantizan que el nuevo vector será linealmente independiente respecto de
@@ -179,11 +179,10 @@ los registros), completa la base del espacio $\mathbb{R}^n$.
 %
 La aplicación exitosa del Teorema~\ref{theorem:qm+1_li_2_span_M} depende de
 nuestra capacidad para generar el vector $q_{m+1}$. Para lograrlo, formulamos
-un problema de optimización matemática utilizando \textit{Programación Entera
-	Mixta} (MIP). La función objetivo no es importante; lo que nos interesa son las
-restricciones \eqref{eq:hypothesis1} y \eqref{eq:hypothesis2} impuestas sobre
-las componentes del vector $q_{m+1}$, las cuales garantizan la independencia
-lineal respecto a la matriz actual.
+un problema de optimización matemática utilizando MIP. La función objetivo no
+es importante; lo que nos interesa son las restricciones \eqref{eq:hypothesis1}
+y \eqref{eq:hypothesis2} impuestas sobre las componentes del vector $q_{m+1}$,
+las cuales garantizan la independencia lineal respecto a la matriz actual.
 %
 El solver MIP, invocado en cada iteración, explora eficientemente el espacio de
 soluciones para identificar vectores que satisfagan las condiciones requeridas:
@@ -294,7 +293,7 @@ algoritmo para construir la matriz de rango completo.
 	\small
 	\centering
 	\begin{algorithmic}[1]
-		\Procedure{GenerateMatrix}{$initial\_vector$,$n$}
+		\Procedure{GenerateMatrix}{$initial\_vector$}
 		\State $n \gets \text{length}(initial\_vector)$
 		\State $M \gets \text{Matrix.empty()}$
 		\State $M \gets M.\text{append}(initial\_vector)$
@@ -316,15 +315,16 @@ algoritmo para construir la matriz de rango completo.
 \end{figure}
 %
 El algoritmo \textsc{GenerateMatrix} recibe como entrada el vector inicial
-$q_1$ y el tamaño $n$, e inicializa la matriz $M$ con ese único vector. A
-partir de ahí, mientras el rango de $M$ sea menor que $n$, el algoritmo invoca
-al solver MIP (\texttt{try\_mips\_li\_vector}) para obtener un nuevo vector
-$q_i$ que cumpla las restricciones de población y solapamiento descriptas en la
-Sección~\ref{section:mip}, y que por lo tanto sea linealmente independiente de
-las filas ya presentes en $M$ (Teorema \ref{theorem:qm+1_li_2_span_M}). Si el
-solver no logra encontrar un vector que satisfaga dichas restricciones, el
-algoritmo termina reportando un error; en caso contrario, el vector obtenido se
-agrega como una nueva fila de $M$ y el ciclo continúa.
+$q_1$, cuya longitud determina el tamaño $n$, e inicializa la matriz $M$ con
+ese único vector. A partir de ahí, mientras el rango de $M$ sea menor que $n$,
+el algoritmo invoca al solver MIP (\texttt{try\_mips\_li\_vector}) para obtener
+un nuevo vector $q_i$ que cumpla las restricciones de población y solapamiento
+descriptas en la Sección~\ref{section:mip}, y que por lo tanto sea linealmente
+independiente de las filas ya presentes en $M$ (Teorema
+\ref{theorem:qm+1_li_2_span_M}). Si el solver no logra encontrar un vector que
+satisfaga dichas restricciones, el algoritmo termina reportando un error; en
+caso contrario, el vector obtenido se agrega como una nueva fila de $M$ y el
+ciclo continúa.
 %
 Cuando la matriz alcanza rango $n - 1$, el algoritmo evita una última llamada
 al solver MIP y en su lugar agrega directamente el vector de unos
@@ -541,7 +541,7 @@ asociada correspondiente a la $i$-ésima fila de la tabla.
 		\State \Return $(table, queries)$
 		\EndProcedure
 	\end{algorithmic}
-	\caption{\label{fig:synthetic_table_pseudocode}Pseudocode of the table and queries generation algorithm.}
+	\caption{\label{fig:synthetic_table_pseudocode}Pseudocódigo del algoritmo de generación de la tabla y las consultas.}
 \end{figure}
 %
 Por ejemplo, si la fila $i$ corresponde a la columna \texttt{gender} con

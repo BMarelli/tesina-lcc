@@ -2,18 +2,19 @@
 ~\label{cap:results}
 El objetivo de este capítulo es evaluar el marco de trabajo desarrollado
 aplicándolo a esquemas de datos realistas, y mostrar que la publicación de
-agregados puede permitir la reconstrucción exacta de atributos sensibles. El
-foco esta en demostrar la existencia del riesgo:
+tablas de datos sin el atributo sensible acompañada de agregados sobre dicho
+atributo puede permitir, bajo ciertas condiciones, la reconstrucción exacta de
+atributos sensibles. El foco está en demostrar la existencia del riesgo:
 basta con un conjunto acotado de consultas sobre grupos bien definidos para
 inferir valores individuales con precisión total.
 
 \section{Implementación}
 ~\label{cap:results:sec:implementation}
 
-Se desarrolló una CLI en Python que integra las técnicas presentadas en los
-capítulos anteriores: construye matrices de consulta de rango completo mediante
-el procedimiento guiado por MIP, sintetiza la tabla resultante, y opcionalmente
-aplica compresión de columnas categóricas
+Se desarrolló una interfaz de línea de comandos en Python que integra las
+técnicas presentadas en los capítulos anteriores: construye matrices de
+consulta de rango completo mediante el procedimiento guiado por MIP, sintetiza
+la tabla resultante, y opcionalmente aplica compresión de columnas categóricas
 (Sección~\ref{cap:optimization:sec:compression}) o expansión mediante la
 construcción de Hadamard para generar tablas más grandes
 (Capítulo~\ref{cap:hadamard}).
@@ -200,8 +201,8 @@ resultados de cada ejecución.
 Finalmente, la Tabla~\ref{tab:datasets_decoy} contempla situaciones en las que
 el núcleo vulnerable representa apenas una fracción de la tabla publicada
 (10\%, 5\% y 1\%). Para lograrlo, utilizamos la técnica de ocultar el
-subconjunto reconstruible dentro de un conjunto de datos más
-grande(Sección~\ref{cap:optimization:sec:obfuscation}).
+subconjunto reconstruible dentro de un conjunto de datos más grande
+(Sección~\ref{cap:optimization:sec:obfuscation}).
 
 \begin{table}[htbp]
 	\centering
