@@ -188,12 +188,12 @@ con rango completo.
 
 Formalizamos el escenario de ataque que motiva este trabajo. Consideramos un
 \textit{publicador} que posee una base de datos $D$ con $n$ registros. Cada
-registro $r_i$ contiene un conjunto de atributos visibles (no sensibles) y un
+registro $i$ contiene un conjunto de atributos visibles (no sensibles) y un
 atributo sensible $s_i \in \mathbb{R}$, cuyo valor se suprime en toda
 publicación. El publicador responde a consultas agregadas de la forma:
 
 \[
-	b_j = \text{avg}\{s_i \mid r_i \in R_j\}
+	b_j = \text{avg}\{s_i \mid i \in R_j\}
 \]
 
 donde $R_j \subseteq D$ es el subconjunto de registros seleccionados por la

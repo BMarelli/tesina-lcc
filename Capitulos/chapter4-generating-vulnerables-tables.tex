@@ -37,21 +37,25 @@ que se desean crear. Este vector tiene que cumplir con la condición de que
 tiene que tener exactamente $p \cdot n$ unos y $(1 - p) \cdot n$ ceros, donde
 $p = \frac{k}{n}$ para $k \in \left\{1, 2, \ldots, n-1\right\}$. Este valor $p$
 nos permite controlar la proporción de registros considerados en cada consulta
-agregada, y nos referimos a él como el \textit{population value}. La elección
-de $p$ es crucial para simular escenarios más realistas en los cuales las
-consultas agregadas tienen en consideración una gran cantidad de registros y de
-esta forma cumplir con las políticas de privacidad que buscan proteger la
-información sensible de los individuos, y así generar consultas que, a simple
-vista, resultan inofensivas pero que en conjunto son capaces de revelar
-información sensible.
+agregada, y nos referimos a él como el \textit{population value}. Este
+parámetro captura, en definitiva, la granularidad de la consulta agregada:
+valores altos de $p$ producen consultas más agregadas —que involucran una gran
+cantidad de registros y por ende resultan menos granulares e inofensivas a
+simple vista—, mientras que valores bajos producen consultas más finas,
+cercanas a aislar registros individuales. La elección de $p$ es crucial para
+simular escenarios más realistas en los cuales las consultas agregadas tienen
+en consideración una gran cantidad de registros y de esta forma cumplir con las
+políticas de privacidad que buscan proteger la información sensible de los
+individuos, y así generar consultas que, a simple vista, resultan inofensivas
+pero que en conjunto son capaces de revelar información sensible.
 %
 Además del parámetro $p$, es necesario controlar cuántas posiciones con valor 1
-comparte cada nuevo vector con los vectores ya presentes en la matriz, es
-decir, el grado de solapamiento entre las consultas generadas. A este fin,
-definimos el \textit{commonality value} $c = \frac{k}{n}$ para algún $k \in
-	\{0, 1, \ldots, n-1\}$, con la restricción $0 \leq c < p$: un valor $c$ bajo
-produce consultas con poca superposición entre sí, mientras que un valor alto
-acerca las consultas a cubrir los mismos registros.
+comparte cada nuevo vector con los vectores ya presentes en la matriz. A este
+fin, definimos el \textit{commonality value} $c = \frac{k}{n}$ para algún $k
+	\in \{0, 1, \ldots, n-1\}$, con la restricción $0 \leq c < p$. Este parámetro
+captura el grado de solapamiento entre las consultas generadas: un valor $c$
+bajo produce consultas con poca superposición entre sí, mientras que un valor
+alto acerca las consultas a cubrir los mismos registros.
 %
 Una vez que tenemos nuestro vector inicial $q_1$, definimos la matriz inicial
 como:
@@ -135,15 +139,16 @@ proposición.
 	es decir: $q_{m+1} \notin \text{RowSpace}(M)$.
 \end{theorem}
 %
-La demostración de este teorema se encuentra en el \ref{apendice:proofs}. La
-aplicación efectiva del Teorema \ref{theorem:qm+1_li_2_span_M} depende, sin
-embargo, de nuestra capacidad para construir el vector $q_{m+1}$. Para lograrlo
-formulamos un problema de optimización matemática basado en
-\textit{Programación Entera Mixta} (MIP), lo cual desarrollare en la Sección
-\ref{section:mip}. La función objetivo es secundaria: el punto clave radica en
-las restricciones \eqref{eq:hypothesis1} y \eqref{eq:hypothesis2} impuestas
-sobre las componentes de $q_{m+1}$, ya que ellas garantizan que el nuevo vector
-será linealmente independiente respecto de las filas ya presentes en la matriz.
+La demostración de este teorema se encuentra en el
+Apéndice~\ref{apendice:proofs}. La aplicación efectiva del Teorema
+\ref{theorem:qm+1_li_2_span_M} depende, sin embargo, de nuestra capacidad para
+construir el vector $q_{m+1}$. Para lograrlo formulamos un problema de
+optimización matemática basado en \textit{Programación Entera Mixta} (MIP), lo
+cual desarrollare en la Sección \ref{section:mip}. La función objetivo es
+secundaria: el punto clave radica en las restricciones \eqref{eq:hypothesis1} y
+\eqref{eq:hypothesis2} impuestas sobre las componentes de $q_{m+1}$, ya que
+ellas garantizan que el nuevo vector será linealmente independiente respecto de
+las filas ya presentes en la matriz.
 %
 En la práctica, el solver MIP busca un vector binario que incremente el rango
 de M sin violar esas restricciones.
@@ -162,12 +167,12 @@ alcanzar rango completo.
 	el vector de unos $\mathbf{1}_n \notin \text{RowSpace}(M)$.
 \end{theorem}
 %
-La demostración de este teorema se encuentra en el \ref{apendice:proofs}. Como
-consecuencia directa, basta agregar el vector de unos $\mathbf{1}_n$ a
-$M_{n-1}$ para obtener una matriz de rango completo, sin necesidad de invocar
-nuevamente al solver MIP. Esta última fila, que corresponde a la consulta sin
-condición de filtrado (es decir, sobre todos los registros), completa la base
-del espacio $\mathbb{R}^n$.
+La demostración de este teorema se encuentra en el
+Apéndice~\ref{apendice:proofs}. Como consecuencia directa, basta agregar el
+vector de unos $\mathbf{1}_n$ a $M_{n-1}$ para obtener una matriz de rango
+completo, sin necesidad de invocar nuevamente al solver MIP. Esta última fila,
+que corresponde a la consulta sin condición de filtrado (es decir, sobre todos
+los registros), completa la base del espacio $\mathbb{R}^n$.
 %
 \section{Formulación MIP para la generación de vectores independientes}
 ~\label{section:mip}
@@ -193,24 +198,42 @@ reconstrucción cuando se publican las consultas asociadas.
 %
 \subsection{Implementación en Python}
 %
-La formulación MIP se implementó en Python utilizando la biblioteca
+La Figura~\ref{fig:mip_python} muestra la implementación en Python de la
+formulación MIP, utilizando la biblioteca
 \texttt{CVXPY}~\cite{diamond2016cvxpy}, un lenguaje de modelado para
-optimización convexa y entera que permite expresar las restricciones del
-problema de forma declarativa, cercana a la notación matemática. La variable de
-decisión $q_{m+1} \in \{0,1\}^n$ se declara como un vector booleano mediante
-\texttt{Variable(n, boolean=True)}, y las dos restricciones del
-Teorema~\ref{theorem:qm+1_li_2_span_M} se traducen directamente a ecuaciones de
-igualdad: la restricción~\eqref{eq:hypothesis1} exige que la suma de las
-componentes sea $p \cdot n$ (población de unos), mientras que la
-restricción~\eqref{eq:hypothesis2} impone que el producto matricial $M \cdot
-	q_{m+1}$ sea igual al vector constante $c \cdot n$, garantizando el
-solapamiento uniforme con todos los vectores previos de la matriz. Ambas
-restricciones se expresan mediante la clase \texttt{Zero}, que modela
-ecuaciones de igualdad $f(x) = 0$. La función objetivo es \texttt{Minimize(0)},
-ya que el problema es de factibilidad pura: basta con encontrar cualquier
-vector que satisfaga las restricciones. La resolución se delega al solver
+optimización convexa y entera que permite expresar restricciones de forma
+declarativa, cercana a la notación matemática.
+%
+Ambos métodos pertenecen a la clase que implementa el solver, y \texttt{self}
+da acceso a los parámetros \texttt{\_population\_value} ($p$) y
+\texttt{\_communality\_value} ($c$) fijados al configurar el generador. El
+método \texttt{generate\_constraints} recibe la matriz $M$ construida hasta el
+momento y la variable de decisión \texttt{v} (el candidato a $q_{m+1}$), y
+devuelve la lista de restricciones que \texttt{v} debe satisfacer. La primera,
+\texttt{Zero(sum(v) - round(n * self.\_population\_value))}, es la restricción
+de población~\eqref{eq:hypothesis1}: exige que la cantidad de unos en
+\texttt{v} sea igual a $p \cdot n$. La segunda traduce la restricción de
+solapamiento~\eqref{eq:hypothesis2}: el producto matricial \texttt{matrix @ v}
+debe ser igual, en cada una de sus $m$ componentes, a la constante $c \cdot n$,
+garantizando que el nuevo vector comparta la misma cantidad de unos con cada
+fila ya presente en $M$ (la conversión \texttt{array(matrix.tolist())} sólo
+adapta la matriz para que \texttt{CVXPY} pueda operar con ella mediante
+\texttt{@}). Ambas restricciones se expresan con la clase \texttt{Zero}, que en
+\texttt{CVXPY} modela ecuaciones de igualdad de la forma $f(x) = 0$.
+%
+El método \texttt{generate\_li\_vector} arma y resuelve el problema. Primero
+declara la variable de decisión \texttt{v = Variable(n, boolean=True)}, que
+representa el vector binario $q_{m+1} \in \{0,1\}^n$ a determinar. Luego
+construye las restricciones invocando \texttt{generate\_constraints} y las
+combina en un \texttt{Problem(Minimize(0), constraints)}: la función objetivo
+es nula porque, como se explicó, el problema es de pura factibilidad y no
+interesa optimizar ninguna cantidad, sino sólo encontrar un vector que cumpla
+las restricciones. La resolución se delega al solver
 \texttt{GLPK\_MI}~\cite{glpk} (GNU Linear Programming Kit para problemas
-enteros mixtos), que explora el espacio de soluciones.
+enteros mixtos). Si el solver encuentra una solución (\texttt{v.value is not
+	None}), el método la retorna como una lista de enteros; en caso contrario,
+lanza una excepción indicando que no fue posible hallar un vector que satisfaga
+las restricciones.
 %
 \begin{figure}
 	\begin{minted}[linenos,fontsize=\footnotesize]{python}
@@ -241,13 +264,12 @@ def generate_li_vector(self, matrix):
 	\label{fig:mip_python}
 \end{figure}
 %
-
-%
 \subsection{Pseudocódigo del algoritmo}
 %
 La Figura~\ref{fig:generate_matrix_pseudocode} presenta el pseudocódigo del
 algoritmo para construir la matriz de rango completo.
 %
+
 % \begin{figure}[htbp]
 % 	\centering
 % 	\begin{minted}[linenos,fontsize=\footnotesize]{python}
@@ -292,6 +314,25 @@ algoritmo para construir la matriz de rango completo.
 	\end{algorithmic}
 	\caption{\label{fig:generate_matrix_pseudocode}Pseudocódigo para la generación de la tabla sintética y consultas.}
 \end{figure}
+%
+El algoritmo \textsc{GenerateMatrix} recibe como entrada el vector inicial
+$q_1$ y el tamaño $n$, e inicializa la matriz $M$ con ese único vector. A
+partir de ahí, mientras el rango de $M$ sea menor que $n$, el algoritmo invoca
+al solver MIP (\texttt{try\_mips\_li\_vector}) para obtener un nuevo vector
+$q_i$ que cumpla las restricciones de población y solapamiento descriptas en la
+Sección~\ref{section:mip}, y que por lo tanto sea linealmente independiente de
+las filas ya presentes en $M$ (Teorema \ref{theorem:qm+1_li_2_span_M}). Si el
+solver no logra encontrar un vector que satisfaga dichas restricciones, el
+algoritmo termina reportando un error; en caso contrario, el vector obtenido se
+agrega como una nueva fila de $M$ y el ciclo continúa.
+%
+Cuando la matriz alcanza rango $n - 1$, el algoritmo evita una última llamada
+al solver MIP y en su lugar agrega directamente el vector de unos
+$\mathbf{1}_n$ como fila final. Esto es válido gracias al
+Teorema~\ref{theorem:ones_vector}, que garantiza que $\mathbf{1}_n$ nunca
+pertenece al espacio generado por las filas de una matriz de rango $n - 1$ que
+cumple las invariantes del Teorema~\ref{theorem:qm+1_li_2_span_M}. Finalmente,
+el algoritmo retorna la matriz $M$ de rango completo.
 %
 \section{Generación de datos sintéticos}
 ~\label{section:synthetic_data}

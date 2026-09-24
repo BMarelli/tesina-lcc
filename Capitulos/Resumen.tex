@@ -4,27 +4,27 @@
 
 La publicación de estadísticas agregadas ha sido, durante décadas, una práctica
 común en organismos públicos, instituciones de investigación y organizaciones
-privadas. En general, este tipo de divulgación se considera una forma segura de
-compartir información, ya que se asume que el proceso de agregación elimina la
-posibilidad de identificar o reconstruir valores sensibles asociados a
-individuos específicos. Sin embargo, investigaciones recientes han demostrado
-que esta suposición no siempre se sostiene: bajo ciertas condiciones, los
-agregados pueden permitir la inferencia precisa de datos que deberían
-permanecer privados. Así, incluso mecanismos de publicación aparentemente
-inocuos pueden implicar riesgos significativos para la privacidad.
+privadas, bajo la suposición de que el proceso de agregación protege la
+identidad de los individuos. Sin embargo, un resultado clásico de Dinur y
+Nissim~\cite{Dinur&Nissim} demuestra que, si se responde una cantidad
+suficiente de consultas agregadas sobre una columna sensible, es posible
+reconstruir casi la totalidad de sus valores originales mediante un algoritmo
+eficiente. Este resultado es, no obstante, existencial: asume que el conjunto
+de datos y la carga de consultas ya existen, y no ofrece un procedimiento para
+construirlos sobre un caso concreto.
 
-En este contexto, la presente tesis se propone estudiar de manera sistemática
-el fenómeno de la reconstrucción de información sensible a partir de
-estadísticas agregadas. El objetivo central es desarrollar un marco conceptual
-y algorítmico que permita comprender, modelar y generar ejemplos concretos de
-\textit{conjuntos de datos vulnerables}. Para ello, se introducen técnicas para
-construir tablas sintéticas y estadísticas agregadas asociadas que posibilitan
-la inferencia única de un atributo numérico sensible. Este enfoque se
-fundamenta en la formulación del problema de reconstrucción como un sistema de
-ecuaciones lineales y en la utilización de \textit{Mixed-Integer Programming}
-(MIP) para generar tablas cuyos agregados sean linealmente independientes. Esta
-propiedad resulta crucial para garantizar la reconstrucción completa y sin
-ambigüedades del atributo sensible.
+Esta tesina sistematiza dicho teorema: dado únicamente el \textit{schema} de
+una tabla, desarrollamos un algoritmo que construye, desde cero, registros
+sintéticos y consultas agregadas que garantizan la reconstrucción exacta de un
+atributo sensible. A diferencia de trabajos previos, que parten de un dataset y
+una carga de consultas existentes y preguntan si la reconstrucción es posible,
+nosotros invertimos la pregunta: ¿cómo construir una tabla y un conjunto de
+consultas, desde cero, tales que la reconstrucción esté garantizada? Este
+enfoque se fundamenta en la formulación del problema de reconstrucción como un
+sistema de ecuaciones lineales y en la utilización de \textit{Mixed-Integer
+	Programming} (MIP) para generar tablas cuyos agregados sean linealmente
+independientes. Esta propiedad resulta crucial para garantizar la
+reconstrucción completa y sin ambigüedades del atributo sensible.
 
 Además de desarrollar la base teórica necesaria, la tesis analiza los
 invariantes que aseguran la validez y solidez del proceso de generación de

@@ -23,11 +23,18 @@ Diversos estudios sobre estos casos han evidenciado la posibilidad de recuperar
 información personal a partir de datos supuestamente ``anonimizados''.
 Frecuentemente se considera que los datos consolidados o agregados ofrecen
 protección inherente de la privacidad, pero esta suposición no siempre se
-sostiene. La Oficina del Censo de Estados Unidos
-\cite{garfinkel2018understanding} ha documentado cómo las estadísticas
-agrupadas, cuando poseen suficiente granularidad, pueden emplearse para deducir
-información individual con notable exactitud, cuestionando así numerosas
-prácticas actuales de divulgación de datos.
+sostiene. El resultado clásico de reconstrucción de Dinur y
+Nissim~\cite{Dinur&Nissim} muestra que, si se responde una cantidad suficiente
+de consultas agregadas sobre una columna sensible, es posible reconstruir casi
+la totalidad de sus valores originales. Se trata, sin embargo, de un resultado
+en un escenario idealizado: asume que el conjunto de datos y la carga de
+consultas ya existen, sin ofrecer un procedimiento para construirlos en un caso
+concreto. El mismo fenómeno ha sido demostrado a escala poblacional por la
+Oficina del Censo de Estados Unidos \cite{garfinkel2018understanding}, que ha
+documentado cómo las estadísticas agrupadas, cuando poseen suficiente
+granularidad, pueden emplearse para deducir información individual con notable
+exactitud, cuestionando así numerosas prácticas actuales de divulgación de
+datos.
 
 En otro tipo de publicaciones, se ha señalado que la anonimización tradicional
 se sustenta en falsas promesas~\cite{myshadow2025}. Se tiende a asumir que
@@ -39,9 +46,12 @@ que dichas protecciones puedan ser fácilmente vulneradas.
 Esta tesina pretende destacar una categoría de riesgo frecuentemente
 subestimada: aquel que se genera cuando se divulgan atributos aparentemente
 benignos (como características contextuales o generales) en publicaciones de
-datos agregados. Desarrollaremos un algoritmo automatizado para generar
-ejemplos donde la divulgación de estos atributos, en conjunto con los datos
-agregados, puede llevar a la desanonimización de información sensible.
+datos agregados. En particular, buscamos operacionalizar el teorema de Dinur y
+Nissim, llevándolo de un planteo idealizado a un escenario concreto: dado
+únicamente el esquema de una tabla, desarrollaremos un algoritmo automatizado
+que construye tablas sintéticas y consultas agregadas concretas, de forma que
+la divulgación de estos atributos, en conjunto con los datos agregados, pueda
+llevar a la desanonimización de información sensible.
 
 \section{Objetivos del trabajo}
 ~\label{cap:intro:sec:objetives}

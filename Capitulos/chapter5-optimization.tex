@@ -5,14 +5,16 @@ Como se describió en el capítulo anterior, cada fila de la matriz de rango
 completo generada induce una columna en el conjunto de datos sintético. Este
 fenómeno presenta un desafío cuando se desea generar tablas que reflejen
 conjuntos de datos más realistas, donde es probable que haya más filas
-(registros) que columnas (atributos). De lo contrario, los datos sintéticos
-podrían parecer artificiales, lo que reduce su valor práctico para demostrar
-los riesgos asociados a la desanonimización en presencia de agregados.
+(registros) que columnas (atributos). De lo contrario, los datos sintéticos no
+reflejarían la escala de los datasets que suelen encontrarse en la práctica, lo
+que reduce su valor para demostrar los riesgos asociados a la desanonimización
+en presencia de agregados.
 
 En este contexto, proponemos dos heurísticas: una responsable de comprimir
 información de múltiples columnas en una sola, y otra que introduce registros
 irrelevantes. Ambas técnicas preservan las propiedades que permiten la
-desanonimización de datos sensibles.
+desanonimización de datos sensibles y de esta forma la generación de datos
+sintéticos más grandes.
 
 \section{Compresión de columnas}
 ~\label{cap:optimization:sec:compression}
@@ -57,7 +59,7 @@ Por ejemplo, si consideramos $c = 3$ con codificación binaria $b_1 b_2 b_3$, el
 código se convierte en:
 %
 \[
-	\text{code}(r) = 4 \cdot b_1(r) + 2 \cdot b_2(r) + b_3(r) \in \{0, \ldots, 7\}
+	\text{code}(r) = 2^2 \cdot b_1(r) + 2^1 \cdot b_2(r) + 2^0 b_3(r) \in \{0, \ldots, 7\}
 \]
 %
 El código mapea a uno de los $2^c$ intervalos disjuntos en $Z$. Es decir, dado
@@ -73,8 +75,8 @@ Como ejemplo concreto, supongamos tres columnas a comprimir:
 	time}, respectivamente. Si un registro coincide con \texttt{seniority =
 	'senior'} y \texttt{employment\_type = 'full time'}, pero no con
 \texttt{department = 'payments'}, entonces $(b_2, b_1, b_0) = (1, 0, 1)$, por
-lo tanto $\text{code} = 4 \cdot 1 + 2 \cdot 0 + 1 = 5$, y colocamos el registro
-en el intervalo $I_5 = [5, 6)$.
+lo tanto $\text{code} = 2^2 \cdot 1 + 2^1 \cdot 0 + 2^0 \cdot 1 = 5$, y
+colocamos el registro en el intervalo $I_5 = [5, 6)$.
 
 \subsection{Ejemplo de compresión}
 
@@ -94,7 +96,7 @@ registro de la tabla (\texttt{senior}, \texttt{payments}, \texttt{contractor}):
 	\item $b_1 = 1$, ya que \texttt{seniority = 'senior'} coincide con el valor de coincidencia.
 	\item $b_2 = 1$, ya que \texttt{department = 'payments'} coincide con el valor de coincidencia.
 	\item $b_3 = 0$, ya que \texttt{employment\_type = 'contractor'} no coincide con \texttt{'full time'}.
-	\item $\text{code}(r) = 4 \cdot 1 + 2 \cdot 1 + 0 = 6$, por lo tanto el registro cae en el intervalo $I_6 = [6, 7)$.
+	\item $\text{code}(r) = 2^2 \cdot 1 + 2^1 \cdot 1 + 2^0 \cdot 0 = 6$, por lo tanto el registro cae en el intervalo $I_6 = [6, 7)$.
 \end{itemize}
 %
 El mapeo resultante para todos los registros se muestra en la
@@ -146,10 +148,15 @@ SELECT AVG(salary) FROM table
 La transformación se basa simplemente en identificar el código, y
 posteriormente los rangos, de las codificaciones binarias donde
 \texttt{payments} asume su \textit{matching value}, es decir, codificaciones de
-la forma $b_1 1 b_3$. Obsérvese que la consulta transformada considera
-exactamente los mismos registros que la consulta original asociada con la tabla
-original, preservando así las garantías matemáticas que aseguran la
-reconstrucción del atributo sensible.
+la forma $b_1 1 b_3$. Fijando $b_2 = 1$ y variando $b_1, b_3 \in \{0,1\}$
+libremente, se obtienen los cuatro códigos $\{2, 3, 6, 7\}$: cuando $b_1 = 0$,
+$\text{code} \in \{2, 3\}$ (según $b_3$); cuando $b_1 = 1$, $\text{code} \in
+	\{6, 7\}$. Como el bit libre menos significativo ($b_3$) recorre ambos valores
+en cada caso, estos códigos resultan consecutivos y se agrupan en los rangos
+contiguos $[2, 4)$ y $[6, 8)$, respectivamente. Obsérvese que la consulta
+transformada considera exactamente los mismos registros que la consulta
+original asociada con la tabla original, preservando así las garantías
+matemáticas que aseguran la reconstrucción del atributo sensible.
 
 Para concluir el ejemplo, definimos un mapeo de valores de rango discretos a
 fechas reales. Interpretamos cada intervalo unitario (por ejemplo, $(0, 1)$)
