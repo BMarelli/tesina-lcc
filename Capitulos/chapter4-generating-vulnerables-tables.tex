@@ -293,43 +293,56 @@ algoritmo para construir la matriz de rango completo.
 \begin{figure}[htbp]
 	\small
 	\centering
+	% Las palabras clave del ciclo nuevo se marcan como agregadas, y las líneas
+	% eliminadas solo se muestran con \marcarcambiostrue.
+	\algrenewcommand\algorithmicfor{\added{\textbf{for}}}
+	\algrenewcommand\algorithmicdo{\added{\textbf{do}}}
 	\begin{algorithmic}[1]
 		\Procedure{GenerateMatrix}{$initial\_vector$}
 		\State $n \gets \text{length}(initial\_vector)$
 		\State $M \gets \text{Matrix.empty()}$
 		\State $M \gets M.\text{append}(initial\_vector)$
-		\While{$M.\text{rank()} < n$} \Comment{iteramos hasta $n$ vectores}
+		\ifmarcarcambios\Statex \hspace{\algorithmicindent}\deleted{\textbf{while} $M.\text{rank()} < n$ \textbf{do}} \Comment{\deleted{iteramos hasta $n$ vectores}}\fi
+		\For{\added{$i \gets 2$ \textbf{to} $n - 1$}} \Comment{\added{genera $q_2, \ldots, q_{n-1}$}}
 		\State $(found, q_i) \gets \text{try\_mips\_li\_vector}(M)$ \Comment{llamada al solver MIP}
 		\If{$found == \text{false}$}
 		\State \Return $\text{Error: no se encontró un nuevo vector}$
 		\EndIf
-		\State $M \gets M.\text{append}(q_i)$
-		\EndWhile
-		\If{$M.\text{rank()} == n - 1$}
+		\State $M \gets M.\text{append}(q_i)$ \Comment{\added{$\text{rango}(M) = i$ (Teorema~\ref{theorem:qm+1_li_2_span_M})}}
+		\EndFor
+		\ifmarcarcambios\Statex \hspace{\algorithmicindent}\deleted{\textbf{if} $M.\text{rank()} == n - 1$ \textbf{then}}\fi
 		\State $1_n \gets \text{vector\_of\_ones}(n)$ \Comment{crear vector de unos}
-		\State $M \gets M.\text{append}(1_n)$
-		\EndIf
+		\State $M \gets M.\text{append}(1_n)$ \Comment{\added{$\text{rango}(M) = n$ (Teorema~\ref{theorem:ones_vector})}}
+		\ifmarcarcambios\Statex \hspace{\algorithmicindent}\deleted{\textbf{end if}}\fi
 		\State \Return $M$
 		\EndProcedure
 	\end{algorithmic}
-	\caption{\label{fig:generate_matrix_pseudocode}Pseudocódigo para la generación de la tabla sintética y consultas.}
+	\caption[Pseudocódigo para la generación de la matriz de consultas.]{\label{fig:generate_matrix_pseudocode}Pseudocódigo para la generación de la \replaced{matriz de consultas}{tabla sintética y consultas}.}
 \end{figure}
 %
 El algoritmo \textsc{GenerateMatrix} recibe como entrada el vector inicial
 $q_1$, cuya longitud determina el tamaño $n$, e inicializa la matriz $M$ con
-ese único vector. A partir de ahí, mientras el rango de $M$ sea menor que $n$,
-el algoritmo invoca al solver MIP (\texttt{try\_mips\_li\_vector}) para obtener
-un nuevo vector $q_i$ que cumpla las restricciones de población y solapamiento
-descriptas en la Sección~\ref{section:mip}, y que por lo tanto sea linealmente
-independiente de las filas ya presentes en $M$ (Teorema
-\ref{theorem:qm+1_li_2_span_M}). Si el solver no logra encontrar un vector que
-satisfaga dichas restricciones, el algoritmo termina reportando un error; en
-caso contrario, el vector obtenido se agrega como una nueva fila de $M$ y el
-ciclo continúa.
+ese único vector. A partir de ahí, \replaced{para cada $i = 2, \ldots, n -
+		1$}{mientras el rango de $M$ sea menor que $n$}, el algoritmo invoca al solver
+MIP (\texttt{try\_mips\_li\_vector}) para obtener un nuevo vector $q_i$ que
+cumpla las restricciones de población y solapamiento descriptas en la
+Sección~\ref{section:mip}, y que por lo tanto sea linealmente independiente de
+las filas ya presentes en $M$ (Teorema \ref{theorem:qm+1_li_2_span_M}). Si el
+solver no logra encontrar un vector que satisfaga dichas restricciones, el
+algoritmo termina reportando un error; en caso contrario, el vector obtenido se
+agrega como una nueva fila de $M$ y el ciclo continúa. \added{No es necesario
+	calcular el rango de $M$ en cada paso, porque la construcción ya lo determina.
+	El vector inicial tiene $p \cdot n$ unos, así que $M_1$ cumple las hipótesis
+	del Teorema~\ref{theorem:qm+1_li_2_span_M}, y cada $q_i$ que devuelve el solver
+	las preserva: tiene $p \cdot n$ unos y comparte $c \cdot n$ unos con cada fila
+	anterior. Por ese teorema, $q_i$ es linealmente independiente de las filas de
+	$M$, de modo que cada iteración aumenta el rango exactamente en 1 y, al
+	terminar el ciclo, $M$ tiene $n - 1$ filas y rango $n - 1$.}
 %
-Cuando la matriz alcanza rango $n - 1$, el algoritmo evita una última llamada
-al solver MIP y en su lugar agrega directamente el vector de unos
-$\mathbf{1}_n$ como fila final. Esto es válido gracias al
+\replaced{Al terminar el ciclo}{Cuando la matriz alcanza rango $n - 1$}, el
+algoritmo evita una última llamada al solver MIP y en su lugar agrega
+directamente el vector de unos $\mathbf{1}_n$ como fila final\added{, sin
+	necesidad de verificar el rango}. Esto es válido gracias al
 Teorema~\ref{theorem:ones_vector}, que garantiza que $\mathbf{1}_n$ nunca
 pertenece al espacio generado por las filas de una matriz de rango $n - 1$ que
 cumple las invariantes del Teorema~\ref{theorem:qm+1_li_2_span_M}. Finalmente,
@@ -598,7 +611,7 @@ sensible en la tabla.
 	\begin{minted}[fontsize=\small]{sql}
 	SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
 	SELECT AVG(salary) FROM table WHERE gender = 'male';
-	SELECT AVG(salary) FROM table WHERE job_title = 'software developer';
+	SELECT AVG(salary) FROM table WHERE job_title = 'software dev';
 	SELECT AVG(salary) FROM table WHERE seniority = 'senior';
 	SELECT AVG(salary) FROM table WHERE department = 'payments';
 	SELECT AVG(salary) FROM table WHERE employment_type = 'full time';
