@@ -58,7 +58,9 @@ usar nuestras matrices generadas para construir una matriz de Hadamard (las
 demostraciones se dan en el Apéndice~\ref{apendice:proofs}).
 
 \begin{theorem}\label{theorem:binary_to_hadamard}
-	Sea $M \in \{0, 1\}^{n \times n}$ una matriz generada por nuestro algoritmo
+	Sea $M \in \{0, 1\}^{n \times n}$ una matriz generada por
+	\replaced{el algoritmo de la
+		Figura~\ref{fig:generate_matrix_pseudocode}}{nuestro algoritmo}
 	(usando $p = \frac{1}{2}$ y $c = \frac{1}{4}$),
 	$M = [\mathbf{1}_n, q_1, q_2, \ldots, q_{n-1}]^T$ donde $\mathbf{1}_n$ es el
 	vector fila de todos los 1 de tamaño $n$. Entonces, $\phi(M)$ es una matriz de
@@ -147,12 +149,12 @@ construcción de Sylvester para generar matrices de Hadamard más grandes.
 
 Una vez que tenemos una matriz de Hadamard del tamaño deseado, podemos aplicar
 el siguiente teorema para convertirla en una matriz binaria que mantiene las
-mismas propiedades que las matrices generadas por nuestro algoritmo de la
-Sección~\ref{cap:generating_vulnerables_tables} (con $p = \frac{1}{2}$ y $c =
-	\frac{1}{4}$). Para hacerlo, introducimos la inversa de $\phi$, definida como:
-$\phi^{-1} : \{-1, 1\} \to \{0, 1\}$, $\phi^{-1}(x) = \frac{x + 1}{2}$.
-Extendemos la aplicación de $\phi^{-1}$ a vectores y matrices de manera
-puntual.
+mismas propiedades que las matrices generadas por nuestro algoritmo
+\replaced{del Capítulo}{de la Sección}~\ref{cap:generating_vulnerables_tables}
+(con $p = \frac{1}{2}$ y $c = \frac{1}{4}$). Para hacerlo, introducimos la
+inversa de $\phi$, definida como: $\phi^{-1} : \{-1, 1\} \to \{0, 1\}$,
+$\phi^{-1}(x) = \frac{x + 1}{2}$. Extendemos la aplicación de $\phi^{-1}$ a
+vectores y matrices de manera puntual.
 
 \begin{theorem}\label{theorem:hadamard_to_binary}
 	Sea $H \in \{-1, 1\}^{n \times n}$ una matriz de Hadamard de la forma:
@@ -160,6 +162,7 @@ puntual.
 	\[
 		H = [\mathbf{1}_n, r_1, r_2, \ldots, r_{n-1}]^T
 	\]
+	\added{y sea}
 	\[
 		\phi^{-1}(H) = [\phi^{-1}(\mathbf{1}_n), \phi^{-1}(r_1), \phi^{-1}(r_2),
 			\ldots, \phi^{-1}(r_{n-1})]^T

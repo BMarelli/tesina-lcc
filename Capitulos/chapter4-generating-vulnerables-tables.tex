@@ -3,9 +3,10 @@
 
 En este capítulo se detalla el proceso de generación de tablas vulnerables, con
 sus respectivas consultas agregadas que son capaces de comprometer la
-privacidad de los individuos contenidos en dichas tablas. Se decribe el
-algoritmo desarrollado para la creación de estas tablas, así como los teoremas
-y lemmas que fundamentan su correcto funcionamiento.
+privacidad de los individuos contenidos en dichas tablas. Se
+\replaced{describe}{decribe} el algoritmo desarrollado para la creación de
+estas tablas, así como los teoremas y \replaced{lemas}{lemmas} que fundamentan
+su correcto funcionamiento.
 %
 \section{Algoritmo de generación de tablas vulnerables}
 %
@@ -144,11 +145,11 @@ Apéndice~\ref{apendice:proofs}. La aplicación efectiva del Teorema
 \ref{theorem:qm+1_li_2_span_M} depende, sin embargo, de nuestra capacidad para
 construir el vector $q_{m+1}$. Para lograrlo formulamos un problema de
 optimización matemática basado en \textit{Programación Entera Mixta} (MIP), lo
-cual desarrollaré en la Sección \ref{section:mip}. La función objetivo es
-secundaria: el punto clave radica en las restricciones \eqref{eq:hypothesis1} y
-\eqref{eq:hypothesis2} impuestas sobre las componentes de $q_{m+1}$, ya que
-ellas garantizan que el nuevo vector será linealmente independiente respecto de
-las filas ya presentes en la matriz.
+cual \replaced{desarrollaremos}{desarrollaré} en la Sección \ref{section:mip}.
+La función objetivo es secundaria: el punto clave radica en las restricciones
+\eqref{eq:hypothesis1} y \eqref{eq:hypothesis2} impuestas sobre las componentes
+de $q_{m+1}$, ya que ellas garantizan que el nuevo vector será linealmente
+independiente respecto de las filas ya presentes en la matriz.
 %
 En la práctica, el solver MIP busca un vector binario que incremente el rango
 de M sin violar esas restricciones.

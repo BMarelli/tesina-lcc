@@ -40,6 +40,7 @@
 \usepackage{todonotes}
 \usepackage{stmaryrd}
 \usepackage{graphicx,xcolor}
+\usepackage[normalem]{ulem} % \sout para \deleted y \replaced
 \usepackage{subcaption}
 \graphicspath{{Imgs/}{Figures/Plots/multiple/}{Figures/Plots/single/}{Figures/}}
 \usepackage{amssymb} %simbolos math
@@ -66,7 +67,7 @@
 \newtheorem{theorem}{Teorema}[section]
 \newtheorem{corollary}{Corolario}[theorem]
 \newtheorem{lemma}{Lema}[theorem]
-\newtheorem{definition}{Definition}[section]
+\newtheorem{definition}{Definición}[section]
 
 %algorithms
 \usepackage{algorithm}
@@ -213,6 +214,23 @@
 
 \newcommand{\comentario}[1]{\todo[color=green!50]{C.: #1}}
 \newcommand{\seba}[1]{\todo[color=red!50]{S.: #1}}
+% Texto que se puede agregar: se muestra como un recuadro celeste en el PDF.
+% Desaparece con \usepackage[disable]{todonotes}.
+\newcommand{\possibleadd}[1]{\todo[inline, color=coolblue!15, bordercolor=coolblue,
+		caption={Posible agregado}]{\textbf{Posible agregado:} #1}}
+% Texto agregado en la revisión: se muestra en verde. Con \marcarcambiosfalse
+% el texto se mantiene, en negro (para la versión final).
+% memoir ya define \added (marcas de cambio, que no se usan), por eso \renewcommand.
+\newif\ifmarcarcambios
+\marcarcambiostrue
+\renewcommand{\added}[1]{\ifmarcarcambios{\color{coolgreen}#1}\else#1\fi}
+% Texto borrado en la revisión: se muestra tachado en rojo. Con
+% \marcarcambiosfalse desaparece. memoir también define \deleted.
+\renewcommand{\deleted}[1]{\ifmarcarcambios\ifmmode\text{\color{coolred}\sout{$#1$}}%
+	\else{\color{coolred}\sout{#1}}\fi\fi}
+% Texto reemplazado: \replaced{nuevo}{viejo}. Muestra el viejo tachado en rojo
+% y el nuevo en verde. Con \marcarcambiosfalse queda solo el nuevo.
+\newcommand{\replaced}[2]{\ifmarcarcambios\deleted{#2}\ifmmode\,\else\ \fi\added{#1}\else#1\fi}
 
 \newenvironment{dedication}
     {\vspace{6ex}\begin{quotation}\begin{center}\begin{em}}

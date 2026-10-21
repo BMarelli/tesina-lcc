@@ -26,9 +26,10 @@ valores sensibles de sus registros:
 \]
 
 Cada consulta puede codificarse como un vector binario $\vec{q}_j \in \{0,
-	1\}^n$, donde $(\vec{q}_j)_i = 1$ si y solo si $i \in R_j$, y 0 en caso
-contrario. Con esto, el promedio se expresa como un producto escalar entre
-$\vec{q}_j$ y el vector de valores sensibles $\vec{s} = (s_1, \ldots, s_n)^T$:
+	1\}^n$, donde $(\vec{q}_j)_i = 1$ si y solo si $i \in R_j$\deleted{, y 0 en
+	caso contrario}. Con esto, el promedio se expresa como un producto escalar
+entre $\vec{q}_j$ y el vector de valores sensibles $\vec{s} = (s_1, \ldots,
+	s_n)^T$:
 
 \[
 	\operatorname{prom}_{R_j} = \frac{\vec{q}_j \cdot \vec{s}}{|R_j|}
@@ -68,7 +69,13 @@ Apilando los vectores $\vec{q}_j$ como filas de una matriz $M \in \{0, 1\}^{m
 \]
 
 donde $\vec{s} \in \mathbb{R}^n$ es el vector de valores sensibles y $\vec{b}
-	\in \mathbb{R}^m$ es el vector de promedios reportados.
+	\in \mathbb{R}^m$ es el vector de \replaced{sumas, con $b_j = \sum_{i \in R_j}
+		s_i = |R_j| \cdot \operatorname{prom}_{R_j}$}{promedios reportados}.
+\added{Como $M$ es binaria, cada componente de $M\vec{s}$ suma los valores de
+	los registros seleccionados, sin dividir por su cantidad. Para pasar de los
+	promedios publicados a $\vec{b}$ alcanza con multiplicar cada uno por $|R_j|$.
+	Este cambio de escala no altera el rango de $M$, así que no afecta la
+	posibilidad de reconstrucción.}
 
 \subsection{Ejemplo}
 
@@ -137,7 +144,7 @@ lineal.
 
 \begin{definition}[Independencia lineal]
 	\label{def:independencia_lineal}
-	Los vectores $\vec{q}_1, \ldots, \vec{q}_m$ son \textbf{linealmente
+	Los vectores $\vec{q}_1, \ldots, \vec{q}_m \added{\in \mathbb{R}^n}$ son \textbf{linealmente
 		independientes} si la única solución a $\sum_{j=1}^m \alpha_j \vec{q}_j =
 		\vec{0}$ es $\alpha_1 = \cdots = \alpha_m = 0$~\cite{strang2016}. En caso
 	contrario, algún vector puede expresarse como combinación lineal de los
@@ -169,20 +176,20 @@ constituye una amenaza real.
 Nótese que existe un caso trivial donde cada consulta apunta exactamente a un
 registro individual, revelando directamente su valor sensible sin requerir
 resolver ningún sistema. Por ejemplo, si $R = \{i\}$ para un único individuo
-$i$, entonces $\text{avg}_{\{i\}} = s_i$. Con $n$ tales consultas, una por
-individuo, todos los valores sensibles se reconstruirían trivialmente. Esto
-corresponde a usar la matriz identidad $I_n$ donde $\text{rango}(I_n) = n$. Sin
-embargo, este escenario rara vez ocurre en la práctica ya que las bases de
-datos estadísticas del mundo real típicamente evitan publicar estadísticas
-sobre individuos únicos. Nuestro trabajo se enfoca deliberadamente en el
-escenario más realista donde cada consulta agrega múltiples registros (por
-ejemplo, $|R_i| \approx \frac{n}{2}$ para todo $i$, donde $n$ es el número de
-registros). Este entorno refleja mejor las publicaciones estadísticas genuinas
-mientras que aún potencialmente permite la reconstrucción a través de un diseño
-cuidadoso de consultas. El desafío radica en construir el conjunto de datos
-sintético y un conjunto de consultas que parezcan legítimas (al incluir
-múltiples registros) pero que colectivamente produzcan un sistema de ecuaciones
-con rango completo.
+$i$, entonces $\replaced{\operatorname{prom}_{\{i\}}}{\text{avg}_{\{i\}}} =
+	s_i$. Con $n$ tales consultas, una por individuo, todos los valores sensibles
+se reconstruirían trivialmente. Esto corresponde a usar la matriz identidad
+$I_n$ donde $\text{rango}(I_n) = n$. Sin embargo, este escenario rara vez
+ocurre en la práctica ya que las bases de datos estadísticas del mundo real
+típicamente evitan publicar estadísticas sobre individuos únicos. Nuestro
+trabajo se enfoca deliberadamente en el escenario más realista donde cada
+consulta agrega múltiples registros (por ejemplo, $|R_i| \approx \frac{n}{2}$
+para todo $i$, donde $n$ es el número de registros). Este entorno refleja mejor
+las publicaciones estadísticas genuinas mientras que aún potencialmente permite
+la reconstrucción a través de un diseño cuidadoso de consultas. El desafío
+radica en construir el conjunto de datos sintético y un conjunto de consultas
+que parezcan legítimas (al incluir múltiples registros) pero que colectivamente
+produzcan un sistema de ecuaciones con rango completo.
 
 \subsection{Modelo de amenaza}
 
@@ -193,18 +200,23 @@ atributo sensible $s_i \in \mathbb{R}$, cuyo valor se suprime en toda
 publicación. El publicador responde a consultas agregadas de la forma:
 
 \[
-	b_j = \text{avg}\{s_i \mid i \in R_j\}
+	\replaced{\operatorname{prom}_{R_j} = \frac{1}{|R_j|} \sum_{i \in R_j} s_i}{b_j = \text{avg}\{s_i \mid i \in R_j\}}
 \]
 
 donde $R_j \subseteq D$ es el subconjunto de registros seleccionados por la
 $j$-ésima consulta, determinado por una condición sobre los atributos visibles.
-Los valores $b_j$ son públicos; los valores $s_i$ permanecen ocultos.
+\replaced{Los promedios $\operatorname{prom}_{R_j}$}{Los valores $b_j$} son
+públicos; los valores $s_i$ permanecen ocultos.
 
 El \textit{adversario} conoce: (1) la estructura de la tabla (nombres y valores
-posibles de los atributos visibles), (2) los valores publicados $b_1, \ldots,
-	b_m$, y (3) las condiciones exactas de cada consulta (es decir, qué registros
-conforman cada $R_j$). A partir de esta información, el adversario busca
-reconstruir el vector de valores sensibles $\vec{s} = (s_1, \ldots, s_n)^T$.
+posibles de los atributos visibles), (2) \replaced{los promedios publicados
+	$\operatorname{prom}_{R_1}, \ldots, \operatorname{prom}_{R_m}$}{los valores
+	publicados $b_1, \ldots, b_m$}, y (3) las condiciones exactas de cada consulta
+(es decir, qué registros conforman cada $R_j$). \added{En particular, conoce
+	$|R_j|$ y puede calcular $b_j = |R_j| \cdot \operatorname{prom}_{R_j}$, el lado
+	derecho del sistema $M\vec{s} = \vec{b}$.} A partir de esta información, el
+adversario busca reconstruir el vector de valores sensibles $\vec{s} = (s_1,
+	\ldots, s_n)^T$.
 
 La reconstrucción es posible cuando el sistema $M\vec{s} = \vec{b}$ tiene
 solución única, lo que ocurre si y solo si $\text{rango}(M) = n$. En ese caso,

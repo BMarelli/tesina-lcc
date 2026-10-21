@@ -22,14 +22,15 @@ sintéticos más grandes.
 La idea es reemplazar varias columnas categóricas por un único atributo
 numérico, reduciendo así la cantidad de columnas en la tabla sin perder la
 capacidad de reconstrucción. Cada combinación posible de valores de las
-columnas originales se codifica como un intervalo disjunto dentro del nuevo
-atributo, de modo que las consultas categóricas originales pueden reformularse
+columnas originales se codifica como un \replaced{intervalo distinto del nuevo atributo, y estos intervalos
+	son disjuntos entre sí}{intervalo disjunto dentro del nuevo atributo}, de modo que las consultas categóricas originales pueden reformularse
 como consultas de rango equivalentes.
 
 Formalmente, asumimos que deseamos comprimir $c$ columnas categóricas $C_1,
 	\ldots, C_c$ en un único atributo numérico $Z$. Para cada columna $C_j$,
-consideramos el \textit{matching value} $v_j^{\star}$ (es decir, el valor
-correspondiente a un 1 en los vectores de consulta). Para cada registro $r$,
+consideramos el \textit{matching value} $v_j^{\star}$ (es decir, \replaced{el valor que selecciona la consulta asociada a $C_j$: lo
+toman exactamente los registros con un 1 en la fila de $M$ de esa
+consulta}{el valor correspondiente a un 1 en los vectores de consulta}). Para cada registro $r$,
 definimos un vector de bits:
 %
 \[
@@ -62,9 +63,9 @@ código se convierte en:
 	\text{code}(r) = 2^2 \cdot b_1(r) + 2^1 \cdot b_2(r) + 2^0 b_3(r) \in \{0, \ldots, 7\}
 \]
 %
-El código mapea a uno de los $2^c$ intervalos disjuntos en $Z$. Es decir, dado
-un índice $u \in \{0, \ldots, 2^c - 1\}$ del intervalo disjunto $I_u = [u, u +
-	1)$, entonces el atributo comprimido $Z(r)$ cae dentro de $I_{\text{code}(r)}$.
+El código mapea a uno de los $2^c$ intervalos disjuntos en $Z$. Es decir, \replaced{para cada}{dado un índice} $u \in \{0, \ldots, 2^c - 1\}$
+\replaced{sea}{del intervalo disjunto} $I_u = [u, u + 1)$\replaced{;}{, entonces} el atributo
+comprimido $Z(r)$ \replaced{toma un valor}{cae} dentro de $I_{\text{code}(r)}$.
 Esta ``búsqueda por intervalo'' hace que la codificación sea compatible con
 formatos de publicación comunes que utilizan predicados de rango (por ejemplo,
 ventanas temporales o rangos de edad).
@@ -328,7 +329,7 @@ preservando así los resultados agregados y permitiendo la reconstrucción del
 vector sensible $s$, como se muestra en el siguiente teorema.
 
 \begin{theorem}\label{theorem:decoy_fullrank}
-	Dada una matriz $M \in \{0, 1\}^{(n-1) \times n} = [q_1, \ldots, q_{n-1}]^T$
+	Dada una matriz $\replaced{M_{n-1}}{M} \in \{0, 1\}^{(n-1) \times n} = [q_1, \ldots, q_{n-1}]^T$
 	construida aplicando repetidamente el Teorema~\ref{theorem:qm+1_li_2_span_M}, usando
 	parámetros $p = \frac{1}{2}$ y $c = \frac{1}{4}$, y
 	%
