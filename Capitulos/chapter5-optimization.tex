@@ -265,10 +265,16 @@ lineal $Ms = b$.
 
 Para producir conjuntos de datos más realistas, se presenta un enfoque que
 esconde la tabla vulnerable dentro de una más grande, incorporando registros
-adicionales que no afectan la reconstrucción. La tabla resultante termina
-siendo más creíble y, aunque no es completamente reconstruible en su totalidad,
-preserva la capacidad de reconstruir los valores sensibles de los registros
-originales~\cite{liu2025generatethenverifyreconstructingdatalimited}.
+adicionales que no afectan la reconstrucción. \replaced{La tabla
+	resultante es más creíble y solo parcialmente reconstruible: los valores
+	sensibles de los registros originales pueden recuperarse, pero no los de los
+	registros agregados. Es el escenario de reconstrucción parcial que estudian
+	Liu et al.~\cite{liu2025generatethenverifyreconstructingdatalimited}, con la
+	diferencia de que aquí el subconjunto reconstruible se conoce de antemano.}{La
+	tabla resultante termina siendo más creíble y, aunque no es completamente
+	reconstruible en su totalidad, preserva la capacidad de reconstruir los
+	valores sensibles de los registros
+	originales\mbox{~\cite{liu2025generatethenverifyreconstructingdatalimited}}.}
 
 Nuestro enfoque consiste en agregar registros irrelevantes (señuelos) que
 preservan las garantías de reconstrucción para los atributos sensibles. Los
