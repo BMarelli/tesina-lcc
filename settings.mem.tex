@@ -223,7 +223,10 @@
 % memoir ya define \added (marcas de cambio, que no se usan), por eso \renewcommand.
 \newif\ifmarcarcambios
 \marcarcambiostrue
-\renewcommand{\added}[1]{\ifmarcarcambios{\color{coolgreen}#1}\else#1\fi}
+% En modo matemático se agrupa con \begingroup y no con llaves: las llaves
+% forman una subfórmula y se pierde el espaciado de los símbolos de relación.
+\renewcommand{\added}[1]{\ifmarcarcambios\ifmmode\begingroup\color{coolgreen}#1\endgroup
+	\else{\color{coolgreen}#1}\fi\else#1\fi}
 % Texto borrado en la revisión: se muestra tachado en rojo. Con
 % \marcarcambiosfalse desaparece. memoir también define \deleted.
 \renewcommand{\deleted}[1]{\ifmarcarcambios\ifmmode\text{\color{coolred}\sout{$#1$}}%
@@ -231,6 +234,11 @@
 % Texto reemplazado: \replaced{nuevo}{viejo}. Muestra el viejo tachado en rojo
 % y el nuevo en verde. Con \marcarcambiosfalse queda solo el nuevo.
 \newcommand{\replaced}[2]{\ifmarcarcambios\deleted{#2}\ifmmode\,\else\ \fi\added{#1}\else#1\fi}
+% Bloque eliminado que contiene ecuaciones en display (\sout no admite entornos
+% como align): se muestra en rojo, sin tachar, con la etiqueta "Eliminado:".
+% Con \marcarcambiosfalse desaparece.
+\newcommand{\deletedblock}[1]{\ifmarcarcambios{\color{coolred}\par\noindent
+		\textit{Eliminado:}#1}\fi}
 
 \newenvironment{dedication}
     {\vspace{6ex}\begin{quotation}\begin{center}\begin{em}}

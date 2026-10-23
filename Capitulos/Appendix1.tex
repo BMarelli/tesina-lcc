@@ -8,9 +8,11 @@ presentados en los capítulos anteriores.
 ~\label{ap:proof:theorem1}
 
 \begin{proof}
-	Supongamos que $q_{m+1} \in \text{span}(M)$, entonces sabemos que
-	$\exists \alpha_i \in \mathbb{R}$ tal que $q_{m+1} = \sum_{i=1}^{m} \alpha_i q_i$
-	con $\alpha_j \neq 0$. Entonces, a partir de la hipótesis $q_{m+1} \cdot q_i = cn$,
+	Supongamos que $q_{m+1} \in \replaced{\text{RowSpace}(M)}{\text{span}(M)}$,
+	entonces sabemos que $\exists \alpha_i \in \mathbb{R}$\added{, $i \in \{1,
+			\ldots, m\}$,} tal que $q_{m+1} = \sum_{i=1}^{m} \alpha_i q_i$ con $\alpha_j
+		\neq 0$ \added{para algún $j$}. \added{Denotamos por $\mathbf{1}_m$ el vector fila de $m$
+		unos.} Entonces, a partir de la hipótesis $q_{m+1} \cdot q_i = cn$,
 	podemos calcular lo siguiente:
 	%
 	\begin{align*}
@@ -31,7 +33,7 @@ presentados en los capítulos anteriores.
 	\]
 	%
 	Definimos el vector $\alpha = [\alpha_1, \alpha_2, \ldots, \alpha_m]^T$ y la
-	matriz $A \in \{0, 1\}^{m \times m}$:
+	matriz $A \in \replaced{\mathbb{R}^{m \times m}}{\{0, 1\}^{m \times m}}$:
 	%
 	\[
 		A =
@@ -43,10 +45,53 @@ presentados en los capítulos anteriores.
 		\end{bmatrix}
 	\]
 	%
-	Entonces podemos reescribir la ecuación como $A\alpha = cn \mathbf{1}_m^T$.
+	\replaced{Luego,}{Entonces podemos reescribir la ecuación como}
+	$A\alpha = cn \mathbf{1}_m^T$.
 
-	Dado que el determinante de $A$ es no cero ($\det(A) \neq 0$), el sistema de
-	ecuaciones $A\alpha = cn \mathbf{1}_m$ tiene una única solución:
+	\deleted{Dado que el determinante de $A$ es no cero ($\det(A) \neq 0$), el
+		sistema de ecuaciones $A\alpha = cn \mathbf{1}_m$ tiene una única solución:}
+	\added{Para ver que este sistema tiene solución única, calculamos $\det(A)$. Si
+		$F_i$ denota la $i$-ésima fila, los pasos son: (1) $F_1 \gets F_1 + F_2 +
+			\cdots + F_m$; (2) se extrae el factor común de $F_1$; (3) $F_i \gets F_i -
+			cn\,F_1$ para $i = 2, \ldots, m$; y (4) la matriz resultante es triangular,
+		así que su determinante es el producto de la diagonal.
+		%
+		\begin{align*}
+			\det(A)
+			& = \det\begin{bmatrix}
+				pn     & cn     & \cdots & cn     \\
+				cn     & pn     & \cdots & cn     \\
+				\vdots & \vdots & \ddots & \vdots \\
+				cn     & cn     & \cdots & pn
+			\end{bmatrix}                                                             \\
+			& \overset{(1)}{=} \det\begin{bmatrix}
+				n\big(p + c(m-1)\big) & n\big(p + c(m-1)\big) & \cdots & n\big(p + c(m-1)\big) \\
+				cn                    & pn                    & \cdots & cn                    \\
+				\vdots                & \vdots                & \ddots & \vdots                \\
+				cn                    & cn                    & \cdots & pn
+			\end{bmatrix}
+			\\
+			& \overset{(2)}{=} n\big(p + c(m-1)\big) \det\begin{bmatrix}
+				1      & 1      & \cdots & 1      \\
+				cn     & pn     & \cdots & cn     \\
+				\vdots & \vdots & \ddots & \vdots \\
+				cn     & cn     & \cdots & pn
+			\end{bmatrix}
+			\\
+			& \overset{(3)}{=} n\big(p + c(m-1)\big) \det\begin{bmatrix}
+				1      & 1      & \cdots & 1      \\
+				0      & (p-c)n & \cdots & 0      \\
+				\vdots & \vdots & \ddots & \vdots \\
+				0      & 0      & \cdots & (p-c)n
+			\end{bmatrix}
+			\\
+			& \overset{(4)}{=} n\big(p + c(m-1)\big)\big((p-c)n\big)^{m-1}
+		\end{align*}
+		%
+		Dado que $n > 0$ y $0 \leq c < p$, ambos factores son positivos, así que
+		$\det(A) > 0$. Por lo tanto, $A$ es invertible y el sistema $A\alpha = cn
+			\mathbf{1}_m^T$ tiene una única solución. Como cada fila de $A$ suma $n\big(p +
+			c(m-1)\big)$, esa solución es:}
 	%
 	\[
 		\alpha =
@@ -58,27 +103,29 @@ presentados en los capítulos anteriores.
 		\end{bmatrix}
 	\]
 	%
-	Ahora podemos calcular lo siguiente, a partir de la hipótesis $q_{m+1} \cdot
-		q_{m+1} = pn$:
+	\replaced{A partir de la hipótesis~\eqref{eq:hypothesis1}, se tiene:}{Ahora
+		podemos calcular lo siguiente, a partir de la hipótesis $q_{m+1} \cdot
+			q_{m+1} = pn$:}
 	%
 	\begin{align*}
-		q_{m+1} \cdot q_{m+1} & = pn = \left( \sum_{i=1}^{m} \alpha_i q_i \right) \cdot
+		\added{pn}\mathrel{\added{=}} q_{m+1} \cdot q_{m+1} & \deleted{= pn} = \left( \sum_{i=1}^{m} \alpha_i q_i \right) \cdot
 		\left( \sum_{j=1}^{m} \alpha_j q_j \right)                                          \\
 		& = \frac{c^2}{(p + c(m-1))^2} \left( \sum_{i=1}^{m} q_i \cdot
 		\sum_{i=1}^{m} q_i \right)                                                          \\
-		pn                    & = \frac{c^2}{(p + c(m-1))^2} \left( \sum_{i=1}^{m} \sum_{j=1}^{m}
+		\deleted{pn} & = \frac{c^2}{(p + c(m-1))^2} \left( \sum_{i=1}^{m} \sum_{j=1}^{m}
 		q_i \cdot q_j \right)
 	\end{align*}
 	%
 	Dividimos la suma en dos partes:
 	\begin{itemize}
-		\item Los términos donde $i = j$ (la diagonal de $M$): $\sum_{i=1}^{m} q_i \cdot q_i
-			      = \sum_{i=1}^{m} pn = pn \cdot m$
-		\item Los términos donde $i \neq j$ (los valores fuera de la diagonal de $M$):
-		      $\sum_{i=1}^{m} \sum_{j=1, j \neq i}^{m} q_i \cdot q_j = cn \cdot m(m-1)$
+		\item Los términos donde $i = j$\deleted{ (la diagonal de $M$)}: $\sum_{i=1}^{m} q_i
+			      \cdot q_i = \sum_{i=1}^{m} pn = pn \cdot m$
+		\item Los términos donde $i \neq j$\deleted{ (los valores fuera de la diagonal de
+			      $M$)}: $\sum_{i=1}^{m} \sum_{j=1, j \neq i}^{m} q_i \cdot q_j = cn \cdot
+			      m(m-1)$
 	\end{itemize}
 	%
-	Entonces podemos reescribir la ecuación como:
+	\replaced{Luego,}{Entonces podemos reescribir la ecuación como:}
 	%
 	\begin{align*}
 		pn & = \frac{c^2}{(p + c(m-1))^2} (pn \cdot m + cn \cdot m(m-1))         \\
@@ -89,18 +136,19 @@ presentados en los capítulos anteriores.
 	la ecuación como:
 	%
 	\begin{align*}
-		p                   & = \frac{mp^2 x^2}{p(1 + x(m-1))} = \frac{mpx^2}{1 + x(m-1)} \\
-		1                   & = \frac{mx^2}{1 + x(m-1)}                                    \\
-		1 + x(m-1)          & = mx^2                                                       \\
-		0                   & = mx^2 - x(m-1) - 1
+		p          & = \frac{mp^2 x^2}{p(1 + x(m-1))} = \frac{mpx^2}{1 + x(m-1)}\added{,}
+		\intertext{\added{de donde se obtiene:}}
+		1          & = \frac{mx^2}{1 + x(m-1)}                                    \\
+		1 + x(m-1) & = mx^2                                                       \\
+		0          & = mx^2 - x(m-1) - 1 \added{= (x - 1)(mx + 1)}
 	\end{align*}
 	%
-	Usando la fórmula cuadrática, encontramos las raíces de la ecuación: $x_1 = 1$
-	y $x_2 = -\frac{1}{m}$.
+	\replaced{Las raíces de la ecuación son}{Usando la fórmula cuadrática,
+		encontramos las raíces de la ecuación:} $x_1 = 1$ y $x_2 = -\frac{1}{m}$.
 
 	Sin embargo, dado que $x \in [0, 1)$, hemos llegado a una contradicción. Esta
 	ecuación no tiene solución válida bajo $0 \leq c < p < 1$. Por lo tanto,
-	concluimos que $q_{m+1} \notin \text{span}(M)$.
+	concluimos que $q_{m+1} \notin \replaced{\text{RowSpace}(M)}{\text{span}(M)}$.
 \end{proof}
 
 \section{Demostración del Teorema~\ref{theorem:ones_vector}}
@@ -108,8 +156,9 @@ presentados en los capítulos anteriores.
 
 \begin{proof}
 	Supongamos que $\mathbf{1}_n \in \text{RowSpace}(M)$, entonces sabemos que
-	$\exists \alpha_i \in \mathbb{R}$ tal que $\mathbf{1}_n = \sum_{i=1}^{n-1} \alpha_i q_i$
-	con $\alpha_j \neq 0$. Entonces, a partir de la hipótesis $M \mathbf{1}_n^T = pn \mathbf{1}_{n-1}^T$,
+	$\exists \alpha_i \in \mathbb{R}$\added{, $i \in \{1, \ldots, n-1\}$,} tal que
+	$\mathbf{1}_n = \sum_{i=1}^{n-1} \alpha_i q_i$ con $\alpha_j \neq 0$
+	\added{para algún $j$}. Entonces, a partir de la hipótesis $M \mathbf{1}_n^T = pn \mathbf{1}_{n-1}^T$,
 	podemos calcular lo siguiente:
 	%
 	\begin{align*}
@@ -130,7 +179,8 @@ presentados en los capítulos anteriores.
 	\]
 	%
 	Definimos el vector $\alpha = [\alpha_1, \alpha_2, \ldots, \alpha_{n-1}]^T$ y
-	la matriz $A \in \{0, 1\}^{(n-1) \times (n-1)}$:
+	la matriz $A \in \replaced{\mathbb{R}^{(n-1) \times (n-1)}}{\{0, 1\}^{(n-1)
+				\times (n-1)}}$:
 	%
 	\[
 		A =
@@ -142,18 +192,22 @@ presentados en los capítulos anteriores.
 		\end{bmatrix}
 	\]
 	%
-	Entonces podemos reescribir la ecuación como $A\alpha = pn \mathbf{1}_{n-1}^T$.
+	\replaced{Luego,}{Entonces podemos reescribir la ecuación como}
+	$A\alpha = pn \mathbf{1}_{n-1}^T$.
 
-	Dado que el determinante de $A$ es no cero ($\det(A) \neq 0$), el sistema de
+	\replaced{Como vimos en la demostración de la
+		Sección~\ref{ap:proof:theorem1} (con $m = n - 1$), el determinante de $A$ es
+		distinto de cero}{Dado que el determinante de $A$ es no cero}
+	($\det(A) \neq 0$), el sistema de
 	ecuaciones $A\alpha = pn \mathbf{1}_{n-1}^T$ tiene una única solución:
 	%
 	\[
 		\alpha =
 		\begin{bmatrix}
-			\frac{p}{c + p(n-2)} \\
-			\frac{p}{c + p(n-2)} \\
+			\replaced{\frac{p}{p + c(n-2)}}{\frac{p}{c + p(n-2)}} \\
+			\replaced{\frac{p}{p + c(n-2)}}{\frac{p}{c + p(n-2)}} \\
 			\vdots               \\
-			\frac{p}{c + p(n-2)}
+			\replaced{\frac{p}{p + c(n-2)}}{\frac{p}{c + p(n-2)}}
 		\end{bmatrix}
 	\]
 	%
