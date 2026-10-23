@@ -32,11 +32,11 @@ estructurales.
 	donde $I_n$ es la matriz identidad de $n \times n$.
 \end{definition}
 
-Esta condición asegura que las filas de $H$ están balanceadas y son ortogonales
-entre sí (lo que significa que el producto punto entre dos filas distintas
-cualesquiera es igual a cero). Esta ortogonalidad implica que cada par de filas
-difiere en exactamente la mitad de sus entradas. Por definición, la misma
-propiedad se cumple para las columnas.
+Esta condición asegura que las filas de $H$ \deleted{están balanceadas y} son
+ortogonales entre sí (lo que significa que el producto punto entre dos filas
+distintas cualesquiera es igual a cero). Esta ortogonalidad implica que cada
+par de filas difiere en exactamente la mitad de sus entradas. Por definición,
+la misma propiedad se cumple para las columnas.
 
 \subsection{Conexión con las matrices generadas}
 
@@ -46,9 +46,10 @@ ortogonalidad y balance. Para obtener estas propiedades en nuestras matrices
 generadas, necesitamos usar los valores de $p = \frac{1}{2}$ y $c =
 	\frac{1}{4}$ en las restricciones de nuestro algoritmo
 (Capítulo~\ref{cap:generating_vulnerables_tables}) para matrices de tamaño $n$
-múltiplo de 4. El resultado es una matriz binaria donde cada fila tiene
-exactamente $\frac{n}{2}$ unos, y el producto punto entre dos filas distintas
-cualesquiera es igual a $\frac{n}{4}$.
+múltiplo de 4. El resultado es una matriz binaria donde cada fila\added{, salvo
+	el vector de unos $\mathbf{1}_n$,} tiene exactamente $\frac{n}{2}$ unos
+\added{(es decir, es balanceada)}, y el producto punto entre dos \replaced{de
+	esas filas}{filas distintas cualesquiera} es igual a $\frac{n}{4}$.
 
 Si definimos el siguiente mapeo $\phi : \{0, 1\} \to \{1, -1\}$, $\phi(x) = 2x
 	- 1$, entonces podemos convertir la matriz generada por nuestro algoritmo en
@@ -88,7 +89,7 @@ Figura~\ref{fig:hadamard_phi_Me}.
 			-1 &  1 &  1 &  1 & -1 & -1 & -1 &  1
 		\end{bmatrix}
 	\]
-	\caption{Matriz de Hadamard $\phi(M_e)$ obtenida al aplicar la transformación $\phi$ a la matriz de la Figura~\ref{fig:example_matrix}.}
+	\caption[Matriz de Hadamard $\phi(M_e)$ obtenida al aplicar la transformación $\phi$ a la matriz de la Figura~\ref{fig:example_matrix}, con la fila de unos en primer lugar.]{Matriz de Hadamard $\phi(M_e)$ obtenida al aplicar la transformación $\phi$ a la matriz de la Figura~\ref{fig:example_matrix}\added{, con la fila de unos en primer lugar}.}
 	\label{fig:hadamard_phi_Me}
 \end{figure}
 
@@ -96,10 +97,11 @@ Figura~\ref{fig:hadamard_phi_Me}.
 ~\label{cap:hadamard:sec:sylvester}
 
 El algoritmo definido construye matrices que comparten propiedades
-fundamentales con las matrices de Hadamard, a saber, ortogonalidad y balance.
-Esta conexión abre nuevas vías para explotar el \textit{método de construcción
-	de Sylvester} para generar matrices de
-Hadamard~\cite{horadam2007,sylvester1867}, mejorando así la escalabilidad.
+fundamentales con las matrices de Hadamard, a saber, ortogonalidad y balance
+\added{de las filas distintas de $\mathbf{1}_n$}. Esta conexión abre nuevas
+vías para explotar el \textit{método de construcción de Sylvester} para generar
+matrices de Hadamard~\cite{horadam2007,sylvester1867}, mejorando así la
+escalabilidad.
 
 El método de Sylvester se define recursivamente de la siguiente manera:
 comenzando con la matriz de Hadamard de $1 \times 1$ $H_1 = [1]$, luego
