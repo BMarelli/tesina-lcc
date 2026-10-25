@@ -112,8 +112,8 @@ proposición.
 %
 \begin{theorem}\label{theorem:qm+1_li_2_span_M}
 	Sea $M \in \{0, 1\}^{m \times n}$ una matriz binaria de $m$ filas y $n$ columnas,
-	con $0 < m \leq n - 1$, donde cada fila de $M$ es la
-	representación vectorial de una query $q_i$:
+	con $0 < m \leq n - 1$\deleted{, donde cada fila de $M$ es la
+		representación vectorial de una query $q_i$}:
 	\[
 		M =
 		\begin{bmatrix}
@@ -123,10 +123,11 @@ proposición.
 			q_m
 		\end{bmatrix}
 	\]
-
-	La matriz $M$ cumple las siguientes condiciones: (i) $\forall i \in [1, m], q_i
+	\replaced{donde las filas de $M$ cumplen}{La matriz $M$ cumple} las siguientes
+	condiciones: (i) $\forall i \in [1, m], q_i
 		\cdot q_i = p \cdot n$, y (ii) $\forall i, j \in [1, m],\; i \neq j \implies
-		q_i \cdot q_j = c \cdot n$. Donde $p$ y $c$ son multiplos de $\frac{1}{n}$ y $0
+		q_i \cdot q_j = c \cdot n$\replaced{, donde}{. Donde} $p$ y $c$ son
+	\replaced{múltiplos}{multiplos} de $\frac{1}{n}$ y $0
 		\leq c < p < 1$.
 
 	Si existe un vector binario $q_{m+1} \in \{0, 1\}^n$ que cumple las mismas
@@ -135,8 +136,7 @@ proposición.
 		q_{m+1} \cdot q_{m+1} & = p \cdot n \label{eq:hypothesis1} \\
 		\quad \forall q_i \in M, q_{m+1} \cdot q_i & = c \cdot n \label{eq:hypothesis2}
 	\end{align}
-
-	Entonces, el vector $q_{m+1}$ es linealmente independiente de las filas de $M$,
+	\replaced{entonces}{Entonces, el vector} $q_{m+1}$ es linealmente independiente de las filas de $M$,
 	es decir: $q_{m+1} \notin \text{RowSpace}(M)$.
 \end{theorem}
 %
@@ -163,8 +163,12 @@ teorema garantiza que no es necesario invocar nuevamente al optimizador para
 alcanzar rango completo.
 %
 \begin{theorem}\label{theorem:ones_vector}
-	Sea $M \in \{0, 1\}^{(n-1) \times n}$ una matriz binaria que satisface las
-	invariantes del Teorema~\ref{theorem:qm+1_li_2_span_M}, con $m = n - 1$. Entonces
+	Sea $M \in \{0, 1\}^{(n-1) \times n}$ una matriz binaria \replaced{cuyas filas
+		$q_1, \ldots, q_{n-1}$ cumplen las siguientes condiciones: (i) $\forall i \in
+			[1, n-1], q_i \cdot q_i = p \cdot n$, y (ii) $\forall i, j \in [1, n-1],\;
+			i \neq j \implies q_i \cdot q_j = c \cdot n$, donde $p$ y $c$ son múltiplos de
+		$\frac{1}{n}$ y $0 \leq c < p < 1$}{que satisface las invariantes del
+		\mbox{Teorema~\ref{theorem:qm+1_li_2_span_M}}, con $m = n - 1$}. Entonces
 	el vector de unos $\mathbf{1}_n \notin \text{RowSpace}(M)$.
 \end{theorem}
 %
