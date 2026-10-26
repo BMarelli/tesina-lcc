@@ -13,8 +13,9 @@ inferir valores individuales con precisión total.
 
 Se desarrolló una interfaz de línea de comandos en Python que integra las
 técnicas presentadas en los capítulos anteriores: construye matrices de
-consulta de rango completo mediante el procedimiento guiado por MIP, sintetiza
-la tabla resultante, y opcionalmente aplica compresión de columnas categóricas
+consulta de rango completo mediante el procedimiento guiado por
+\replaced{MILP}{MIP}, sintetiza la tabla resultante, y opcionalmente aplica
+compresión de columnas categóricas
 (Sección~\ref{cap:optimization:sec:compression}) o expansión mediante la
 construcción de Hadamard para generar tablas más grandes
 (Capítulo~\ref{cap:hadamard}).
@@ -86,8 +87,8 @@ sintéticos. En este ejemplo, le pasamos al algoritmo los parámetros $p =
 	\frac{1}{2}$ y $c = \frac{1}{4}$, lo que exige que el tamaño de la tabla sea
 múltiplo de 4; el valor más cercano que cumple esta condición es 16 registros.
 Para construir esta tabla, primero generamos 8 registros usando el enfoque
-basado en MIP y luego aplicamos la construcción basada en Hadamard para
-duplicar ese número.
+basado en \replaced{MILP}{MIP} y luego aplicamos la construcción basada en
+Hadamard para duplicar ese número.
 
 Durante este proceso, el atributo \texttt{city} se define como binario, tomando
 los valores \texttt{Miami} y \texttt{New York}, con este último sirviendo como

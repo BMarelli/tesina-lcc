@@ -7,11 +7,11 @@ Con ello, cubrimos una brecha existente: la posibilidad de generar
 automáticamente demostraciones convincentes que pueden crear conciencia sobre
 estos riesgos sin necesidad de acceder a datos sensibles reales.
 
-Nuestro enfoque algorítmico, fundamentado en MIP e invariantes de independencia
-lineal, genera conjuntos de datos sintéticos y consultas agregadas
-correspondientes que garantizan la reconstruibilidad completa, produciendo
-estadísticas que aparentan ser legítimas para los publicadores de datos.
-Además, se incorporaron extensiones prácticas orientadas a mejorar la
+Nuestro enfoque algorítmico, fundamentado en \replaced{MILP}{MIP} e invariantes
+de independencia lineal, genera conjuntos de datos sintéticos y consultas
+agregadas correspondientes que garantizan la reconstruibilidad completa,
+produciendo estadísticas que aparentan ser legítimas para los publicadores de
+datos. Además, se incorporaron extensiones prácticas orientadas a mejorar la
 escalabilidad: por un lado, heurísticas para comprimir y ofuscar atributos; por
 otro, una conexión formal con las matrices de Hadamard que habilita la
 construcción recursiva de tablas reconstruibles de mayor tamaño.
@@ -36,8 +36,8 @@ En resumen, las contribuciones de este trabajo son las siguientes:
 	      sensibles puedan inferirse de forma única.
 
 	\item Una formulación matemática del problema como la búsqueda de ecuaciones
-	      linealmente independientes sobre el atributo sensible, que se apoya en MIP y en
-	      una serie de invariantes que dan solidez al enfoque.
+	      linealmente independientes sobre el atributo sensible, que se apoya en
+	      \replaced{MILP}{MIP} y en una serie de invariantes que dan solidez al enfoque.
 
 	\item Una conexión novedosa con las matrices de Hadamard, que resulta clave para
 	      sortear algunas limitaciones prácticas de los solvers de programación lineal.

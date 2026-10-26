@@ -5,11 +5,11 @@ Aunque nuestro algoritmo no está teóricamente limitado por ningún valor
 particular de $n$, en la práctica su escalabilidad podría verse restringida al
 intentar generar tablas más grandes. El cuello de botella es la búsqueda de
 nuevos vectores durante la construcción de la matriz: a medida que $n$ crece,
-el solver MIP enfrenta un espacio de búsqueda que se reduce con cada vector
-incorporado, ya que cada nuevo vector debe ser linealmente independiente de
-todos los anteriores. Esta dependencia acumulativa hace que las instancias de
-alta dimensionalidad resulten computacionalmente costosas o directamente
-infactibles dentro de un tiempo razonable.
+el solver \replaced{MILP}{MIP} enfrenta un espacio de búsqueda que se reduce
+con cada vector incorporado, ya que cada nuevo vector debe ser linealmente
+independiente de todos los anteriores. Esta dependencia acumulativa hace que
+las instancias de alta dimensionalidad resulten computacionalmente costosas o
+directamente infactibles dentro de un tiempo razonable.
 
 Una posible solución a este problema de escalabilidad, es una clase de matrices
 particularmente relevante conocida como \textit{matrices de
@@ -139,11 +139,11 @@ es también una matriz de Hadamard de orden $2n$~\cite{sylvester1867}.
 Una limitación de la construcción de Sylvester es que es completamente
 \textit{determinista}: dado un tamaño $n = 2^k$, la matriz resultante es
 siempre la misma, sin variabilidad entre ejecuciones. Esto contrasta con el
-solver MIP, que puede producir distintas matrices válidas para un mismo $n$
-explorando el espacio de soluciones factibles. Por ello, utilizamos un enfoque
-híbrido: usar el solver para tamaños pequeños, donde la variedad de instancias
-es deseable, y aplicar Sylvester como mecanismo de escalabilidad cuando $n$
-crece y el solver se vuelve ineficiente.
+solver \replaced{MILP}{MIP}, que puede producir distintas matrices válidas para
+un mismo $n$ explorando el espacio de soluciones factibles. Por ello,
+utilizamos un enfoque híbrido: usar el solver para tamaños pequeños, donde la
+variedad de instancias es deseable, y aplicar Sylvester como mecanismo de
+escalabilidad cuando $n$ crece y el solver se vuelve ineficiente.
 
 Por el Teorema~\ref{theorem:binary_to_hadamard}, a partir de $M$, obtenemos la
 matriz de Hadamard $\phi(M)$. Ahora podemos aplicar recursivamente la
@@ -189,8 +189,8 @@ nuestro algoritmo original para generar tablas más grandes.
 
 Para ilustrar el uso práctico de esta conexión, consideremos el siguiente
 escenario. Supongamos que necesitamos generar una tabla vulnerable con 16
-registros, pero nuestro solver MIP solo puede generar eficientemente matrices
-de tamaño 8.
+registros, pero nuestro solver \replaced{MILP}{MIP} solo puede generar
+eficientemente matrices de tamaño 8.
 
 El procedimiento es el siguiente, usando como base $M_e$ de la
 Figura~\ref{fig:example_matrix}:
@@ -259,12 +259,12 @@ limitaciones:
 	\item \textbf{Diversidad acotada por la matriz base}: Dado que Sylvester
 	      expande una matriz existente sin introducir nueva variación estructural,
 	      la diversidad de las instancias escaladas queda determinada por la matriz
-	      base generada por MIP. Dos bases distintas producirán matrices grandes
+	      base generada por \replaced{MILP}{MIP}. Dos bases distintas producirán matrices grandes
 	      distintas, pero una misma base siempre dará el mismo resultado.
 \end{enumerate}
 
-Aun así, el enfoque híbrido propuesto (usar el solver MIP para tamaños pequeños
-y la construcción de Sylvester para escalar) permite generar tablas vulnerables
-de mayor tamaño sin perder las garantías de ortogonalidad y balance,
-compensando así la ineficiencia computacional del solver en alta
+Aun así, el enfoque híbrido propuesto (usar el solver \replaced{MILP}{MIP} para
+tamaños pequeños y la construcción de Sylvester para escalar) permite generar
+tablas vulnerables de mayor tamaño sin perder las garantías de ortogonalidad y
+balance, compensando así la ineficiencia computacional del solver en alta
 dimensionalidad.

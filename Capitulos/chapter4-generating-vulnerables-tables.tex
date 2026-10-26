@@ -144,15 +144,16 @@ La demostración de este teorema se encuentra en el
 Apéndice~\ref{apendice:proofs}. La aplicación efectiva del Teorema
 \ref{theorem:qm+1_li_2_span_M} depende, sin embargo, de nuestra capacidad para
 construir el vector $q_{m+1}$. Para lograrlo formulamos un problema de
-optimización matemática basado en \textit{Programación Entera Mixta} (MIP), lo
-cual \replaced{desarrollaremos}{desarrollaré} en la Sección \ref{section:mip}.
-La función objetivo es secundaria: el punto clave radica en las restricciones
-\eqref{eq:hypothesis1} y \eqref{eq:hypothesis2} impuestas sobre las componentes
-de $q_{m+1}$, ya que ellas garantizan que el nuevo vector será linealmente
-independiente respecto de las filas ya presentes en la matriz.
+optimización matemática basado en \textit{Programación \added{Lineal} Entera
+	Mixta} (\replaced{MILP}{MIP}), lo cual \replaced{desarrollaremos}{desarrollaré}
+en la Sección \ref{section:mip}. La función objetivo es secundaria: el punto
+clave radica en las restricciones \eqref{eq:hypothesis1} y
+\eqref{eq:hypothesis2} impuestas sobre las componentes de $q_{m+1}$, ya que
+ellas garantizan que el nuevo vector será linealmente independiente respecto de
+las filas ya presentes en la matriz.
 %
-En la práctica, el solver MIP busca un vector binario que incremente el rango
-de M sin violar esas restricciones.
+En la práctica, el solver \replaced{MILP}{MIP} busca un vector binario que
+incremente el rango de M sin violar esas restricciones.
 % En la práctica, el solver MIP busca un vector binario que incremente el rango
 % de M sin violar esas restricciones de ortogonalidad parcial, lo que a su vez
 % mantiene el significado semántico de las consultas (cada vector sigue
@@ -175,35 +176,63 @@ alcanzar rango completo.
 La demostración de este teorema se encuentra en el
 Apéndice~\ref{apendice:proofs}. Como consecuencia directa, basta agregar el
 vector de unos $\mathbf{1}_n$ a $M_{n-1}$ para obtener una matriz de rango
-completo, sin necesidad de invocar nuevamente al solver MIP. Esta última fila,
-que corresponde a la consulta sin condición de filtrado (es decir, sobre todos
-los registros), completa la base del espacio $\mathbb{R}^n$.
+completo, sin necesidad de invocar nuevamente al solver \replaced{MILP}{MIP}.
+Esta última fila, que corresponde a la consulta sin condición de filtrado (es
+decir, sobre todos los registros), completa la base del espacio $\mathbb{R}^n$.
 %
-\section{Formulación MIP para la generación de vectores independientes}
+\section[Formulación MILP para la generación de vectores independientes]{Formulación \replaced{MILP}{MIP} para la generación de vectores independientes}
 ~\label{section:mip}
 %
 La aplicación exitosa del Teorema~\ref{theorem:qm+1_li_2_span_M} depende de
 nuestra capacidad para generar el vector $q_{m+1}$. Para lograrlo, formulamos
-un problema de optimización matemática utilizando MIP. La función objetivo no
-es importante; lo que nos interesa son las restricciones \eqref{eq:hypothesis1}
-y \eqref{eq:hypothesis2} impuestas sobre las componentes del vector $q_{m+1}$,
-las cuales garantizan la independencia lineal respecto a la matriz actual.
+un problema de optimización matemática utilizando \replaced{MILP}{MIP}. La
+función objetivo no es importante; lo que nos interesa son las restricciones
+\eqref{eq:hypothesis1} y \eqref{eq:hypothesis2} impuestas sobre las componentes
+del vector $q_{m+1}$, las cuales garantizan la independencia lineal respecto a
+la matriz actual. %
+\begin{definition}[\added{Formulación MILP}]
+	\label{def:milp_model}
+	\added{Sea $M \in \{0, 1\}^{m \times n}$ la matriz construida hasta el
+		momento. El vector $q_{m+1}$ es una solución $x = (x_1, \ldots, x_n)$ del
+		siguiente problema:
+		\begin{align}
+			\min_{x} \quad    & 0 \nonumber                                                       \\
+			\text{sujeto a} \quad & \sum_{j=1}^{n} x_j = p \cdot n \label{eq:milp_population}          \\
+			& \sum_{j=1}^{n} M_{ij}\, x_j = c \cdot n, \quad i = 1, \ldots, m
+			\label{eq:milp_overlap}                                                                 \\
+			& x_j \in \{0, 1\}, \quad j = 1, \ldots, n \nonumber
+		\end{align}}
+\end{definition}
 %
-El solver MIP, invocado en cada iteración, explora eficientemente el espacio de
-soluciones para identificar vectores que satisfagan las condiciones requeridas:
-mantener la cantidad necesaria de registros para cada consulta ($p \cdot n$
-unos) y asegurar las restricciones de solapamiento ($c \cdot n$ unos
-compartidos con los vectores previos). Una ventaja importante de este enfoque
-es que el solver MIP puede producir diferentes soluciones válidas cada vez que
-se ejecuta el algoritmo, introduciendo diversidad en las tablas sintéticas
-generadas. Esta diversidad es valiosa ya que permite crear múltiples conjuntos
-de datos vulnerables, todos los cuales habilitan las mismas capacidades de
-reconstrucción cuando se publican las consultas asociadas.
+\added{El modelo de la Definición~\ref{def:milp_model} es un problema de programación lineal entera: la función objetivo es
+	constante, todas las restricciones son lineales en $x$ y las variables son
+	enteras. La restricción~\eqref{eq:milp_population} corresponde
+	a~\eqref{eq:hypothesis1}: aunque $q_{m+1} \cdot q_{m+1} = \sum_{j} x_j^2$ es
+	cuadrática, como $x_j \in \{0, 1\}$ vale $x_j^2 = x_j$, y se reduce a la suma
+	lineal $\sum_{j} x_j$. La restricción~\eqref{eq:milp_overlap} corresponde
+	a~\eqref{eq:hypothesis2}: $q_{m+1} \cdot q_i = \sum_{j} M_{ij}\, x_j$ es lineal
+	en $x$ porque $M$ es un dato fijo en cada iteración. Por último, la condición
+	$x_j \in \{0, 1\}$ equivale a pedir que cada $x_j$ sea entero y cumpla
+	$0 \leq x_j \leq 1$, que son restricciones lineales. Como todas las variables
+	son enteras, en rigor es un programa lineal binario, un caso particular de la
+	programación lineal entera mixta.}
+%
+El solver \replaced{MILP}{MIP}, invocado en cada iteración, explora\deleted{
+	eficientemente} el espacio de soluciones para identificar vectores que
+satisfagan las condiciones requeridas: mantener la cantidad necesaria de
+registros para cada consulta ($p \cdot n$ unos) y asegurar las restricciones de
+solapamiento ($c \cdot n$ unos compartidos con los vectores previos). Una
+ventaja importante de este enfoque es que el solver \replaced{MILP}{MIP} puede
+producir diferentes soluciones válidas cada vez que se ejecuta el algoritmo,
+introduciendo diversidad en las tablas sintéticas generadas. Esta diversidad es
+valiosa ya que permite crear múltiples conjuntos de datos vulnerables, todos
+los cuales habilitan las mismas capacidades de reconstrucción cuando se
+publican las consultas asociadas.
 %
 \subsection{Implementación en Python}
 %
 La Figura~\ref{fig:mip_python} muestra la implementación en Python de la
-formulación MIP, utilizando la biblioteca
+formulación \replaced{MILP}{MIP}, utilizando la biblioteca
 \texttt{CVXPY}~\cite{diamond2016cvxpy}, un lenguaje de modelado para
 optimización convexa y entera que permite expresar restricciones de forma
 declarativa, cercana a la notación matemática.
@@ -262,7 +291,7 @@ def generate_li_vector(self, matrix):
         return [int(x) for x in v.value]
     raise Exception("no optimal solution")
 	\end{minted}
-	\caption{Implementación en Python del solver MIP para la generación del vector
+	\caption[Implementación en Python del solver MILP para la generación del vector $q_{m+1}$ linealmente independiente, utilizando \texttt{CVXPY} y el solver \texttt{GLPK\_MI}.]{Implementación en Python del solver \replaced{MILP}{MIP} para la generación del vector
 		$q_{m+1}$ linealmente independiente, utilizando \texttt{CVXPY} y el solver
 		\texttt{GLPK\_MI}.}
 	\label{fig:mip_python}
@@ -308,7 +337,7 @@ algoritmo para construir la matriz de rango completo.
 		\State $M \gets M.\text{append}(initial\_vector)$
 		\ifmarcarcambios\Statex \hspace{\algorithmicindent}\deleted{\textbf{while} $M.\text{rank()} < n$ \textbf{do}} \Comment{\deleted{iteramos hasta $n$ vectores}}\fi
 		\For{\added{$i \gets 2$ \textbf{to} $n - 1$}} \Comment{\added{genera $q_2, \ldots, q_{n-1}$}}
-		\State $(found, q_i) \gets \text{try\_mips\_li\_vector}(M)$ \Comment{llamada al solver MIP}
+		\State $(found, q_i) \gets \text{try\_mips\_li\_vector}(M)$ \Comment{llamada al solver \replaced{MILP}{MIP}}
 		\If{$found == \text{false}$}
 		\State \Return $\text{Error: no se encontró un nuevo vector}$
 		\EndIf
@@ -328,23 +357,24 @@ El algoritmo \textsc{GenerateMatrix} recibe como entrada el vector inicial
 $q_1$, cuya longitud determina el tamaño $n$, e inicializa la matriz $M$ con
 ese único vector. A partir de ahí, \replaced{para cada $i = 2, \ldots, n -
 		1$}{mientras el rango de $M$ sea menor que $n$}, el algoritmo invoca al solver
-MIP (\texttt{try\_mips\_li\_vector}) para obtener un nuevo vector $q_i$ que
-cumpla las restricciones de población y solapamiento descriptas en la
-Sección~\ref{section:mip}, y que por lo tanto sea linealmente independiente de
-las filas ya presentes en $M$ (Teorema \ref{theorem:qm+1_li_2_span_M}). Si el
-solver no logra encontrar un vector que satisfaga dichas restricciones, el
-algoritmo termina reportando un error; en caso contrario, el vector obtenido se
-agrega como una nueva fila de $M$ y el ciclo continúa. \added{No es necesario
-	calcular el rango de $M$ en cada paso, porque la construcción ya lo determina.
-	El vector inicial tiene $p \cdot n$ unos, así que $M_1$ cumple las hipótesis
-	del Teorema~\ref{theorem:qm+1_li_2_span_M}, y cada $q_i$ que devuelve el solver
-	las preserva: tiene $p \cdot n$ unos y comparte $c \cdot n$ unos con cada fila
+\replaced{MILP}{MIP} (\texttt{try\_mips\_li\_vector}) para obtener un nuevo
+vector $q_i$ que cumpla las restricciones de población y solapamiento
+descriptas en la Sección~\ref{section:mip}, y que por lo tanto sea linealmente
+independiente de las filas ya presentes en $M$ (Teorema
+\ref{theorem:qm+1_li_2_span_M}). Si el solver no logra encontrar un vector que
+satisfaga dichas restricciones, el algoritmo termina reportando un error; en
+caso contrario, el vector obtenido se agrega como una nueva fila de $M$ y el
+ciclo continúa. \added{No es necesario calcular el rango de $M$ en cada paso,
+	porque la construcción ya lo determina. El vector inicial tiene $p \cdot n$
+	unos, así que $M_1$ cumple las hipótesis del
+	Teorema~\ref{theorem:qm+1_li_2_span_M}, y cada $q_i$ que devuelve el solver las
+	preserva: tiene $p \cdot n$ unos y comparte $c \cdot n$ unos con cada fila
 	anterior. Por ese teorema, $q_i$ es linealmente independiente de las filas de
 	$M$, de modo que cada iteración aumenta el rango exactamente en 1 y, al
 	terminar el ciclo, $M$ tiene $n - 1$ filas y rango $n - 1$.}
 %
 \replaced{Al terminar el ciclo}{Cuando la matriz alcanza rango $n - 1$}, el
-algoritmo evita una última llamada al solver MIP y en su lugar agrega
+algoritmo evita una última llamada al solver \replaced{MILP}{MIP} y en su lugar agrega
 directamente el vector de unos $\mathbf{1}_n$ como fila final\added{, sin
 	necesidad de verificar el rango}. Esto es válido gracias al
 Teorema~\ref{theorem:ones_vector}, que garantiza que $\mathbf{1}_n$ nunca
