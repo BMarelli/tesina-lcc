@@ -25,21 +25,22 @@ valores sensibles de sus registros:
 	\operatorname{prom}_{R_j} = \frac{1}{|R_j|} \sum_{i \in R_j} s_i
 \]
 
-Cada consulta puede codificarse como un vector binario $\vec{q}_j \in \{0,
-	1\}^n$, donde $(\vec{q}_j)_i = 1$ si y solo si $i \in R_j$\deleted{, y 0 en
+Cada consulta puede codificarse como un vector binario
+$\replaced{q_j}{\vec{q}_j} \in \{0, 1\}^n$, donde
+$(\replaced{q_j}{\vec{q}_j})_i = 1$ si y solo si $i \in R_j$\deleted{, y 0 en
 	caso contrario}. Con esto, el promedio se expresa como un producto escalar
-entre $\vec{q}_j$ y el vector de valores sensibles $\vec{s} = (s_1, \ldots,
-	s_n)^T$:
+entre $\replaced{q_j}{\vec{q}_j}$ y el vector de valores sensibles
+$\replaced{s}{\vec{s}} = (s_1, \ldots, s_n)^T$:
 
 \[
-	\operatorname{prom}_{R_j} = \frac{\vec{q}_j \cdot \vec{s}}{|R_j|}
+	\operatorname{prom}_{R_j} = \frac{\replaced{q_j}{\vec{q}_j} \cdot \replaced{s}{\vec{s}}}{|R_j|}
 \]
 
 Por ejemplo, con $n = 4$ y la consulta que involucra al conjunto $R_1 = \{3,
 	4\}$:
 
 \[
-	\vec{q}_1 = (0,\, 0,\, 1,\, 1), \qquad
+	\replaced{q_1}{\vec{q}_1} = (0,\, 0,\, 1,\, 1), \qquad
 	\operatorname{prom}_{R_1}
 	= \frac{(0,0,1,1) \cdot (s_1,s_2,s_3,s_4)}{2}
 	= \frac{s_3 + s_4}{2}
@@ -61,21 +62,22 @@ observado. Esto da lugar al sistema:
 	\end{cases}
 \end{equation}
 
-Apilando los vectores $\vec{q}_j$ como filas de una matriz $M \in \{0, 1\}^{m
-		\times n}$, el sistema puede escribirse en forma matricial como:
+Apilando los vectores $\replaced{q_j}{\vec{q}_j}$ como filas de una matriz $M
+	\in \{0, 1\}^{m \times n}$, el sistema puede escribirse en forma matricial
+como:
 
 \[
-	M\vec{s} = \vec{b}
+	M\replaced{s}{\vec{s}} = \replaced{b}{\vec{b}}
 \]
 
-donde $\vec{s} \in \mathbb{R}^n$ es el vector de valores sensibles y $\vec{b}
-	\in \mathbb{R}^m$ es el vector de \replaced{sumas, con $b_j = \sum_{i \in R_j}
-		s_i = |R_j| \cdot \operatorname{prom}_{R_j}$}{promedios reportados}.
-\added{Como $M$ es binaria, cada componente de $M\vec{s}$ suma los valores de
-	los registros seleccionados, sin dividir por su cantidad. Para pasar de los
-	promedios publicados a $\vec{b}$ alcanza con multiplicar cada uno por $|R_j|$.
-	Este cambio de escala no altera el rango de $M$, así que no afecta la
-	posibilidad de reconstrucción.}
+donde $\replaced{s}{\vec{s}} \in \mathbb{R}^n$ es el vector de valores
+sensibles y $\replaced{b}{\vec{b}} \in \mathbb{R}^m$ es el vector de
+\replaced{sumas, con $b_j = \sum_{i \in R_j} s_i = |R_j| \cdot
+		\operatorname{prom}_{R_j}$}{promedios reportados}. \added{Como $M$ es binaria,
+	cada componente de $Ms$ suma los valores de los registros seleccionados, sin
+	dividir por su cantidad. Para pasar de los promedios publicados a $b$ alcanza
+	con multiplicar cada uno por $|R_j|$. Este cambio de escala no altera el rango
+	de $M$, así que no afecta la posibilidad de reconstrucción.}
 
 \subsection{Ejemplo}
 
@@ -112,8 +114,8 @@ Supongamos que se publican los siguientes promedios de salario:
 
 Los vectores de consulta correspondientes son:
 \[
-	\vec{q}_1 = (0,0,1,1), \quad \vec{q}_2 = (0,1,0,1), \quad
-	\vec{q}_3 = (1,0,1,0), \quad \vec{q}_4 = (1,1,1,1)
+	\replaced{q_1}{\vec{q}_1} = (0,0,1,1), \quad \replaced{q_2}{\vec{q}_2} = (0,1,0,1), \quad
+	\replaced{q_3}{\vec{q}_3} = (1,0,1,0), \quad \replaced{q_4}{\vec{q}_4} = (1,1,1,1)
 \]
 
 y la matriz de consultas queda:
@@ -129,7 +131,7 @@ y la matriz de consultas queda:
 \]
 
 % Se puede verificar que $\text{rango}(M) = 4 = n$, por lo que el sistema
-% $M\vec{s} = \vec{b}$ tiene solución única y los cuatro salarios pueden
+% $Ms = b$ tiene solución única y los cuatro salarios pueden
 % reconstruirse exactamente a partir de los cuatro promedios publicados.
 
 \subsection{Rango e independencia lineal}
@@ -144,9 +146,9 @@ lineal.
 
 \begin{definition}[Independencia lineal]
 	\label{def:independencia_lineal}
-	Los vectores $\vec{q}_1, \ldots, \vec{q}_m \added{\in \mathbb{R}^n}$ son \textbf{linealmente
-		independientes} si la única solución a $\sum_{j=1}^m \alpha_j \vec{q}_j =
-		\vec{0}$ es $\alpha_1 = \cdots = \alpha_m = 0$~\cite{strang2016}. En caso
+	Los vectores $\replaced{q_1}{\vec{q}_1}, \ldots, \replaced{q_m}{\vec{q}_m} \added{\in \mathbb{R}^n}$ son \textbf{linealmente
+		independientes} si la única solución a $\sum_{j=1}^m \alpha_j \replaced{q_j}{\vec{q}_j} =
+		\replaced{\mathbf{0}}{\vec{0}}$ es $\alpha_1 = \cdots = \alpha_m = 0$~\cite{strang2016}. En caso
 	contrario, algún vector puede expresarse como combinación lineal de los
 	demás y se dice que el conjunto es linealmente dependiente.
 \end{definition}
@@ -163,15 +165,15 @@ que impone el sistema de consultas: cada fila de $M$ aporta información nueva
 solo si es linealmente independiente de las anteriores. Un sistema de $m$
 ecuaciones en $n$ variables admite solución única si y solo si $\text{rango}(M)
 	= n$, es decir, si las $m$ consultas generan suficientes restricciones
-independientes para determinar completamente $\vec{s}$.
+independientes para determinar completamente $\replaced{s}{\vec{s}}$.
 
 \section{Definiciones de privacidad y modelo de amenaza}
 
 El marco algebraico de la sección anterior permite reformular la privacidad
-como un problema de álgebra lineal: ¿tiene el sistema $M\vec{s} = \vec{b}$
-solución única? Esta sección formaliza ese vínculo, define el escenario de
-ataque que motiva el trabajo, y establece cuándo un conjunto de consultas
-constituye una amenaza real.
+como un problema de álgebra lineal: ¿tiene el sistema $M\replaced{s}{\vec{s}} =
+	\replaced{b}{\vec{b}}$ solución única? Esta sección formaliza ese vínculo,
+define el escenario de ataque que motiva el trabajo, y establece cuándo un
+conjunto de consultas constituye una amenaza real.
 
 Nótese que existe un caso trivial donde cada consulta apunta exactamente a un
 registro individual, revelando directamente su valor sensible sin requerir
@@ -214,13 +216,14 @@ posibles de los atributos visibles), (2) \replaced{los promedios publicados
 	publicados $b_1, \ldots, b_m$}, y (3) las condiciones exactas de cada consulta
 (es decir, qué registros conforman cada $R_j$). \added{En particular, conoce
 	$|R_j|$ y puede calcular $b_j = |R_j| \cdot \operatorname{prom}_{R_j}$, el lado
-	derecho del sistema $M\vec{s} = \vec{b}$.} A partir de esta información, el
-adversario busca reconstruir el vector de valores sensibles $\vec{s} = (s_1,
+	derecho del sistema $Ms = b$.} A partir de esta información, el adversario
+busca reconstruir el vector de valores sensibles $\replaced{s}{\vec{s}} = (s_1,
 	\ldots, s_n)^T$.
 
-La reconstrucción es posible cuando el sistema $M\vec{s} = \vec{b}$ tiene
-solución única, lo que ocurre si y solo si $\text{rango}(M) = n$. En ese caso,
-la solución exacta se obtiene como $\vec{s} = M^{-1}\vec{b}$.
+La reconstrucción es posible cuando el sistema $M\replaced{s}{\vec{s}} =
+	\replaced{b}{\vec{b}}$ tiene solución única, lo que ocurre si y solo si
+$\text{rango}(M) = n$. En ese caso, la solución exacta se obtiene como
+$\replaced{s}{\vec{s}} = M^{-1}\replaced{b}{\vec{b}}$.
 
 \subsection{Definición de vulnerabilidad}
 
