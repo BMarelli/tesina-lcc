@@ -239,6 +239,18 @@
 % Con \marcarcambiosfalse desaparece.
 \newcommand{\deletedblock}[1]{\ifmarcarcambios{\color{coolred}\par\noindent
 		\textit{Eliminado:}#1}\fi}
+% Texto movido de lugar en la revisión, sin cambios: se muestra en naranja, sin
+% tachar. Con \marcarcambiosfalse queda en negro.
+\newcommand{\moved}[1]{\ifmarcarcambios\ifmmode\begingroup\color{coolorange}#1\endgroup
+	\else{\color{coolorange}#1}\fi\else#1\fi}
+% Nota al margen en el lugar nuevo de un texto movido, indicando de dónde vino.
+% Con \marcarcambiosfalse desaparece.
+\newcommand{\movedfrom}[1]{\ifmarcarcambios\todo[color=coolorange!20,
+		bordercolor=coolorange, linecolor=coolorange, size=\footnotesize]{#1}\fi}
+% Línea en el lugar viejo de un texto movido, indicando a dónde fue. Con
+% \marcarcambiosfalse desaparece.
+\newcommand{\movedto}[1]{\ifmarcarcambios{\color{coolred}\par\noindent
+		\textit{#1}\par}\fi}
 
 \newenvironment{dedication}
     {\vspace{6ex}\begin{quotation}\begin{center}\begin{em}}

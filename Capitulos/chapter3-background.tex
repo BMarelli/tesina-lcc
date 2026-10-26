@@ -3,11 +3,76 @@
 
 Para comprender cómo un conjunto de estadísticas agregadas puede revelar
 información individual, es necesario establecer el lenguaje matemático que
-conecta ambos mundos. En este capítulo se introduce la representación vectorial
-de las consultas agregadas y se formaliza el vínculo entre la estructura
-algebraica del sistema de consultas y la posibilidad de reconstrucción de datos
-sensibles. A partir de esa base, se define formalmente el modelo de amenaza y
-el concepto de vulnerabilidad que guía el resto del trabajo.
+conecta ambos mundos. En este capítulo \added{se repasan los conceptos de
+	álgebra lineal que se usan a lo largo del trabajo,} se introduce la
+representación vectorial de las consultas agregadas y se formaliza el vínculo
+entre la estructura algebraica del sistema de consultas y la posibilidad de
+reconstrucción de datos sensibles. A partir de esa base, se define formalmente
+el modelo de amenaza y el concepto de vulnerabilidad que guía el resto del
+trabajo.
+
+\section[Conceptos de álgebra lineal]{\added{Conceptos de álgebra lineal}}
+\label{sec:algebra_lineal}
+
+\added{En esta sección se reúnen las definiciones y los resultados de álgebra
+	lineal que se usan a lo largo del trabajo.}
+
+\begin{definition}[\added{Vector de unos}]
+	\label{def:vector_unos}
+	\added{El \textbf{vector de unos} de dimensión $n$, denotado
+		$\mathbf{1}_n$, es el vector fila de $\mathbb{R}^n$ cuyas componentes son
+		todas iguales a~1:
+		\[
+			\mathbf{1}_n = (1, 1, \ldots, 1)
+		\]}
+\end{definition}
+
+\begin{definition}[\moved{Independencia lineal}]
+	\label{def:independencia_lineal}
+	\movedfrom{Movido desde la Sección~\ref{subsec:rango_independencia}}%
+	\moved{Los vectores $\replaced{q_1}{\vec{q}_1}, \ldots, \replaced{q_m}{\vec{q}_m} \added{\in \mathbb{R}^n}$ son \textbf{linealmente
+			independientes} si la única solución a $\sum_{j=1}^m \alpha_j \replaced{q_j}{\vec{q}_j} =
+			\replaced{\mathbf{0}}{\vec{0}}$ es $\alpha_1 = \cdots = \alpha_m = 0$~\cite{strang2016}. En caso
+		contrario, algún vector puede expresarse como combinación lineal de los
+		demás y se dice que el conjunto es linealmente dependiente.}
+\end{definition}
+
+\begin{definition}[\added{Espacio fila}]
+	\label{def:espacio_fila}
+	\added{Sea $M \in \mathbb{R}^{m \times n}$ con filas $q_1, \ldots, q_m$. El
+		\textbf{espacio fila} de $M$, denotado $\text{RowSpace}(M)$, es el conjunto
+		de todas las combinaciones lineales de sus filas:
+		\[
+			\text{RowSpace}(M) = \left\{ \sum_{i=1}^{m} \alpha_i q_i : \alpha_1,
+			\ldots, \alpha_m \in \mathbb{R} \right\}
+		\]}
+\end{definition}
+
+\begin{definition}[\moved{Rango de una matriz}]
+	\label{def:rango_matriz}
+	\moved{El \textbf{rango} de una matriz $M$, denotado $\text{rango}(M)$, es la
+		dimensión del espacio vectorial generado por sus filas, o equivalentemente,
+		el número máximo de filas linealmente independientes~\cite{strang2016}.}
+\end{definition}
+
+\added{Como $M \in \mathbb{R}^{m \times n}$ tiene $m$ filas y cada una es un
+	vector de $\mathbb{R}^n$, se cumple $\text{rango}(M) \leq \min(m, n)$. En
+	particular, $\text{rango}(M) = n$ solo es posible si $m \geq n$.}
+
+\begin{theorem}[\added{Unicidad de la solución}]
+	\label{thm:unicidad_solucion}
+	\added{Sean $M \in \mathbb{R}^{m \times n}$ y $b \in \mathbb{R}^m$ tales que
+		el sistema $Mx = b$ es compatible, es decir, tiene al menos una solución.
+		Entonces esa solución es única si y solo si $\text{rango}(M) =
+			n$~\cite{strang2016}.}
+\end{theorem}
+
+\begin{theorem}[\added{Determinante no nulo}]
+	\label{thm:determinante}
+	\added{Sea $A \in \mathbb{R}^{n \times n}$ con $\det(A) \neq 0$. Entonces $A$
+		es invertible y, para todo $b \in \mathbb{R}^n$, el sistema $Ax = b$ tiene
+		solución única $x = A^{-1}b$~\cite{strang2016}.}
+\end{theorem}
 
 \section{Representación de consultas agregadas como vectores}
 
@@ -135,37 +200,29 @@ y la matriz de consultas queda:
 % reconstruirse exactamente a partir de los cuatro promedios publicados.
 
 \subsection{Rango e independencia lineal}
+\label{subsec:rango_independencia}
 
 Como en trabajos previos~\cite{Dinur&Nissim}, interpretamos los riesgos de
 privacidad a través del lente del álgebra lineal, lo que nos permite replantear
 la cuestión de la privacidad como un problema de resolución de sistemas de
 ecuaciones. Específicamente, preguntamos: ¿cuántas y cuáles consultas (es
 decir, ecuaciones) se requieren para determinar de manera única todos los
-valores sensibles? Para responder esto, se necesitan dos conceptos del álgebra
-lineal.
+valores sensibles? Para responder esto, \replaced{podemos utilizar los
+	conceptos que definimos en la Sección~\ref{sec:algebra_lineal}}{se necesitan
+	dos conceptos del álgebra lineal}.
 
-\begin{definition}[Independencia lineal]
-	\label{def:independencia_lineal}
-	Los vectores $\replaced{q_1}{\vec{q}_1}, \ldots, \replaced{q_m}{\vec{q}_m} \added{\in \mathbb{R}^n}$ son \textbf{linealmente
-		independientes} si la única solución a $\sum_{j=1}^m \alpha_j \replaced{q_j}{\vec{q}_j} =
-		\replaced{\mathbf{0}}{\vec{0}}$ es $\alpha_1 = \cdots = \alpha_m = 0$~\cite{strang2016}. En caso
-	contrario, algún vector puede expresarse como combinación lineal de los
-	demás y se dice que el conjunto es linealmente dependiente.
-\end{definition}
-
-\begin{definition}[Rango de una matriz]
-	\label{def:rango_matriz}
-	El \textbf{rango} de una matriz $M$, denotado $\text{rango}(M)$, es la
-	dimensión del espacio vectorial generado por sus filas, o equivalentemente,
-	el número máximo de filas linealmente independientes~\cite{strang2016}.
-\end{definition}
+\movedto{Movido a la Sección~\ref{sec:algebra_lineal}: definiciones de
+	independencia lineal y de rango.}
 
 En este contexto, el rango cuantifica el número de restricciones independientes
 que impone el sistema de consultas: cada fila de $M$ aporta información nueva
-solo si es linealmente independiente de las anteriores. Un sistema de $m$
-ecuaciones en $n$ variables admite solución única si y solo si $\text{rango}(M)
-	= n$, es decir, si las $m$ consultas generan suficientes restricciones
-independientes para determinar completamente $\replaced{s}{\vec{s}}$.
+solo si es linealmente independiente de las anteriores. \replaced{El sistema
+	$Ms = b$ es compatible, porque el vector $s$ de valores reales es una solución.
+	Por el Teorema~\ref{thm:unicidad_solucion}, esa solución es única}{Un sistema
+	de $m$ ecuaciones en $n$ variables admite solución única} si y solo si
+$\text{rango}(M) = n$, es decir, si las $m$ consultas generan suficientes
+restricciones independientes para determinar completamente
+$\replaced{s}{\vec{s}}$.
 
 \section{Definiciones de privacidad y modelo de amenaza}
 

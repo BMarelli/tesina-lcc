@@ -11,8 +11,7 @@ presentados en los capítulos anteriores.
 	Supongamos que $q_{m+1} \in \replaced{\text{RowSpace}(M)}{\text{span}(M)}$,
 	entonces sabemos que $\exists \alpha_i \in \mathbb{R}$\added{, $i \in \{1,
 			\ldots, m\}$,} tal que $q_{m+1} = \sum_{i=1}^{m} \alpha_i q_i$ con $\alpha_j
-		\neq 0$ \added{para algún $j$}. \added{Denotamos por $\mathbf{1}_m$ el vector fila de $m$
-		unos.} Entonces, a partir de la hipótesis $q_{m+1} \cdot q_i = cn$,
+		\neq 0$ \added{para algún $j$}. \added{Aquí, $\mathbf{1}_m$ es el vector de unos de dimensión $m$ (Definición~\ref{def:vector_unos}).} Entonces, a partir de la hipótesis $q_{m+1} \cdot q_i = cn$,
 	podemos calcular lo siguiente:
 	%
 	\begin{align*}
@@ -89,9 +88,9 @@ presentados en los capítulos anteriores.
 		\end{align*}
 		%
 		Dado que $n > 0$ y $0 \leq c < p$, ambos factores son positivos, así que
-		$\det(A) > 0$. Por lo tanto, $A$ es invertible y el sistema $A\alpha = cn
-			\mathbf{1}_m^T$ tiene una única solución. Como cada fila de $A$ suma $n\big(p +
-			c(m-1)\big)$, esa solución es:}
+		$\det(A) > 0$. Por lo tanto, por el Teorema~\ref{thm:determinante}, $A$ es
+		invertible y el sistema $A\alpha = cn \mathbf{1}_m^T$ tiene una única solución.
+		Como cada fila de $A$ suma $n\big(p + c(m-1)\big)$, esa solución es:}
 	%
 	\[
 		\alpha =
@@ -198,8 +197,9 @@ presentados en los capítulos anteriores.
 	\replaced{Como vimos en la demostración de la
 		Sección~\ref{ap:proof:theorem1} (con $m = n - 1$), el determinante de $A$ es
 		distinto de cero}{Dado que el determinante de $A$ es no cero}
-	($\det(A) \neq 0$), el sistema de
-	ecuaciones $A\alpha = pn \mathbf{1}_{n-1}^T$ tiene una única solución:
+	($\det(A) \neq 0$)\added{. Por el Teorema~\ref{thm:determinante},}
+	el sistema de ecuaciones $A\alpha = pn \mathbf{1}_{n-1}^T$ tiene una única
+	solución:
 	%
 	\[
 		\alpha =

@@ -213,9 +213,9 @@ la matriz actual. %
 	a~\eqref{eq:hypothesis2}: $q_{m+1} \cdot q_i = \sum_{j} M_{ij}\, x_j$ es lineal
 	en $x$ porque $M$ es un dato fijo en cada iteración. Por último, la condición
 	$x_j \in \{0, 1\}$ equivale a pedir que cada $x_j$ sea entero y cumpla
-	$0 \leq x_j \leq 1$, que son restricciones lineales. Como todas las variables
-	son enteras, en rigor es un programa lineal binario, un caso particular de la
-	programación lineal entera mixta.}
+	$0 \leq x_j \leq 1$, que son restricciones lineales. Más precisamente, como no hay
+	variables continuas y todas son binarias, se trata de un problema de
+	programación lineal binaria, que es un caso particular de MILP.}
 %
 El solver \replaced{MILP}{MIP}, invocado en cada iteración, explora\deleted{
 	eficientemente} el espacio de soluciones para identificar vectores que
