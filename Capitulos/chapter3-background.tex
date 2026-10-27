@@ -248,7 +248,7 @@ las publicaciones estadísticas genuinas mientras que aún potencialmente permit
 la reconstrucción a través de un diseño cuidadoso de consultas. El desafío
 radica en construir el conjunto de datos sintético y un conjunto de consultas
 que parezcan legítimas (al incluir múltiples registros) pero que colectivamente
-produzcan un sistema de ecuaciones con rango completo.
+produzcan un sistema de ecuaciones con rango \replaced{$n$}{completo}.
 
 \subsection{Modelo de amenaza}
 
@@ -279,15 +279,15 @@ busca reconstruir el vector de valores sensibles $\replaced{s}{\vec{s}} = (s_1,
 
 La reconstrucción es posible cuando el sistema $M\replaced{s}{\vec{s}} =
 	\replaced{b}{\vec{b}}$ tiene solución única, lo que ocurre si y solo si
-$\text{rango}(M) = n$. En ese caso, la solución exacta se obtiene como
-$\replaced{s}{\vec{s}} = M^{-1}\replaced{b}{\vec{b}}$.
+$\text{rango}(M) = n$.\deleted{ En ese caso, la solución exacta se obtiene como
+	$\vec{s} = M^{-1}\vec{b}$.}
 
 \subsection{Definición de vulnerabilidad}
 
 Decimos que una tabla con sus consultas agregadas asociadas es
 \textit{vulnerable} si el sistema lineal inducido por dichas consultas tiene
-rango completo, permitiendo la reconstrucción exacta de todos los valores
-sensibles. Más precisamente:
+rango \replaced{$n$}{completo}, permitiendo la reconstrucción exacta de todos
+los valores sensibles. Más precisamente:
 
 \begin{definition}[Tabla vulnerable]
 	\label{def:tabla_vulnerable}

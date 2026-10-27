@@ -2,7 +2,7 @@
 ~\label{cap:optimization}
 
 Como se describió en el capítulo anterior, cada fila de la matriz de rango
-completo generada induce una columna en el conjunto de datos sintético. Este
+\replaced{$n$}{completo} generada induce una columna en el conjunto de datos sintético. Este
 fenómeno presenta un desafío cuando se desea generar tablas que reflejen
 conjuntos de datos más realistas, donde es probable que haya más filas
 (registros) que columnas (atributos). De lo contrario, los datos sintéticos no
@@ -317,7 +317,7 @@ modificación de nuestro algoritmo original (descrito en el
 Capítulo~\ref{cap:generating_vulnerables_tables}).
 % Sin embargo, para acomodar
 % los registros señuelo, necesitamos introducir una pequeña modificación.
-Específicamente, las matrices de rango completo construidas hasta ahora son de
+Específicamente, las matrices de rango \replaced{$n$}{completo} construidas hasta ahora son de
 la forma $M = [q_1, q_2, \ldots, \mathbf{1}_n]^T$, donde hay una consulta que
 involucra a todos los registros, es decir, $\mathbf{1}_n$. Si agregamos
 registros señuelo a la tabla, esta consulta también los considerará, cambiando
@@ -326,7 +326,7 @@ $s$.
 
 Para abordar este problema, modificamos la consulta final de modo que sea la
 negación de una de las consultas anteriores (es decir, reemplazando cada 0 por
-un 1 y cada 1 por un 0). Para que la matriz permanezca de rango completo,
+un 1 y cada 1 por un 0). Para que la matriz permanezca de rango \replaced{$n$}{completo},
 debemos usar los parámetros $p = \frac{1}{2}$ y $c = \frac{1}{4}$ durante su
 generación. Por simplicidad, negamos el último vector, digamos $q_{n-1}$,
 denotado como $\bar{q}_{n-1}$. De esta manera, cuando agregamos registros
@@ -355,7 +355,7 @@ vector sensible $s$, como se muestra en el siguiente teorema.
 		\end{bmatrix}
 	\]
 	%
-	entonces, $M_n$ es de rango completo.
+	entonces, $M_n$ es de rango \replaced{$n$}{completo}.
 \end{theorem}
 
 Para demostrar esto, aplicamos dos lemas (las demostraciones se dan en el

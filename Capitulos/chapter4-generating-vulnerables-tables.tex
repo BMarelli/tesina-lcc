@@ -32,23 +32,24 @@ reconstruidos exactamente a partir de los promedios publicados.
 % algoritmo es generar consultas que a simple vista parecen inofensivas, ya que
 % consideran una gran cantidad de registros, pero que en realidad son capaces de
 % revelar información sensible cuando se combinan adecuadamente.
-La generación de la matriz binaria de rango completo comienza con un vector
-binario inicial de tamaño $n$, donde $n$ es el número de registros sintéticos
-que se desean crear. Este vector tiene que cumplir con la condición de que
-tiene que tener exactamente $p \cdot n$ unos y $(1 - p) \cdot n$ ceros, donde
-$p = \frac{k}{n}$ para $k \in \left\{1, 2, \ldots, n-1\right\}$. Este valor $p$
-nos permite controlar la proporción de registros considerados en cada consulta
-agregada, y nos referimos a él como el \textit{population value}. Este
-parámetro captura, en definitiva, la granularidad de la consulta agregada:
-valores altos de $p$ producen consultas más agregadas —que involucran una gran
-cantidad de registros y por ende resultan menos granulares e inofensivas a
-simple vista—, mientras que valores bajos producen consultas más finas,
-cercanas a aislar registros individuales. La elección de $p$ es crucial para
-simular escenarios más realistas en los cuales las consultas agregadas tienen
-en consideración una gran cantidad de registros y de esta forma cumplir con las
-políticas de privacidad que buscan proteger la información sensible de los
-individuos, y así generar consultas que, a simple vista, resultan inofensivas
-pero que en conjunto son capaces de revelar información sensible.
+La generación de la matriz binaria de rango \replaced{$n$}{completo} comienza
+con un vector binario inicial de tamaño $n$, donde $n$ es el número de
+registros sintéticos que se desean crear. Este vector tiene que cumplir con la
+condición de que tiene que tener exactamente $p \cdot n$ unos y $(1 - p) \cdot
+	n$ ceros, donde $p = \frac{k}{n}$ para $k \in \left\{1, 2, \ldots,
+	n-1\right\}$. Este valor $p$ nos permite controlar la proporción de registros
+considerados en cada consulta agregada, y nos referimos a él como el
+\textit{population value}. Este parámetro captura, en definitiva, la
+granularidad de la consulta agregada: valores altos de $p$ producen consultas
+más agregadas —que involucran una gran cantidad de registros y por ende
+resultan menos granulares e inofensivas a simple vista—, mientras que valores
+bajos producen consultas más finas, cercanas a aislar registros individuales.
+La elección de $p$ es crucial para simular escenarios más realistas en los
+cuales las consultas agregadas tienen en consideración una gran cantidad de
+registros y de esta forma cumplir con las políticas de privacidad que buscan
+proteger la información sensible de los individuos, y así generar consultas
+que, a simple vista, resultan inofensivas pero que en conjunto son capaces de
+revelar información sensible.
 %
 Además del parámetro $p$, es necesario controlar cuántas posiciones con valor 1
 comparte cada nuevo vector con los vectores ya presentes en la matriz. A este
@@ -66,10 +67,10 @@ como:
 \]
 %
 El algoritmo procede a extender la matriz de forma iterativa hasta alcanzar una
-matriz que tenga rango completo. Cada paso de la iteración, denotamos a la
-matriz generada en el paso $i$ como $M_i$. En cada iteración, se genera un
-nuevo vector binario $q_{i}$ que al ser agregado a la matriz, incrementa su
-rango en 1:
+matriz que tenga rango \replaced{$n$}{completo}. Cada paso de la iteración,
+denotamos a la matriz generada en el paso $i$ como $M_i$. En cada iteración, se
+genera un nuevo vector binario $q_{i}$ que al ser agregado a la matriz,
+incrementa su rango en 1:
 %
 \[
 	M_{i} =
@@ -161,7 +162,7 @@ incremente el rango de M sin violar esas restricciones.
 %
 Una vez que el solver produce la matriz $M_{n-1}$ de rango $n-1$, el siguiente
 teorema garantiza que no es necesario invocar nuevamente al optimizador para
-alcanzar rango completo.
+alcanzar rango \replaced{$n$}{completo}.
 %
 \begin{theorem}\label{theorem:ones_vector}
 	Sea $M \in \{0, 1\}^{(n-1) \times n}$ una matriz binaria \replaced{cuyas filas
@@ -176,9 +177,10 @@ alcanzar rango completo.
 La demostración de este teorema se encuentra en el
 Apéndice~\ref{apendice:proofs}. Como consecuencia directa, basta agregar el
 vector de unos $\mathbf{1}_n$ a $M_{n-1}$ para obtener una matriz de rango
-completo, sin necesidad de invocar nuevamente al solver \replaced{MILP}{MIP}.
-Esta última fila, que corresponde a la consulta sin condición de filtrado (es
-decir, sobre todos los registros), completa la base del espacio $\mathbb{R}^n$.
+\replaced{$n$}{completo}, sin necesidad de invocar nuevamente al solver
+\replaced{MILP}{MIP}. Esta última fila, que corresponde a la consulta sin
+condición de filtrado (es decir, sobre todos los registros), completa la base
+del espacio $\mathbb{R}^n$.
 %
 \section[Formulación MILP para la generación de vectores independientes]{Formulación \replaced{MILP}{MIP} para la generación de vectores independientes}
 ~\label{section:mip}
@@ -300,7 +302,7 @@ def generate_li_vector(self, matrix):
 \subsection{Pseudocódigo del algoritmo}
 %
 La Figura~\ref{fig:generate_matrix_pseudocode} presenta el pseudocódigo del
-algoritmo para construir la matriz de rango completo.
+algoritmo para construir la matriz de rango \replaced{$n$}{completo}.
 %
 
 % \begin{figure}[htbp]
@@ -380,20 +382,20 @@ directamente el vector de unos $\mathbf{1}_n$ como fila final\added{, sin
 Teorema~\ref{theorem:ones_vector}, que garantiza que $\mathbf{1}_n$ nunca
 pertenece al espacio generado por las filas de una matriz de rango $n - 1$ que
 cumple las invariantes del Teorema~\ref{theorem:qm+1_li_2_span_M}. Finalmente,
-el algoritmo retorna la matriz $M$ de rango completo.
+el algoritmo retorna la matriz $M$ de rango \replaced{$n$}{completo}.
 %
 \section{Generación de datos sintéticos}
 ~\label{section:synthetic_data}
 %
-Una vez obtenida la matriz de rango completo, ¿cómo generamos la tabla
-sintética correspondiente y el conjunto de consultas agregadas que nos permiten
-reconstruir la columna sensible? La Figura~\ref{fig:example_matrix} muestra una
-posible matriz $M_e$ obtenida por el algoritmo (con $p = \frac{4}{8} = 0.5$ y
-$c = \frac{2}{8} = 0.25$). La observación clave es que la mayor parte de la
-información necesaria para generar tanto los datos sintéticos como las
-consultas agregadas está codificada en $M_e$. Específicamente, cada fila de la
-matriz induce una columna en el conjunto de datos sintético así como una
-consulta agregada.
+Una vez obtenida la matriz de rango \replaced{$n$}{completo}, ¿cómo generamos
+la tabla sintética correspondiente y el conjunto de consultas agregadas que nos
+permiten reconstruir la columna sensible? La Figura~\ref{fig:example_matrix}
+muestra una posible matriz $M_e$ obtenida por el algoritmo (con $p =
+	\frac{4}{8} = 0.5$ y $c = \frac{2}{8} = 0.25$). La observación clave es que la
+mayor parte de la información necesaria para generar tanto los datos sintéticos
+como las consultas agregadas está codificada en $M_e$. Específicamente, cada
+fila de la matriz induce una columna en el conjunto de datos sintético así como
+una consulta agregada.
 %
 \begin{figure}[htbp]
 	\centering
@@ -513,13 +515,13 @@ para la columna \texttt{nationality}.
 %
 La Figura~\ref{fig:synthetic_table_pseudocode} presenta el pseudocódigo del
 algoritmo utilizado para sintetizar la tabla vulnerable y las consultas
-correspondientes a partir de la matriz de rango completo. El procedimiento
-\texttt{synthetic\_column} es una función auxiliar que genera una columna
-sintética a partir de una fila dada de la matriz y el mapeo de valores de
-atributos. El argumento de entrada \texttt{mapping} es una estructura de datos
-que contiene: (1) una lista de nombres de atributos para cada columna y (2) sus
-correspondientes valores posibles. El algoritmo considera el primer valor
-proporcionado para cada atributo como el valor de coincidencia
+correspondientes a partir de la matriz de rango \replaced{$n$}{completo}. El
+procedimiento \texttt{synthetic\_column} es una función auxiliar que genera una
+columna sintética a partir de una fila dada de la matriz y el mapeo de valores
+de atributos. El argumento de entrada \texttt{mapping} es una estructura de
+datos que contiene: (1) una lista de nombres de atributos para cada columna y
+(2) sus correspondientes valores posibles. El algoritmo considera el primer
+valor proporcionado para cada atributo como el valor de coincidencia
 (\texttt{mapping.value[i].head()}), es decir, el valor asociado al valor 1 en
 las filas de $M$. La función \texttt{create\_query} genera la consulta SQL
 asociada correspondiente a la $i$-ésima fila de la tabla.
@@ -659,4 +661,5 @@ sensible en la tabla.
 Cada una de estas consultas corresponde a una fila de la matriz $M_e$, donde el
 valor de coincidencia de cada atributo determina la condición \texttt{WHERE} de
 la consulta. La última consulta, que selecciona todos los registros,
-corresponde a la fila de unos que completa la matriz a rango completo.
+corresponde a la fila de unos que completa la matriz a rango
+\replaced{$n$}{completo}.
