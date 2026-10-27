@@ -43,6 +43,113 @@ basta para preservar la privacidad. Sin embargo, la posibilidad de cruzar estos
 datos con fuentes externas y el creciente acceso a información pública hacen
 que dichas protecciones puedan ser fácilmente vulneradas.
 
+\added{Aunque estos riesgos son bien conocidos en la comunidad de
+	investigación, muchas organizaciones siguen publicando estadísticas agregadas
+	bajo el supuesto de que son inherentemente seguras. Consideremos, por
+	ejemplo, una consultora que mantiene una base de datos interna de sus
+	empleados (Figura~\ref{fig:escenario_motivador}). Quiénes trabajan en la
+	empresa, con su sucursal, puesto, seniority y año de ingreso, no es un
+	secreto: figura en su página institucional. Los salarios, en cambio, son
+	confidenciales. Por transparencia, la empresa publica además el salario
+	promedio según esos mismos criterios, pero nunca los salarios individuales.
+	Cada publicación, por separado, parece segura. Este escenario ilustra el
+	riesgo que estudia esta tesina: publicar datos agregados no es
+	necesariamente seguro, porque, combinados con otras publicaciones, pueden
+	permitir reconstruir la información sensible, en este caso, el salario de
+	cada empleado.}
+
+\begin{figure}[htbp]
+	\centering
+	\begin{tikzpicture}[
+			cell/.style={font=\footnotesize, minimum height=0.62cm, text height=1.6ex,
+					text depth=0.4ex, inner xsep=4pt, draw=gray!35, fill=white, align=left},
+		]
+		\matrix (db) [matrix of nodes, ampersand replacement=\&,
+			column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+			nodes={cell},
+			column 1/.style={nodes={text width=1.35cm}},
+			column 2/.style={nodes={text width=1.4cm}},
+			column 3/.style={nodes={text width=1.35cm}},
+			column 4/.style={nodes={text width=1.9cm}},
+			column 5/.style={nodes={text width=0.85cm}},
+			column 6/.style={nodes={text width=1.2cm, align=center, text=coolred,
+							fill=coolred!8}},
+			row 1/.style={nodes={fill=coolblue, draw=coolblue, text=white,
+							font=\footnotesize\bfseries}},
+			row 1 column 6/.style={nodes={fill=coolred, draw=coolred}},
+			row 5/.style={nodes={text=gray}},
+		] {
+			Nombre \& Sucursal \& Puesto    \& Seniority  \& Año     \& Salario \\
+			Ana    \& Rosario  \& Ingeniera \& Senior     \& 2018    \& \faLock \\
+			Bruno  \& Córdoba  \& Gerente   \& Junior     \& 2021    \& \faLock \\
+			Carla  \& Rosario  \& Analista  \& Semisenior \& 2020    \& \faLock \\
+			\ldots \& \ldots   \& \ldots    \& \ldots     \& \ldots  \& \ldots  \\
+		};
+
+		\node[anchor=south west, inner sep=0pt, font=\small\bfseries]
+		at ([yshift=6pt]db.north west) {\faUsers\ Publicación 1: quiénes trabajan
+			en la empresa\quad{\scriptsize\mdseries\textcolor{gray}{\faGlobe\ página
+					institucional}}};
+
+		\draw[decorate, decoration={brace, amplitude=6pt, mirror}, coolblue, thick]
+		([xshift=1pt, yshift=-3pt]db-5-1.south west) --
+			([xshift=-2pt, yshift=-3pt]db-5-5.south east)
+			node[midway, below=8pt, font=\footnotesize] {públicos de todos modos};
+		\draw[decorate, decoration={brace, amplitude=6pt, mirror}, coolred, thick]
+		([xshift=2pt, yshift=-3pt]db-5-6.south west) --
+			([xshift=-1pt, yshift=-3pt]db-5-6.south east)
+			node[midway, below=8pt, font=\footnotesize] {nunca se publica};
+
+		\node[draw=coolblue, thick, rounded corners=3pt, fill=coolblue!6,
+			inner sep=7pt, below=2.1cm of db, align=left, font=\footnotesize] (pub) {%
+			\textbf{Publicación 2: salario promedio}\\[5pt]
+			\textcolor{coolblue}{\faChartBar}\ por sucursal\\[3pt]
+			\textcolor{coolblue}{\faChartBar}\ por puesto\\[3pt]
+			\textcolor{coolblue}{\faChartBar}\ por seniority\\[3pt]
+			\textcolor{coolblue}{\faChartBar}\ por año de ingreso\\[6pt]
+			{\scriptsize\textcolor{gray}{\faFile*\ informe anual de transparencia}}};
+		\draw[-{Stealth}, line width=1.2pt, coolblue!70!black]
+		([yshift=-1.1cm]db.south -| pub.north) -- node[right,
+				font=\scriptsize, text=coolblue!70!black] {se calcula} (pub.north);
+	\end{tikzpicture}
+	\caption[Escenario motivador]{\added{Escenario motivador. Los salarios individuales nunca se publican.}}
+	\label{fig:escenario_motivador}
+\end{figure}
+
+\added{Si quisiéramos convencer a esta empresa de adoptar técnicas de
+	privacidad más robustas, ¿cómo podríamos mostrarle evidencia concreta del
+	riesgo? Quienes toman estas decisiones, como los responsables de los
+	sistemas o del área de análisis de datos, en general no son especialistas en
+	privacidad, y difícilmente los convenza un argumento teórico o un caso de
+	estudio de otro dominio: un ataque de reconstrucción sobre datos censales
+	tiene poco peso para quien administra los datos de una consultora. Es más
+	probable que los convenza una demostración que refleje su propia situación,
+	es decir, una tabla con los mismos atributos que publican y consultas con el
+	mismo formato que las suyas, a partir de las cuales los salarios se
+	reconstruyen exactamente.}
+
+\added{La alternativa natural sería analizar las tablas y las consultas que la
+	organización efectivamente publica para detectar si permiten la
+	reconstrucción. Sin embargo, esa detección requiere acceso a los datos
+	reales, que rara vez se otorga a terceros. En cambio, el esquema de la tabla,
+	es decir, qué atributos son visibles, suele poder obtenerse o inferirse a
+	partir de lo que ya se publica. Por eso, en este trabajo invertimos la
+	pregunta: en lugar de partir de una tabla existente y preguntarnos si es
+	vulnerable, partimos de su esquema y construimos una tabla sintética junto
+	con un conjunto de consultas agregadas de apariencia inocente para los cuales
+	la reconstrucción está garantizada. La tabla generada no pretende parecerse
+	a los datos reales: es una prueba de existencia de que, sobre ese esquema, un
+	conjunto de consultas de apariencia legítima puede determinar cada valor
+	sensible. Además, como no contiene datos de personas reales, puede mostrarse
+	y compartirse libremente.}
+
+\added{Construir los escenarios vulnerables, en lugar de buscarlos, tiene una
+	ventaja adicional: se obtienen casos cuya vulnerabilidad se conoce de
+	antemano. Así como los ejemplos adversarios se usan para evaluar la robustez
+	de los modelos de aprendizaje automático, las tablas generadas permiten
+	evaluar si las métricas de privacidad y las herramientas de auditoría
+	detectan los registros reconstruibles.}
+
 Esta tesina pretende destacar una categoría de riesgo frecuentemente
 subestimada: aquel que se genera cuando se divulgan atributos aparentemente
 benignos (como características contextuales o generales) en publicaciones de
@@ -52,6 +159,15 @@ Nissim, llevándolo de un planteo idealizado a un escenario concreto: dado
 que construye tablas sintéticas y consultas agregadas concretas, de forma que
 la divulgación de estos atributos, en conjunto con los datos agregados, pueda
 llevar a la desanonimización de información sensible.
+
+% \added{Este enfoque también puede ser utilizado por quienes publican datos, por
+% 	ejemplo, un organismo encargado de las estadísticas oficiales. Antes de
+% 	difundir una tabla, a partir de su esquema, la herramienta genera un caso
+% 	concreto en el que promedios de apariencia legítima sobre esos atributos
+% 	permiten reconstruir el atributo sensible. Ese caso sirve como evidencia para
+% 	justificar la adopción de mecanismos de protección, como la privacidad
+% 	diferencial (Sección~\ref{cap:art:sec:dp}), y como material de prueba para
+% 	las herramientas de auditoría que el organismo utilice.}
 
 \section{Objetivos del trabajo}
 ~\label{cap:intro:sec:objetives}
