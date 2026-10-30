@@ -5,7 +5,12 @@ Esta tesina ha presentado un marco de trabajo sistemático para generar
 conjuntos de datos reconstruibles a partir de publicaciones de datos agregados.
 Con ello, cubrimos una brecha existente: la posibilidad de generar
 automáticamente demostraciones convincentes que pueden crear conciencia sobre
-estos riesgos sin necesidad de acceder a datos sensibles reales.
+estos riesgos sin necesidad de acceder a datos sensibles reales. \added{Los
+	datos agregados contienen más información de la que aparentan: varios promedios
+	sobre grupos grandes de registros parecen inofensivos, pero, publicados junto
+	con los atributos visibles de cada registro, pueden permitir reconstruir el
+	valor sensible de cada uno. El riesgo no está en cada publicación por separado,
+	sino en su combinación.}
 
 Nuestro enfoque algorítmico, fundamentado en \replaced{MILP}{MIP} e invariantes
 de independencia lineal, genera conjuntos de datos sintéticos y consultas
@@ -104,15 +109,25 @@ La publicación de estadísticas agregadas se suele considerar como una forma
 segura de compartir datos. Sin embargo, como fue demostrado en este trabajo,
 bajo ciertas condiciones, tales agregados pueden permitir la reconstrucción de
 valores sensibles individuales. Una fortaleza clave de nuestro enfoque es que
-produce agregados no triviales que parecen inocentes y capturan porciones
-sustanciales del conjunto de datos (por ejemplo, la mitad de los registros), en
-lugar de estadísticas sospechosas que aíslan registros individuales.
+produce agregados no triviales que parecen inocentes\replaced{: cada uno es el
+	promedio del atributo sensible sobre un grupo grande de registros, una fracción
+	$p$ de la tabla (por ejemplo, la mitad; ver Sección~\ref{section:algorithm}),}{
+	y capturan porciones sustanciales del conjunto de datos (por ejemplo, la mitad
+	de los registros),} en lugar de estadísticas sospechosas que aíslan registros
+individuales. \added{Por eso, este tipo de consultas pasa los controles
+	habituales de publicación, que suelen bloquear solo las consultas sobre grupos
+	pequeños.}
 
 Con este trabajo buscamos aportar una mirada más clara sobre los riesgos de
-privacidad que existen al publicar datos agregados. Y aunque el marco de
-trabajo se centra en la generación de conjuntos de datos vulnerables, el
-objetivo final es crear conciencia sobre estos riesgos y fomentar prácticas de
-publicación de datos más responsables.
+privacidad que existen al publicar datos agregados. \added{Esto no significa
+	que no deban publicarse, sino que hay que hacerlo con cuidado, sobre todo con
+	los agregados: si los promedios se calculan con un mecanismo de privacidad
+	diferencial (Sección~\ref{cap:art:sec:dp}), pueden publicarse junto con los
+	atributos visibles de cada registro con una garantía formal sobre el atributo
+	sensible, a cambio de cierta pérdida de precisión en los resultados.} Y aunque
+el marco de trabajo se centra en la generación de conjuntos de datos
+vulnerables, el objetivo final es crear conciencia sobre estos riesgos y
+fomentar prácticas de publicación de datos más responsables.
 
 % Ojalá los
 % resultados que presentamos ayuden a hacer más visibles estos riesgos y
