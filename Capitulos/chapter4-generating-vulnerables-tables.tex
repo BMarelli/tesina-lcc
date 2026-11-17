@@ -568,7 +568,7 @@ asociada correspondiente a la $i$-ésima fila de la tabla.
 		\If{$binaryValue == 1$}
 		\State $value \gets mapping.value[i].\text{head()}$ \Comment{\textit{matching value} como el primer elemento de la lista de opciones}
 		\Else
-		\State $value \gets mapping.value[i].\text{tail()}.\text{rand()}$ \Comment{elijimos alertoriamente un valor de la cola de la lista}
+		\State $value \gets mapping.value[i].\text{tail()}.\text{rand()}$ \Comment{\replaced{elegimos aleatoriamente}{elijimos alertoriamente} un valor de la cola de la lista}
 		\EndIf
 		\State $column.\text{append}(value)$
 		\EndFor
