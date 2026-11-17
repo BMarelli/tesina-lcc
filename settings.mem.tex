@@ -224,7 +224,7 @@
 % el texto se mantiene, en negro (para la versión final).
 % memoir ya define \added (marcas de cambio, que no se usan), por eso \renewcommand.
 \newif\ifmarcarcambios
-\marcarcambiostrue
+\marcarcambiosfalse
 % En modo matemático se agrupa con \begingroup y no con llaves: las llaves
 % forman una subfórmula y se pierde el espaciado de los símbolos de relación.
 \renewcommand{\added}[1]{\ifmarcarcambios\ifmmode\begingroup\color{coolgreen}#1\endgroup
