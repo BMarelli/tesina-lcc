@@ -1,0 +1,161 @@
+\begin{frame}
+	\frametitle{Generación: idea del algoritmo}
+	Construir una matriz binaria $M \in \{0,1\}^{m\times n}$ con
+	$\operatorname{rango}(M) = n$, de forma \concept{iterativa}.
+	\vspace{0.5em}
+	\begin{itemize}
+		\item Dos parámetros controlan el ``realismo'' de las consultas:
+		      \begin{itemize}
+			      \item \concept{Population value} $p$: cada consulta cubre exactamente
+			            $p\cdot n$ registros (unos). Si $p\approx\tfrac12$, parece inofensiva.
+			      \item \concept{Commonality value} $c$ (con $0\le c < p$): solapamiento
+			            controlado entre consultas ($c\cdot n$ unos compartidos).
+		      \end{itemize}
+		\item Se parte de $M_1 = [q_1]$ y en cada paso se agrega $q_i$ que \alert{aumenta el
+			      rango en 1}:
+		      \[
+			      M_i = \begin{bmatrix} M_{i-1} \\ q_i \end{bmatrix}
+		      \]
+		\item Equilibrio: demasiada similitud $\Rightarrow$ no sube el rango; demasiada
+		      diferencia $\Rightarrow$ consultas poco realistas.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Las dos invariantes garantizan independencia lineal}
+	Imponemos sobre cada nuevo vector $q_{m+1}$ (con $0\le c < p < 1$):
+	\[
+		q_{m+1}\cdot q_{m+1} = p\cdot n
+		\qquad\text{y}\qquad
+		\forall q_i \in M,\; q_{m+1}\cdot q_i = c\cdot n
+	\]
+	\begin{theorem}[Independencia lineal]
+		Si las filas de $M$ y un nuevo $q_{m+1}$ cumplen esas condiciones,
+		entonces $q_{m+1}\notin \operatorname{RowSpace}(M)$.
+	\end{theorem}
+	\begin{theorem}[Vector de unos]
+		Si $M\in\{0,1\}^{(n-1)\times n}$ satisface las invariantes, entonces
+		$\mathbf{1}_n \notin \operatorname{RowSpace}(M)$.
+	\end{theorem}
+	\small$\Rightarrow$ Basta agregar $\mathbf{1}_n$ (la consulta sobre \emph{todos}
+	los registros) para llegar a rango completo, sin volver a llamar al solver.
+\end{frame}
+
+\begin{frame}
+	\frametitle{Formulación MIP}
+	¿Cómo construir cada $q_{m+1}$? Mediante \concept{Programación Entera Mixta (MIP)}.
+	\begin{itemize}
+		\item Variable de decisión: $q_{m+1}\in\{0,1\}^n$ (vector booleano).
+		\item Restricciones $=$ las dos invariantes:
+		      \[
+			      \textstyle\sum_i (q_{m+1})_i = p\cdot n
+			      \qquad
+			      M \cdot q_{m+1} = (c\cdot n)\,\mathbf{1}
+		      \]
+		\item Objetivo: \texttt{Minimize(0)} --- es un problema de \emph{factibilidad pura}.
+		\item Implementado en Python con \concept{CVXPY} + solver \concept{GLPK\_MI}.
+	\end{itemize}
+	\vspace{0.5em}
+	\begin{block}{Ventaja}
+		El solver puede devolver \emph{distintas} soluciones válidas por ejecución
+		$\Rightarrow$ \concept{diversidad} de tablas sintéticas, todas con la misma
+		capacidad de reconstrucción.
+	\end{block}
+\end{frame}
+
+\begin{frame}
+	\frametitle{De la matriz a la tabla sintética}
+	Cada \alert{fila} de $M$ induce a la vez una \concept{columna} de la tabla y una
+	\concept{consulta agregada}. El $1$ se mapea al \emph{matching value} del atributo.
+	\vspace{0.6em}
+	\begin{center}
+		\scriptsize
+		$\begin{bmatrix} 0&0&0&1&0&1&1&1 \end{bmatrix}
+			\;\Longrightarrow\;$
+		\begin{tabular}{|c|}
+			\hline
+			\rowcolor{LightGrey}\textbf{nationality} \\\hline
+			italy              \\\hline
+			sweden             \\\hline
+			sweden             \\\hline
+			\textbf{argentina} \\\hline
+			italy              \\\hline
+			\textbf{argentina} \\\hline
+			\textbf{argentina} \\\hline
+			\textbf{argentina} \\\hline
+		\end{tabular}
+	\end{center}
+	\vspace{0.4em}
+	\begin{block}{Consulta asociada}
+		\texttt{\small SELECT AVG(salary) FROM table WHERE nationality = 'argentina';}
+	\end{block}
+\end{frame}
+
+\begin{frame}
+	\frametitle{El caso especial: la fila $\mathbf{1}_n$}
+	La última fila que agregamos a $M$ es siempre el vector de unos $\mathbf{1}_n$
+	(Teorema \textit{Vector de unos}, slide anterior): la consulta
+	\alert{sin condición de filtrado}, sobre \emph{todos} los registros.
+	\vspace{0.6em}
+	\begin{block}{Consulta asociada}
+		\texttt{\small SELECT AVG(salary) FROM table;}
+	\end{block}
+	\vspace{0.4em}
+	\begin{itemize}
+		\item No induce una nueva columna visible: es la única fila que no corresponde a
+		      ningún atributo del dataset.
+		\item Completa el rango a $n$ sin volver a invocar al solver MIP.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Ejemplo: tabla generada ($n=8$, $p=0.5$, $c=0.25$)}
+	\scriptsize
+	\centering
+	\begin{tabular}{|c|c|c|c|c|c|c|c|}
+		\hline
+		\rowcolor{LightGrey}
+		\textbf{nationality} & \textbf{gender} & \textbf{job} & \textbf{seniority} & \textbf{department} & \textbf{employment} & \textbf{marital} & \textbf{salary} \\\hline
+		italy     & male   & AI eng.   & senior      & payments  & contractor & married & *** \\\hline
+		sweden    & female & tech lead & semi sr.    & payments  & full time  & single  & *** \\\hline
+		sweden    & female & soft dev  & senior      & AI models & part-time  & single  & *** \\\hline
+		argentina & male   & soft dev  & senior      & payments  & full time  & single  & *** \\\hline
+		italy     & male   & soft dev  & junior      & AI models & full time  & married & *** \\\hline
+		argentina & female & AI eng.   & senior      & infra     & full time  & married & *** \\\hline
+		argentina & female & soft dev  & junior      & payments  & contractor & married & *** \\\hline
+		argentina & male   & tech lead & semi sr.    & infra     & part-time  & single  & *** \\\hline
+	\end{tabular}
+	\vspace{0.8em}
+	\normalsize
+	\begin{itemize}
+		\item 8 consultas \texttt{AVG(salary)}, una por atributo + la consulta global.
+		\item El sistema resultante tiene rango $8$ $\Rightarrow$ los 8 salarios se
+		      reconstruyen exactamente.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+	\frametitle{Las 8 consultas publicadas}
+	Cada fila de $M_e$ se traduce en una de estas consultas; la última es la
+	fila de unos $\mathbf{1}_n$.
+	\vspace{0.4em}
+	\scriptsize
+	\begin{minted}[fontsize=\scriptsize]{sql}
+SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
+SELECT AVG(salary) FROM table WHERE gender = 'male';
+SELECT AVG(salary) FROM table WHERE job_title = 'software developer';
+SELECT AVG(salary) FROM table WHERE seniority = 'senior';
+SELECT AVG(salary) FROM table WHERE department = 'payments';
+SELECT AVG(salary) FROM table WHERE employment_type = 'full time';
+SELECT AVG(salary) FROM table WHERE marital_status = 'single';
+SELECT AVG(salary) FROM table;
+	\end{minted}
+	\vspace{0.4em}
+	\normalsize
+	\begin{itemize}
+		\item Ninguna resulta sospechosa individualmente: cada una agrega una porción grande
+		      de la tabla.
+		\item En conjunto, forman un sistema de rango completo $\Rightarrow$ reconstrucción
+		      exacta de los 8 salarios.
+	\end{itemize}
+\end{frame}

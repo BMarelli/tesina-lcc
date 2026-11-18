@@ -1,0 +1,157 @@
+\begin{frame}
+	\frametitle{Optimizaciones: hacia tablas realistas}
+	\begin{block}{Problema}
+		Cada fila de $M$ $=$ una columna $\Rightarrow$ tablas con tantas columnas como
+		registros. Poco realista (los datos reales tienen muchas más filas que columnas).
+	\end{block}
+	\vspace{0.5em}
+	Dos heurísticas, que \alert{preservan} la capacidad de reconstrucción:
+	\begin{enumerate}
+		\item \concept{Compresión de columnas}: varias columnas categóricas $\to$ un
+		      único atributo numérico (p. ej. una fecha o rango).
+		\item \concept{Ofuscación con registros señuelo}: esconder la tabla vulnerable
+		      dentro de una mucho más grande con registros irrelevantes.
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Compresión de columnas: vector de bits}
+	Queremos reemplazar $c$ columnas categóricas $C_1,\ldots,C_c$ por un único
+	atributo numérico $Z$, sin perder capacidad de reconstrucción.
+	\vspace{0.4em}
+	\begin{itemize}
+		\item Para cada columna $C_j$ fijamos su \concept{matching value} $v_j^\star$ (el
+		      valor que dispara la consulta original sobre $C_j$).
+		\item Para cada registro $r$ definimos un vector de bits $b(r) =
+			      (b_1(r),\ldots,b_c(r)) \in \{0,1\}^c$, uno por columna:
+		      \[
+			      b_j(r) =
+			      \begin{cases}
+				      1 & \text{si } C_j(r) = v_j^\star \\
+				      0 & \text{en caso contrario}
+			      \end{cases}
+		      \]
+	\end{itemize}
+	\vspace{0.4em}
+	\begin{exampleblock}{Ejemplo ($c=3$)}
+		Columnas \texttt{seniority}, \texttt{department}, \texttt{employment\_type}
+		con \emph{matching values} \texttt{senior}, \texttt{payments}, \texttt{full
+			time}. Un registro con \texttt{seniority='senior'} y
+		\texttt{employment\_type='full time'}, pero
+		\texttt{department}$\neq$\texttt{'payments'}: $b(r) = (1,0,1)$.
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Compresión de columnas: de bits a intervalo}
+	El vector $b(r)$ se mapea a un único entero mediante codificación binaria
+	estándar:
+	\[
+		\text{code}(r) = \sum_{j=1}^{c} 2^{c-j}\, b_j(r) \in \{0,\ldots,2^c - 1\}
+	\]
+	\begin{exampleblock}{Continuando el ejemplo}
+		$b(r) = (1,0,1) \Rightarrow \text{code}(r) = 2^2\cdot 1 + 2^1\cdot 0 + 2^0\cdot 1 = 5$.
+	\end{exampleblock}
+	\vspace{0.3em}
+	Cada código $u$ define un \concept{intervalo disjunto} $I_u = [u, u+1)$; el
+	atributo comprimido cae en $Z(r) \in I_{\text{code}(r)}$.
+	\vspace{0.4em}
+	\begin{itemize}
+		\item Las consultas categóricas se reescriben como \concept{consultas de rango}
+		      (\texttt{>= AND <}), seleccionando \emph{exactamente} los mismos registros.
+		\item Compatible con formatos comunes: ventanas temporales, rangos de edad\ldots
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Ejemplo: comprimiendo 3 columnas en \texttt{start\_date}}
+	Comprimimos \texttt{seniority} ($b_1$), \texttt{department} ($b_2$) y
+	\texttt{employment\_type} ($b_3$) en una única columna \texttt{start\_date}
+	($c=3 \Rightarrow 2^3=8$ códigos, $u=0,\ldots,7$).
+	\vspace{0.5em}
+	\begin{block}{Mapeo de código a fecha}
+		Cada intervalo unitario $[u,u+1)$ representa 6 meses a partir de
+		\texttt{2020-01-01}. Por ejemplo, $u=5 \Rightarrow [$\texttt{2022-07-01},
+		\texttt{2023-01-01}$)$.
+	\end{block}
+	\vspace{0.4em}
+	Objetivo: reescribir la consulta original sobre \texttt{department} como una
+	consulta de rango sobre \texttt{start\_date}, en dos pasos: primero a
+	\emph{código}, después a \emph{fecha}.
+\end{frame}
+
+\begin{frame}[fragile]
+	\frametitle{Paso 1: de la consulta original al código}
+	\begin{block}{Consulta original}
+		\texttt{\small SELECT AVG(salary) FROM table WHERE department = 'payments';}
+	\end{block}
+	\vspace{0.4em}
+	\texttt{department = 'payments'} fija $b_2=1$; $b_1,b_3$ quedan libres:
+	\begin{itemize}
+		\item $b_1=0 \Rightarrow \text{code}\in\{2,3\}$ (según $b_3$); \quad
+		      $b_1=1 \Rightarrow \text{code}\in\{6,7\}$
+		\item $b_3$ (bit menos significativo) recorre ambos valores en cada caso
+		      $\Rightarrow$ códigos consecutivos $\Rightarrow$ rangos $[2,4)$ y $[6,8)$
+	\end{itemize}
+	\vspace{0.3em}
+	\begin{block}{Consulta por código}
+		\begin{minted}[fontsize=\scriptsize]{sql}
+SELECT AVG(salary) FROM table
+    WHERE (range >= 2 AND range < 4)
+       OR (range >= 6 AND range < 8);
+		\end{minted}
+	\end{block}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Paso 2: de código a fecha}
+	Usando el mapeo $u \mapsto$ \texttt{2020-01-01} $+\ 6u$ meses:
+	\begin{itemize}
+		\item $[2,4) \Rightarrow [$\texttt{2021-01-01}, \texttt{2022-01-01}$)$
+		\item $[6,8) \Rightarrow [$\texttt{2023-01-01}, \texttt{2024-01-01}$)$
+	\end{itemize}
+	\vspace{0.4em}
+	\begin{block}{Observación}
+		El mapeo es \concept{monótono}: intervalos de código consecutivos se
+		traducen en intervalos de fecha consecutivos, sin romper la estructura de
+		rango.
+	\end{block}
+\end{frame}
+
+\begin{frame}[fragile]
+	\frametitle{Paso 3: consulta final en \texttt{start\_date}}
+	\begin{block}{Consulta reescrita}
+		\begin{minted}[fontsize=\scriptsize]{sql}
+SELECT AVG(salary) FROM table
+    WHERE (start_date >= '2021-01-01' AND start_date < '2022-01-01')
+       OR (start_date >= '2023-01-01' AND start_date < '2024-01-01');
+		\end{minted}
+	\end{block}
+	\vspace{0.5em}
+	Selecciona \emph{exactamente} los mismos registros que
+	\texttt{department = 'payments'} $\Rightarrow$ se preservan las garantías
+	matemáticas de reconstrucción.
+\end{frame}
+
+\begin{frame}
+	\frametitle{Ofuscación con registros señuelo}
+	Se agregan $k$ registros \concept{señuelo} que \alert{ninguna} consulta selecciona
+	(no contienen ningún \emph{matching value}). El sistema queda:
+	\[
+		M' =
+		\begin{bmatrix}
+			0 & \cdots & 0 & q_1 & 0 & \cdots & 0 \\
+			\vdots & \ddots & \vdots & \vdots & \vdots & \ddots & \vdots \\
+			0 & \cdots & 0 & q_n & 0 & \cdots & 0
+		\end{bmatrix}
+	\]
+	$M's' = b$ se reduce al sistema original $Ms = b$ $\Rightarrow$ la reconstrucción
+	del núcleo vulnerable se preserva.
+	\vspace{0.4em}
+	\begin{itemize}
+		\item Ajuste: la consulta global $\mathbf{1}_n$ se reemplaza por la
+		      \concept{negación} $\bar{q}_{n-1}$ de otra consulta (válido con $p=\tfrac12$,
+		      $c=\tfrac14$), para que los señuelos no la afecten.
+		\item La tabla resultante es más creíble; solo una fracción es reconstruible.
+	\end{itemize}
+\end{frame}

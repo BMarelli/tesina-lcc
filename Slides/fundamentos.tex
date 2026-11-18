@@ -1,0 +1,100 @@
+\begin{frame}
+	\frametitle{Consultas agregadas como vectores}
+	Base de datos con $n$ registros; $s_i \in \mathbb{R}$ es el valor \concept{sensible}
+	del registro $i$. Cada consulta promedia un subconjunto $R_j \subseteq \{1,\ldots,n\}$:
+	\[
+		\operatorname{prom}_{R_j} = \frac{1}{|R_j|}\sum_{i \in R_j} s_i
+		= \frac{\vec{q}_j \cdot \vec{s}}{|R_j|}
+	\]
+	donde $\vec{q}_j \in \{0,1\}^n$ es un \concept{vector binario}: $(\vec{q}_j)_i
+		= 1 \iff i \in R_j$. \vspace{0.6em}
+	\begin{exampleblock}{Ejemplo ($n=4$, $R_1=\{3,4\}$)}
+		\[
+			\vec{q}_1 = (0,0,1,1), \qquad
+			\operatorname{prom}_{R_1} = \frac{s_3 + s_4}{2}
+		\]
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}
+	\frametitle{De muchas consultas a un sistema lineal}
+	$m$ consultas $\Rightarrow$ apilamos los $\vec{q}_j$ como filas de una matriz
+	$M \in \{0,1\}^{m \times n}$:
+	\[
+		M\vec{s} = \vec{b}
+	\]
+	\begin{columns}[T]
+		\begin{column}{0.5\textwidth}
+			\[
+				M =
+				\begin{bmatrix}
+					0 & 0 & 1 & 1 \\
+					0 & 1 & 0 & 1 \\
+					1 & 0 & 1 & 0 \\
+					1 & 1 & 1 & 1
+				\end{bmatrix}
+			\]
+		\end{column}
+		\begin{column}{0.5\textwidth}
+			\small
+			\begin{itemize}
+				\item $q_1$: nacionalidad = argentina
+				\item $q_2$: género = masculino
+				\item $q_3$: antigüedad = senior
+				\item $q_4$: todos los registros
+			\end{itemize}
+		\end{column}
+	\end{columns}
+	\vspace{0.6em}
+	\begin{block}{Pregunta clave}
+		¿Cuántas y cuáles consultas determinan \emph{de forma única} todos los $s_i$?
+		$\Longrightarrow$ es una pregunta de \concept{álgebra lineal}.
+	\end{block}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Rango, independencia lineal y vulnerabilidad}
+	\begin{block}{Reconstrucción exacta}
+		El sistema $M\vec{s} = \vec{b}$ tiene \alert{solución única} si y solo si
+		$\operatorname{rango}(M) = n$. En ese caso $\vec{s} = M^{-1}\vec{b}$.
+	\end{block}
+	\vspace{0.4em}
+	\begin{definition}[Tabla vulnerable]
+		El par $(D, Q)$ ---tabla y consultas--- es \concept{vulnerable} si la matriz
+		de consultas asociada $M \in \{0,1\}^{m\times n}$ satisface
+		$\operatorname{rango}(M) = n$.
+	\end{definition}
+	\vspace{0.4em}
+	\begin{itemize}
+		\item No hace falta consulta maliciosa ni acceso privilegiado: surge solo de la
+		      \concept{estructura algebraica} de las consultas publicadas.
+		\item Caso trivial ($R=\{i\}$) se descarta: nos enfocamos en consultas que agregan
+		      \emph{muchos} registros ($|R_i| \approx n/2$), como las publicaciones reales.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Modelo de amenaza}
+	\begin{columns}[T]
+		\begin{column}{0.5\textwidth}
+			\textbf{El publicador} posee $D$ con $n$ registros: atributos visibles
+			+ un atributo sensible $s_i$ (suprimido). Responde:
+			\[ b_j = \operatorname{avg}\{s_i \mid i \in R_j\} \]
+		\end{column}
+		\begin{column}{0.5\textwidth}
+			\textbf{El adversario} conoce:
+			\begin{enumerate}
+				\item la estructura de la tabla,
+				\item los valores publicados $b_1,\ldots,b_m$,
+				\item las condiciones de cada consulta.
+			\end{enumerate}
+			Busca reconstruir $\vec{s}$.
+		\end{column}
+	\end{columns}
+	\vspace{1em}
+	\begin{block}{El desafío de este trabajo}
+		Construir una tabla sintética y consultas que \emph{parezcan legítimas}
+		(cada una agrega muchos registros) pero que, en conjunto, produzcan un sistema
+		de \alert{rango completo}.
+	\end{block}
+\end{frame}

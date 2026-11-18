@@ -1,0 +1,77 @@
+\begin{frame}
+	\frametitle{Implementación}
+	Se desarrolló una \concept{CLI en Python} que integra todas las técnicas:
+	\begin{itemize}
+		\item construye matrices de consulta de rango completo (guiado por MIP),
+		\item sintetiza la tabla resultante,
+		\item opcionalmente aplica \concept{compresión} de columnas categóricas,
+		\item o \concept{expansión} mediante Hadamard/Sylvester para tablas más grandes,
+		\item y aplica la técnica de \concept{registros señuelo}.
+	\end{itemize}
+	\vspace{0.6em}
+	\begin{block}{Validación}
+		Esquemas inspirados en datasets reales de \concept{Kaggle}, usados como
+		referencia estructural en 4 dominios: salud, finanzas, educación y sistemas de red.
+	\end{block}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Ejemplo: aprobación de préstamos}
+	Esquema con \texttt{city}, \texttt{credit\_score}, \texttt{loan\_amount},
+	\texttt{years\_employed}, \texttt{points}, \texttt{loan\_approval} y el sensible
+	\texttt{income}.
+	\begin{itemize}
+		\item Atributos enteros $\to$ \concept{compresión por rangos}: 14 columnas
+		      codificables (credit\_score: 4, loan\_amount: 4, years\_employed: 3, points:
+		      3).
+		\item $p=\tfrac12$, $c=\tfrac14$ $\Rightarrow$ tabla múltiplo de 4: \concept{16 registros}.
+		\item Se generan 8 con MIP y se duplican con \concept{Hadamard}.
+	\end{itemize}
+	\vspace{0.3em}
+	\scriptsize
+	\begin{minipage}{\textwidth}
+		\texttt{SELECT AVG(income) FROM table WHERE city = 'New York';}\\
+		\texttt{SELECT AVG(income) FROM table WHERE (credit\_score >= 340 AND credit\_score < 380) OR \ldots;}
+	\end{minipage}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Resultados: configuraciones reconstruibles}
+	\begin{columns}[T]
+		\begin{column}{0.52\textwidth}
+			\centering\footnotesize
+			\textbf{Todos los registros vulnerables}\\[0.3em]
+			\begin{tabular}{lccc}
+				\toprule
+				\textbf{Dataset} & \textbf{Reg.} & $\mathbf{p}$ & $\mathbf{c}$ \\
+				\midrule
+				Seguro médico   & 8  & 0.5   & 0.25  \\
+				Préstamos       & 16 & 0.5   & 0.25  \\
+				CGPA estudiantes& 16 & 0.625 & 0.375 \\
+				Telemetría red  & 24 & 0.5   & 0.25  \\
+				\bottomrule
+			\end{tabular}
+		\end{column}
+		\begin{column}{0.48\textwidth}
+			\centering\footnotesize
+			\textbf{Con registros señuelo}\\[0.3em]
+			\begin{tabular}{lcc}
+				\toprule
+				\textbf{Dataset} & \textbf{Total} & \textbf{\% vuln.} \\
+				\midrule
+				Préstamos      & 80   & 10\% \\
+				Préstamos      & 160  & 5\%  \\
+				Préstamos      & 800  & 1\%  \\
+				Telemetría     & 240  & 10\% \\
+				Telemetría     & 480  & 5\%  \\
+				Telemetría     & 2400 & 1\%  \\
+				\bottomrule
+			\end{tabular}
+		\end{column}
+	\end{columns}
+	\vspace{1em}
+	\begin{block}{Conclusión empírica}
+		El núcleo reconstruible puede ser apenas el \alert{1\%} de la tabla publicada
+		y aún así recuperarse \emph{exactamente}, sin alterar los agregados.
+	\end{block}
+\end{frame}

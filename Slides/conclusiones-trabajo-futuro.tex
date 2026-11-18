@@ -1,13 +1,55 @@
 \begin{frame}
-	\frametitle{Conclusiones}
+	\frametitle{Contribuciones principales}
+	\begin{enumerate}
+		\item Un \concept{algoritmo} que genera promedios y atributos visibles para que los
+		      valores sensibles se infieran de forma única.
+		\item Una \concept{formulación matemática} como búsqueda de ecuaciones linealmente
+		      independientes, apoyada en MIP e invariantes que dan solidez al enfoque.
+		\item Una \concept{conexión novedosa con las matrices de Hadamard}, clave para
+		      sortear las limitaciones de los solvers.
+		\item \concept{Heurísticas} (compresión) que reducen los atributos extra y mantienen
+		      tablas realistas.
+		\item \concept{Técnicas de ofuscación} para esconder registros vulnerables dentro de
+		      tablas más grandes.
+		\item Una \concept{herramienta práctica} que automatiza todo el proceso, reproducible
+		      sobre esquemas tipo Kaggle.
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Trabajo futuro}
 	\begin{itemize}
-		\item Te recibiste.
+		\item \concept{Reconstrucción aproximada}: inferir los valores dentro de rangos
+		      acotados, y estudiar cómo la granularidad se correlaciona con el riesgo.
+		\item \concept{Otros agregados}: medianas, varianzas, percentiles (más allá de
+		      promedios y sumas).
+		\item \concept{Múltiples atributos sensibles} reconstruibles simultáneamente.
+		\item \concept{Generalizar la ofuscación} a valores arbitrarios de $p$ y $c$,
+		      más allá de $p=\tfrac12$, $c=\tfrac14$.
 	\end{itemize}
 \end{frame}
 
 \begin{frame}
-	\frametitle{Trabajo a Futuro}
+	\frametitle{Reflexiones finales}
+	\begin{block}{}
+		La publicación de estadísticas agregadas se considera segura, pero bajo ciertas
+		condiciones \alert{permite reconstruir valores sensibles individuales}.
+	\end{block}
+	\vspace{0.5em}
 	\begin{itemize}
-		\item Cosas que alguien mas capaz hace pero no creo.
+		\item Fortaleza del enfoque: produce agregados \concept{no triviales} que parecen
+		      inocentes y cubren porciones grandes del dataset (p. ej. la mitad), en lugar de
+		      consultas sospechosas sobre registros individuales.
+		\item Objetivo último: \concept{crear conciencia} sobre estos riesgos y fomentar
+		      prácticas de publicación de datos más responsables.
 	\end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+	\centering
+	\vspace{2cm}
+	{\Huge \textbf{¡Gracias!}}\\[1cm]
+	{\large ¿Preguntas?}\\[1.5cm]
+	{\small Bautista Marelli --- Director: Alejandro Russo\\
+		Licenciatura en Ciencias de la Computación --- UNR}
 \end{frame}

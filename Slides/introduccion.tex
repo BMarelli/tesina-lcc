@@ -1,6 +1,42 @@
 \begin{frame}
-	\frametitle{Introduccion}
+	\frametitle{El problema}
 	\begin{itemize}
-		\item Hola, soy tu tesina. Felicidades.
+		\item La publicación de \concept{estadísticas agregadas} (promedios, sumas) es una
+		      práctica habitual en censos, reportes salariales, estudios de salud, etc.
+		\item Se asume que la agregación es una forma \emph{segura} de compartir datos: ``el
+		      promedio no revela valores individuales''.
+		\item[]
+		\item \concept{Dinur y Nissim} (2003): respondiendo $n\log n$ consultas de suma con
+		      error acotado ($<\sqrt n$) sobre una base binaria, se reconstruye casi toda la
+		      base. Pero es un resultado \alert{existencial}: asume que la base y las
+		      consultas ya existen, sin decir cómo construirlas.
+		\item El mismo fenómeno, a escala poblacional: censo de EE.UU., AOL, Netflix, taxis
+		      de NYC.
 	\end{itemize}
+	\vspace{0.5em}
+	\begin{block}{Idea central: invertimos la pregunta}
+		En vez de partir de un dataset y consultas existentes y preguntar si la
+		reconstrucción es posible, \alert{construimos desde cero} una tabla y consultas
+		``inocentes'' que la garanticen.
+	\end{block}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Objetivos del trabajo}
+	Operacionalizar el teorema de Dinur y Nissim: llevarlo de un planteo
+	idealizado a un escenario concreto. Dado únicamente el \emph{schema} de una
+	tabla:
+	\begin{enumerate}
+		\item \concept{Diseñar un algoritmo} que, a partir de una tabla con un atributo visible
+		      y otro numérico sensible, genere automáticamente promedios y nuevos atributos
+		      visibles que permitan \emph{inferir} los valores sensibles.
+		\item \concept{Formular el problema matemáticamente}: hallar ecuaciones linealmente
+		      independientes sobre el atributo sensible.
+		\item Desarrollar \concept{heurísticas} que minimicen los atributos extra y mantengan
+		      las tablas realistas.
+		\item \concept{Ocultar registros vulnerables} dentro de tablas más grandes con datos
+		      no sensibles.
+		\item Implementar una \concept{herramienta práctica} que automatice la generación,
+		      reproducible y accesible.
+	\end{enumerate}
 \end{frame}

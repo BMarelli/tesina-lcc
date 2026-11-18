@@ -1,0 +1,22 @@
+\begin{frame}
+	\frametitle{Estado del arte}
+	\begin{itemize}
+		\item \concept{Anonimización tradicional}: $k$-anonimidad, $\ell$-diversidad,
+		      $t$-cercanía. Fallan ante información auxiliar o estadísticas publicadas en paralelo.
+		\item \concept{Inferencia en bases estadísticas}: ataques de \emph{tracker}.
+		      Dinur \& Nissim: con $n\log n$ consultas y errores menores a $\sqrt{n}$ se
+		      puede reconstruir casi toda la base. Dwork \& Yekhanin extienden estos
+		      resultados.
+		\item \concept{Reconstrucción en la práctica}: \emph{Linear Program Reconstruction}
+		      (Cohen \& Nissim) muestra viabilidad real con datos categóricos y continuos.
+		\item \concept{Privacidad diferencial (DP)}: noción robusta para publicar estadísticas
+		      con ruido calibrado.
+		\item \concept{Métricas de privacidad}: Anonymeter, Privacy Meter, SDMetrics\ldots
+		      basadas en \emph{ataques de inferencia}.
+	\end{itemize}
+	\begin{block}{Nuestra diferencia}
+		En lugar de explotar estructura incidental, \alert{diseñamos} la tabla y las consultas
+		para que el sistema lineal tenga \concept{rango completo} $\Rightarrow$ reconstrucción
+		exacta, no inferencia estadística. Es una \emph{prueba de estrés} para políticas de divulgación sin DP.
+	\end{block}
+\end{frame}
