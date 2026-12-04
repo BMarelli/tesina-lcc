@@ -1,77 +1,184 @@
+% Resultados (~4 min). Tesina: Capítulo 7.
+
+% (0:45) Tesina: Sección 7.1.
 \begin{frame}
 	\frametitle{Implementación}
-	Se desarrolló una \concept{CLI en Python} que integra todas las técnicas:
-	\begin{itemize}
-		\item construye matrices de consulta de rango completo (guiado por MIP),
-		\item sintetiza la tabla resultante,
-		\item opcionalmente aplica \concept{compresión} de columnas categóricas,
-		\item o \concept{expansión} mediante Hadamard/Sylvester para tablas más grandes,
-		\item y aplica la técnica de \concept{registros señuelo}.
-	\end{itemize}
-	\vspace{0.6em}
+	Una \concept{CLI en Python} que integra todas las técnicas:
+	\vspace{1em}
+
+	\centering
+	\resizebox{\textwidth}{!}{%
+		\begin{tikzpicture}[node distance=0.3cm, every node/.append style={font=\small}]
+			\node[box, text width=1.65cm] (schema) {Esquema\\{\scriptsize atributos y sensible}};
+			\node[box, text width=1.65cm, fill=coolblue!30, right=of schema] (mip) {MILP\\{\scriptsize matriz de rango $n$}};
+			\node[box, text width=1.65cm, right=of mip] (had) {Hadamard\\{\scriptsize opcional: escalar}};
+			\node[box, text width=1.65cm, right=of had] (comp) {Compresión\\{\scriptsize opcional}};
+			\node[box, text width=1.65cm, right=of comp] (syn) {Síntesis\\{\scriptsize tabla y consultas}};
+			\node[box, text width=1.65cm, right=of syn] (dec) {Señuelos\\{\scriptsize opcional}};
+			\node[box, text width=1.65cm, draw=coolred, fill=coolred!8, right=of dec] (out) {Tabla + consultas SQL};
+			\draw[arr] (schema) -- (mip);
+			\draw[arr] (mip) -- (had);
+			\draw[arr] (had) -- (comp);
+			\draw[arr] (comp) -- (syn);
+			\draw[arr] (syn) -- (dec);
+			\draw[arr] (dec) -- (out);
+		\end{tikzpicture}%
+	}
+
+	\vspace{1.5em}
+	\raggedright
 	\begin{block}{Validación}
-		Esquemas inspirados en datasets reales de \concept{Kaggle}, usados como
-		referencia estructural en 4 dominios: salud, finanzas, educación y sistemas de red.
+		Esquemas inspirados en conjuntos de datos reales de \concept{Kaggle}, en cuatro
+		dominios: salud, finanzas, educación y sistemas de red.
 	\end{block}
 \end{frame}
 
+% (1:15) Tesina: Sección 7.2.1 (Tabla 7.1 y el cálculo de columnas codificables).
 \begin{frame}
 	\frametitle{Ejemplo: aprobación de préstamos}
-	Esquema con \texttt{city}, \texttt{credit\_score}, \texttt{loan\_amount},
-	\texttt{years\_employed}, \texttt{points}, \texttt{loan\_approval} y el sensible
-	\texttt{income}.
-	\begin{itemize}
-		\item Atributos enteros $\to$ \concept{compresión por rangos}: 14 columnas
-		      codificables (credit\_score: 4, loan\_amount: 4, years\_employed: 3, points:
-		      3).
-		\item $p=\tfrac12$, $c=\tfrac14$ $\Rightarrow$ tabla múltiplo de 4: \concept{16 registros}.
-		\item Se generan 8 con MIP y se duplican con \concept{Hadamard}.
-	\end{itemize}
-	\vspace{0.3em}
-	\scriptsize
-	\begin{minipage}{\textwidth}
-		\texttt{SELECT AVG(income) FROM table WHERE city = 'New York';}\\
-		\texttt{SELECT AVG(income) FROM table WHERE (credit\_score >= 340 AND credit\_score < 380) OR \ldots;}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Resultados: configuraciones reconstruibles}
 	\begin{columns}[T]
-		\begin{column}{0.52\textwidth}
-			\centering\footnotesize
-			\textbf{Todos los registros vulnerables}\\[0.3em]
-			\begin{tabular}{lccc}
+		\begin{column}{0.44\textwidth}
+			\scriptsize
+			\begin{tabular}{@{}lll@{}}
 				\toprule
-				\textbf{Dataset} & \textbf{Reg.} & $\mathbf{p}$ & $\mathbf{c}$ \\
+				\textbf{Campo}                       & \textbf{Tipo} & \textbf{Valores}             \\
 				\midrule
-				Seguro médico   & 8  & 0.5   & 0.25  \\
-				Préstamos       & 16 & 0.5   & 0.25  \\
-				CGPA estudiantes& 16 & 0.625 & 0.375 \\
-				Telemetría red  & 24 & 0.5   & 0.25  \\
+				city                                 & enum          & New York, Miami, \ldots      \\
+				credit\_score                        & int           & 300--850                     \\
+				loan\_amount                         & int           & \$1\,000--\$50\,000          \\
+				years\_employed                      & int           & 0--40                        \\
+				points                               & int           & 10--100                      \\
+				loan\_approval                       & boolean       & True, False                  \\
+				\textcolor{coolred}{\textbf{income}} & int           & \textcolor{coolred}{\faLock} \\
 				\bottomrule
 			\end{tabular}
 		\end{column}
-		\begin{column}{0.48\textwidth}
+		\begin{column}{0.52\textwidth}
+			\small
+			Atributos enteros $\Rightarrow$ \concept{compresión por rangos}: con $k$ intervalos
+			se codifican $\lfloor\log_2 k\rfloor$ columnas.\\[0.4em]
+			\scriptsize
+			\begin{tabular}{@{}lccc@{}}
+				\toprule
+				\textbf{Atributo}            & \textbf{Ancho} & \textbf{Intervalos} & \textbf{Columnas} \\
+				\midrule
+				credit\_score                & 20             & 28                  & 4                 \\
+				loan\_amount                 & \$1\,600       & 31                  & 4                 \\
+				years\_employed              & 3              & 14                  & 3                 \\
+				points                       & 6              & 15                  & 3                 \\
+				\midrule
+				\multicolumn{3}{@{}l}{Total} & \textbf{14}                                              \\
+				\bottomrule
+			\end{tabular}
+		\end{column}
+	\end{columns}
+	\vspace{0.8em}
+	\begin{itemize}\small
+		\item Con $p=\tfrac12$, $c=\tfrac14$ el tamaño debe ser múltiplo de 4: \concept{16
+			      registros}, 8 con MILP y duplicados con \concept{Hadamard}.
+		\item \texttt{city} binaria (\texttt{New York}/\texttt{Miami}, \emph{matching value}
+		      \texttt{New York}); \texttt{loan\_approval} no interviene y se completa al azar.
+	\end{itemize}
+\end{frame}
+
+% (1:00) Tesina: Fig. 7.1 (extracto y consultas) y la extensión con señuelos.
+% Se muestran dos de las consultas de la Fig. 7.1; la de credit_score (cuatro rangos)
+% no entra en una línea.
+\begin{frame}
+	\frametitle{Ejemplo: la tabla y las consultas generadas}
+	\centering
+	\begin{tikzpicture}[cell/.style={
+					font=\scriptsize, minimum height=0.42cm, text height=7pt,
+					text depth=2pt, inner xsep=2.5pt, inner ysep=1.5pt,
+					draw=gray!35, fill=white, align=left}]
+		\matrix (db) [matrix of nodes, ampersand replacement=\&,
+			column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+			nodes={cell},
+			column 1/.style={nodes={text width=1.45cm}},
+			column 2/.style={nodes={text width=1.25cm}},
+			column 3/.style={nodes={text width=1.25cm}},
+			column 4/.style={nodes={text width=0.85cm}},
+			column 5/.style={nodes={text width=0.85cm}},
+			column 6/.style={nodes={text width=1.15cm}},
+			column 7/.style={nodes={text width=1.05cm, align=center, text=coolred, fill=coolred!8}},
+			row 1/.style={nodes={fill=coolblue, draw=coolblue, text=white, font=\scriptsize\bfseries}},
+			row 1 column 7/.style={nodes={fill=coolred, draw=coolred}},
+		] {
+			city      \& credit score \& loan amount \& years \& points \& approval \& income  \\
+			New York  \& 616          \& 25312       \& 21    \& 56     \& False    \& \faLock \\
+			New York  \& 415          \& 7247        \& 7     \& 36     \& True     \& \faLock \\
+			New York  \& 302          \& 25920       \& 1     \& 32     \& True     \& \faLock \\
+			Miami     \& 497          \& 10005       \& 13    \& 41     \& False    \& \faLock \\
+			...	      \& ...          \& ...         \& ...   \& ...    \& ...      \& \faLock \\
+		};
+
+		\node[anchor=south west, inner sep=0pt, font=\small\bfseries]
+		at ([yshift=4pt]db.north west) {\faUsers\ Publicación 1: la tabla generada};
+		\node[anchor=south east, inner sep=0pt, font=\scriptsize, text=coolred]
+		at ([yshift=4pt]db.north east) {\faLock\ nunca se publica};
+
+		\node[draw=coolblue, thick, rounded corners=3pt, fill=coolblue!6, inner sep=5pt,
+			below=0.25cm of db, text width=12.65cm, align=left, font=\scriptsize] (avg) {%
+			{\small\bfseries\textcolor{coolblue}{\faChartBar}\ Publicación 2: los promedios}\hfill
+			\texttt{\sqlkw{SELECT} AVG(income) \sqlkw{FROM} table \sqlkw{WHERE} \ldots}\\[3pt]
+			\begin{tabular}{@{}l@{}}
+				\texttt{city = \sqlstr{New York};} \\[2pt]
+				\texttt{(points >= 22 AND points < 34)} \\
+				\texttt{\hphantom{(}OR (points >= 46 AND points < 58);}
+			\end{tabular}};
+	\end{tikzpicture}
+
+	% \vspace{0.3em}
+	% \raggedright\small
+	% \begin{block}<2->{Con señuelos}
+	% 	El promedio general se reemplaza por \texttt{city = \textquotesingle Miami\textquotesingle}
+	% 	(la negación de \texttt{New York}). Los señuelos toman \texttt{Tulsa}, \texttt{Atlanta}
+	% 	o \texttt{Boston}: con 1\,600 registros, el núcleo reconstruible es apenas el
+	% 	\alert{1\%} y se recupera completo.
+	% \end{block}
+\end{frame}
+
+% (1:15) Tesina: Sección 7.2.2 (Tablas 7.2 y 7.3).
+% Los números son los de la Tabla 7.3 tal cual (decisión del autor: no cambiar la
+% tesina). Ojo: el texto de 7.2.1 habla de 1600 registros con el 1%.
+\begin{frame}
+	\frametitle{Resultados en otros esquemas}
+	\begin{columns}[T]
+		\begin{column}{0.54\textwidth}
+			\centering\footnotesize
+			\textbf{Todos los registros son vulnerables}\\[0.3em]
+			\begin{tabular}{lccc}
+				\toprule
+				\textbf{Conjunto de datos} & \textbf{Registros} & $\boldsymbol{p}$ & $\boldsymbol{c}$ \\
+				\midrule
+				Costos de seguro médico    & 8                  & 0.5              & 0.25             \\
+				Aprobación de préstamos    & 16                 & 0.5              & 0.25             \\
+				CGPA de estudiantes        & 16                 & 0.625            & 0.375            \\
+				Telemetría de redes        & 24                 & 0.5              & 0.25             \\
+				\bottomrule
+			\end{tabular}
+		\end{column}
+		\begin{column}{0.42\textwidth}
 			\centering\footnotesize
 			\textbf{Con registros señuelo}\\[0.3em]
 			\begin{tabular}{lcc}
 				\toprule
-				\textbf{Dataset} & \textbf{Total} & \textbf{\% vuln.} \\
+				\textbf{Conjunto} & \textbf{Total} & \textbf{Vulnerables} \\
 				\midrule
-				Préstamos      & 80   & 10\% \\
-				Préstamos      & 160  & 5\%  \\
-				Préstamos      & 800  & 1\%  \\
-				Telemetría     & 240  & 10\% \\
-				Telemetría     & 480  & 5\%  \\
-				Telemetría     & 2400 & 1\%  \\
+				Préstamos         & 80             & 10\%                 \\
+				Préstamos         & 160            & 5\%                  \\
+				Préstamos         & 800            & 1\%                  \\
+				Telemetría        & 240            & 10\%                 \\
+				Telemetría        & 480            & 5\%                  \\
+				Telemetría        & 2400           & 1\%                  \\
 				\bottomrule
 			\end{tabular}
 		\end{column}
 	\end{columns}
 	\vspace{1em}
-	\begin{block}{Conclusión empírica}
-		El núcleo reconstruible puede ser apenas el \alert{1\%} de la tabla publicada
-		y aún así recuperarse \emph{exactamente}, sin alterar los agregados.
+	\begin{block}{Conclusión}
+		Los esquemas evaluados abarcan dominios distintos y distintos $(p, c)$. Los registros
+		vulnerables pueden representar apenas el \alert{1\%} de la tabla publicada, sin alterar
+		ningún agregado.
 	\end{block}
 \end{frame}

@@ -1,55 +1,58 @@
+% Escalabilidad: matrices de Hadamard (~3 min). Tesina: Capítulo 6. NordSec: slide 9.
+
+% (1:30) Tesina: introducción del Cap. 6, Definición 6.1.1, Teorema 6.1.1.
+% Clics: el cuello de botella; la definición; el teorema.
 \begin{frame}
-	\frametitle{El problema de escalabilidad}
+	\frametitle{El cuello de botella del MILP}
 	\begin{itemize}
-		\item El algoritmo no está limitado teóricamente por $n$\ldots
-		\item \alert{pero} el solver MIP se vuelve costoso al crecer $n$: cada nuevo
-		      vector debe ser linealmente independiente de \emph{todos} los anteriores,
-		      y el espacio de búsqueda se reduce en cada iteración.
+		\item El algoritmo no está limitado por $n$ en teoría, \alert{pero} el MILP se vuelve
+		      costoso: cada vector nuevo debe ser independiente de \emph{todos} los
+		      anteriores, y el espacio de búsqueda se achica en cada paso.
 	\end{itemize}
-	\vspace{0.5em}
-	\begin{block}{Observación clave}
-		Con $p = \tfrac12$ y $c = \tfrac14$ (y $n$ múltiplo de 4), las matrices generadas
-		son \concept{balanceadas} y \concept{ortogonales} $\Rightarrow$ comparten estructura
-		con las \concept{matrices de Hadamard}.
+	\begin{block}<2->{Definición 6.1.1 (matriz de Hadamard)}
+		$H \in \{-1,1\}^{n\times n}$ es de Hadamard si sus filas son mutuamente ortogonales:
+		$HH^\top = nI_n$.
+	\end{block}
+	\begin{block}<3->{Teorema 6.1.1}
+		Si $M = [\mathbf{1}_n, q_1, \dots, q_{n-1}]^\top$ se genera con $p=\tfrac12$ y
+		$c=\tfrac14$, y $\phi(x) = 2x-1$, entonces $\phi(M)$ es una matriz de Hadamard.
 	\end{block}
 \end{frame}
 
+% (1:30) Tesina: Sección 6.2 (Sylvester, Teorema 6.2.1), 6.3 (ejemplo 8 -> 16) y 6.4
+% (limitaciones). Clics: Sylvester; volver a binario; el pipeline; las limitaciones.
 \begin{frame}
-	\frametitle{Matrices de Hadamard}
-	\begin{definition}
-		$H \in \{-1,1\}^{n\times n}$ es de \concept{Hadamard} si sus filas son
-		mutuamente ortogonales: $HH^T = nI_n$.
-	\end{definition}
-	\vspace{0.4em}
-	Con el mapeo $\phi:\{0,1\}\to\{-1,1\}$, $\phi(x) = 2x - 1$:
-	\begin{theorem}[Binaria $\to$ Hadamard]
-		Si $M\in\{0,1\}^{n\times n}$ se genera con $p=\tfrac12$, $c=\tfrac14$ y
-		$M = [\mathbf{1}_n, q_1,\ldots,q_{n-1}]^T$, entonces $\phi(M)$ es una matriz
-		de Hadamard.
-	\end{theorem}
+	\frametitle{Sylvester: un enfoque híbrido}
+	\begin{itemize}[<+->]
+		\item \concept{Sylvester (1867)}:
+		      $H_{2n}=\begin{bmatrix} H_n & H_n \\ H_n & -H_n \end{bmatrix}$ duplica el tamaño y
+		      sigue siendo de Hadamard.
+		\item \concept{Teorema 6.2.1}: con $\phi^{-1}(x) = \frac{x+1}{2}$ volvemos a una matriz
+		      binaria que cumple las invariantes con $p=\tfrac12$ y $c=\tfrac14$.
+	\end{itemize}
+	\vspace{0.6em}
+	\centering
+	\uncover<3->{\resizebox{0.85\textwidth}{!}{%
+				\begin{tikzpicture}[node distance=0.5cm]
+					\node[box, fill=coolblue!30] (mip) {MILP\\$n$ chico\\{\scriptsize diversidad}};
+					\node[box, right=of mip, text width=1.2cm] (phi) {$\phi$};
+					\node[box, fill=coolblue!30, right=of phi] (syl) {Sylvester\\$\times 2^k$\\{\scriptsize escala}};
+					\node[box, right=of syl, text width=1.2cm] (inv) {$\phi^{-1}$};
+					\node[box, draw=coolred, fill=coolred!8, right=of inv, text width=3.2cm] (out) {Matriz de consultas\\$n_{\text{base}}\cdot 2^k$ registros};
+					\draw[arr] (mip) -- (phi);
+					\draw[arr] (phi) -- (syl);
+					\draw[arr] (syl) -- (inv);
+					\draw[arr] (inv) -- (out);
+				\end{tikzpicture}%
+			}}
 	\vspace{0.3em}
-	El inverso $\phi^{-1}(x) = \tfrac{x+1}{2}$ permite volver a una matriz binaria
-	que conserva las invariantes ($p=\tfrac12$, $c=\tfrac14$).
-\end{frame}
 
-\begin{frame}
-	\frametitle{Construcción de Sylvester: enfoque híbrido}
-	Recursión que duplica el tamaño manteniendo la propiedad de Hadamard:
-	\[
-		H_{2n} =
-		\begin{bmatrix}
-			H_n & H_n \\
-			H_n & -H_n
-		\end{bmatrix}
-	\]
-	\begin{block}{Estrategia híbrida}
-		\begin{itemize}
-			\item \concept{MIP} para tamaños pequeños $\Rightarrow$ diversidad de instancias.
-			\item \concept{Sylvester} para escalar: $M \xrightarrow{\phi} \phi(M)
-				      \xrightarrow{\text{Sylvester}} H_{2^k} \xrightarrow{\phi^{-1}} M_{\text{grande}}$.
-		\end{itemize}
-	\end{block}
-	\vspace{0.3em}
-	\footnotesize\textbf{Limitaciones}: solo $p=\tfrac12$, $c=\tfrac14$; tamaños
-	$2^k$; la diversidad de las instancias escaladas queda determinada por la matriz base.
+	{\small\uncover<3->{Ejemplo (Sección 6.3): $M_e$ de $8\times 8$ $\to$ $M_{16}$ sin volver a
+				llamar al solver.}}
+
+	\vspace{0.6em}
+	\raggedright
+	\uncover<4->{%
+			\footnotesize\textbf{Limitaciones:} solo $p=\tfrac12$, $c=\tfrac14$; tamaños
+			$n_{\text{base}}\cdot 2^k$; la diversidad de las tablas grandes la fija la matriz base.}
 \end{frame}

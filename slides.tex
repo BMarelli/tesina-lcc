@@ -1,73 +1,135 @@
-\documentclass[pdf]{beamer}
+\documentclass[aspectratio=169,xcolor=table]{beamer}
+% Mismo aspecto que las slides de NordSec 2026 (slides/, NordSec.pdf):
+% Copenhagen, 16:9, sin barra de navegación ni headline.
 \usetheme{Copenhagen}
-\mode<presentation>{}
 
 \usepackage{pgfpages}
 %\setbeameroption{show notes on second screen=right}
-%\setbeameroption{show only notes}
 
 \usepackage[utf8]{inputenc}
-\usepackage[spanish]{babel}
-\usepackage{paralist}
-\usepackage{todonotes}
-\usepackage{stmaryrd}
-\usepackage{graphicx,xcolor}
-\usepackage{subcaption}
+% es-noshorthands: < y > activos rompen las especificaciones de overlay dentro de TikZ
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage{fontawesome5}
+\usepackage{appendixnumberbeamer}
+\usepackage{tikz}
+\usetikzlibrary{matrix,positioning,fit,calc,arrows.meta,decorations.pathreplacing}
 \graphicspath{{Imgs/}}
 
-\usepackage{array}
+% ---------------------------------------------------------------------------
+% Colores (los mismos que settings.mem.tex y las slides de NordSec)
+% ---------------------------------------------------------------------------
+\definecolor{coolblue}{RGB}{52, 152, 219}
+\definecolor{coolred}{RGB}{192, 57, 43}
+\definecolor{coolgreen}{RGB}{64, 168, 80}
+\definecolor{coolorange}{RGB}{230, 126, 34}
+\definecolor{LightGrey}{rgb}{0.82, 0.82, 0.82}
 
-\title{Titulo de tu Tesina}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamercolor{alerted text}{fg=coolred}
+\setbeamerfont{alerted text}{series=\bfseries}
+% Pie del tema split (autor | título) más el número de slide, para poder
+% referirse a una slide durante las preguntas. Las de respaldo no suman al total.
+\setbeamertemplate{footline}{%
+	\leavevmode%
+	\hbox{%
+		\begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex,leftskip=.3cm plus1fill,rightskip=.3cm]{author in head/foot}%
+			\usebeamerfont{author in head/foot}\insertshortauthor
+		\end{beamercolorbox}%
+		\begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{title in head/foot}%
+			\usebeamerfont{title in head/foot}\insertshorttitle\hfill\insertframenumber\,/\,\inserttotalframenumber
+		\end{beamercolorbox}}%
+	\vskip0pt%
+}
 
-\author[]{Tu Nombre}
+% ---------------------------------------------------------------------------
+% Macros
+% ---------------------------------------------------------------------------
+\newcommand{\concept}[1]{\textcolor{coolblue}{\textbf{#1}}}
+% SQL: palabras clave en azul, literales en verde
+\newcommand{\sqlkw}[1]{\textcolor{coolblue}{#1}}
+\newcommand{\sqlstr}[1]{\textcolor{coolgreen}{\textquotesingle #1\textquotesingle}}
+% matching value resaltado
+\newcommand{\nat}[1]{\textcolor{coolblue}{\textbf{#1}}}
+% celdas de M: 1 resaltado, 0 atenuado
+\newcommand{\qone}{\textcolor{coolblue}{\textbf{1}}}
+\newcommand{\qzero}{\textcolor{gray}{0}}
+% \two{celda}: vacía hasta el clic 2. \at{<clic>}{celda}: vacía hasta ese clic.
+\newcommand{\two}[1]{\alt<2->{#1}{}}
+\newcommand{\at}[2]{\alt<#1>{#2}{}}
+% Macros con parámetros: van acá porque dentro de un frame #1 tendría que ser ##1.
+% \pay{celda}: celda que se resalta desde el clic 2 (compresión paso a paso).
+\newcommand{\pay}[1]{\alt<2->{\cellcolor{coolblue!25}}{}#1}
+% Consultas de la tabla comprimida (respaldo)
+\newcommand{\sel}{\sqlkw{SELECT} AVG(salary) \sqlkw{FROM} table}
+\newcommand{\rng}[2]{(start\_date >= \sqlstr{#1} \sqlkw{AND} start\_date < \sqlstr{#2})}
+\DeclareMathOperator{\prom}{prom}
+\DeclareMathOperator{\rango}{rango}
+\DeclareMathOperator{\RowSpace}{RowSpace}
 
-\institute[]{
-    % \inst{1}
-    % Cifasis
-    % \and
-    \inst{1}
-    Departamento de Ciencias de la Computación\\
-    Facultad de Ciencias Exactas, Ingenieria y Agrimensura}
+\tikzset{
+	box/.style={draw=coolblue, fill=coolblue!8, rounded corners=3pt, align=center,
+			text width=1.9cm, minimum height=1.1cm, inner sep=4pt},
+	arr/.style={-{Stealth[length=2.4mm]}, line width=1pt, coolblue!70!black},
+	% visible on=<2->: el nodo ocupa su lugar desde el principio y aparece en ese clic
+	invisible/.style={opacity=0, text opacity=0},
+	visible on/.style={alt={#1{}{invisible}}},
+	alt/.code args={<#1>#2#3}{\alt<#1>{\pgfkeysalso{#2}}{\pgfkeysalso{#3}}},
+}
 
-\subject{Tesina}
-
-% PP Haskell
-\usepackage{listings}
-\usepackage{color}
-%\lstset{language=Haskell}
+% ---------------------------------------------------------------------------
+% Portada
+% ---------------------------------------------------------------------------
+\title[Datasets reconstruibles a partir de agregados]{Generación de datasets
+	reconstruibles a partir de publicaciones de datos agregados}
+\subtitle{Tesina de grado}
+\author[B. Marelli]{Bautista Marelli\\[0.2em]{\small Director: Alejandro Russo}}
+\institute{Licenciatura en Ciencias de la Computación\\
+	Facultad de Ciencias Exactas, Ingeniería y Agrimensura\\
+	Universidad Nacional de Rosario}
+\date{}
+\titlegraphic{\includegraphics[height=1.1cm]{UNR-escudo-1.jpg}}
 
 \begin{document}
 
 \begin{frame}
-	\titlepage{}
-	\note{%
-		\begin{itemize}
-			\item asd
-		\end{itemize}
-	}
+	\titlepage
 \end{frame}
 
 \begin{frame}
 	\frametitle{Contenido}
-	\tableofcontents{}
-	\note{%
-		Repasar el hilo de la presentación.
-
-		La presentación está dividia en 4 partes:
-		\begin{itemize}
-			\item Capítulo 1: haremos un repaso historico de la evolución de los
-			      microprocesadores.
-			\item Capítulo 2: introducimos el paralelismo a Haskell.
-			\item Capítulo 3: hablaremos no muy detenidamente sobre la implementación del
-			      trabajo.
-			\item Capítulo 4: conclusiones y trabajo futuro.
-		\end{itemize}
-	}
+	\tableofcontents
 \end{frame}
 
-\mode<all>
+\section{Introducción}
 \input{Slides/introduccion.tex}
+
+% \section{Estado del arte}
+% \input{Slides/estado-arte.tex}
+
+\section{Antecedentes}
+\input{Slides/fundamentos.tex}
+
+\section{Generación de tablas vulnerables}
+\input{Slides/generacion.tex}
+
+\section{Optimizaciones}
+\input{Slides/optimizaciones.tex}
+
+\section{Escalabilidad: matrices de Hadamard}
+\input{Slides/hadamard.tex}
+
+\section{Resultados}
+\input{Slides/resultados.tex}
+
+\section{Conclusiones}
 \input{Slides/conclusiones-trabajo-futuro.tex}
-\mode*
+
+% Slides de respaldo, solo para las preguntas. No cuentan en el total del pie.
+\appendix
+\input{Slides/apendice.tex}
 
 \end{document}

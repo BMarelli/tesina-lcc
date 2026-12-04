@@ -1,161 +1,209 @@
+% Generación de tablas vulnerables (~6 min). Tesina: Capítulo 4.
+% NordSec: slides 5c, 6, 7 y 7b.
+
+% (0:15) Transición: acá empieza la contribución.
 \begin{frame}
-	\frametitle{Generación: idea del algoritmo}
-	Construir una matriz binaria $M \in \{0,1\}^{m\times n}$ con
-	$\operatorname{rango}(M) = n$, de forma \concept{iterativa}.
+	\frametitle{Nuestra contribución}
 	\vspace{0.5em}
-	\begin{itemize}
-		\item Dos parámetros controlan el ``realismo'' de las consultas:
-		      \begin{itemize}
-			      \item \concept{Population value} $p$: cada consulta cubre exactamente
-			            $p\cdot n$ registros (unos). Si $p\approx\tfrac12$, parece inofensiva.
-			      \item \concept{Commonality value} $c$ (con $0\le c < p$): solapamiento
-			            controlado entre consultas ($c\cdot n$ unos compartidos).
-		      \end{itemize}
-		\item Se parte de $M_1 = [q_1]$ y en cada paso se agrega $q_i$ que \alert{aumenta el
-			      rango en 1}:
-		      \[
-			      M_i = \begin{bmatrix} M_{i-1} \\ q_i \end{bmatrix}
-		      \]
-		\item Equilibrio: demasiada similitud $\Rightarrow$ no sube el rango; demasiada
-		      diferencia $\Rightarrow$ consultas poco realistas.
-	\end{itemize}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Las dos invariantes garantizan independencia lineal}
-	Imponemos sobre cada nuevo vector $q_{m+1}$ (con $0\le c < p < 1$):
-	\[
-		q_{m+1}\cdot q_{m+1} = p\cdot n
-		\qquad\text{y}\qquad
-		\forall q_i \in M,\; q_{m+1}\cdot q_i = c\cdot n
-	\]
-	\begin{theorem}[Independencia lineal]
-		Si las filas de $M$ y un nuevo $q_{m+1}$ cumplen esas condiciones,
-		entonces $q_{m+1}\notin \operatorname{RowSpace}(M)$.
-	\end{theorem}
-	\begin{theorem}[Vector de unos]
-		Si $M\in\{0,1\}^{(n-1)\times n}$ satisface las invariantes, entonces
-		$\mathbf{1}_n \notin \operatorname{RowSpace}(M)$.
-	\end{theorem}
-	\small$\Rightarrow$ Basta agregar $\mathbf{1}_n$ (la consulta sobre \emph{todos}
-	los registros) para llegar a rango completo, sin volver a llamar al solver.
-\end{frame}
-
-\begin{frame}
-	\frametitle{Formulación MIP}
-	¿Cómo construir cada $q_{m+1}$? Mediante \concept{Programación Entera Mixta (MIP)}.
-	\begin{itemize}
-		\item Variable de decisión: $q_{m+1}\in\{0,1\}^n$ (vector booleano).
-		\item Restricciones $=$ las dos invariantes:
-		      \[
-			      \textstyle\sum_i (q_{m+1})_i = p\cdot n
-			      \qquad
-			      M \cdot q_{m+1} = (c\cdot n)\,\mathbf{1}
-		      \]
-		\item Objetivo: \texttt{Minimize(0)} --- es un problema de \emph{factibilidad pura}.
-		\item Implementado en Python con \concept{CVXPY} + solver \concept{GLPK\_MI}.
-	\end{itemize}
-	\vspace{0.5em}
-	\begin{block}{Ventaja}
-		El solver puede devolver \emph{distintas} soluciones válidas por ejecución
-		$\Rightarrow$ \concept{diversidad} de tablas sintéticas, todas con la misma
-		capacidad de reconstrucción.
+	\begin{block}{}
+		\centering
+		Dado \alert{solo el esquema}, \alert{construir} una tabla y promedios de apariencia
+		inocente que revelen \alert{cada valor sensible}.
 	\end{block}
-\end{frame}
-
-\begin{frame}
-	\frametitle{De la matriz a la tabla sintética}
-	Cada \alert{fila} de $M$ induce a la vez una \concept{columna} de la tabla y una
-	\concept{consulta agregada}. El $1$ se mapea al \emph{matching value} del atributo.
-	\vspace{0.6em}
-	\begin{center}
-		\scriptsize
-		$\begin{bmatrix} 0&0&0&1&0&1&1&1 \end{bmatrix}
-			\;\Longrightarrow\;$
-		\begin{tabular}{|c|}
-			\hline
-			\rowcolor{LightGrey}\textbf{nationality} \\\hline
-			italy              \\\hline
-			sweden             \\\hline
-			sweden             \\\hline
-			\textbf{argentina} \\\hline
-			italy              \\\hline
-			\textbf{argentina} \\\hline
-			\textbf{argentina} \\\hline
-			\textbf{argentina} \\\hline
-		\end{tabular}
-	\end{center}
-	\vspace{0.4em}
-	\begin{block}{Consulta asociada}
-		\texttt{\small SELECT AVG(salary) FROM table WHERE nationality = 'argentina';}
-	\end{block}
-\end{frame}
-
-\begin{frame}
-	\frametitle{El caso especial: la fila $\mathbf{1}_n$}
-	La última fila que agregamos a $M$ es siempre el vector de unos $\mathbf{1}_n$
-	(Teorema \textit{Vector de unos}, slide anterior): la consulta
-	\alert{sin condición de filtrado}, sobre \emph{todos} los registros.
-	\vspace{0.6em}
-	\begin{block}{Consulta asociada}
-		\texttt{\small SELECT AVG(salary) FROM table;}
-	\end{block}
-	\vspace{0.4em}
-	\begin{itemize}
-		\item No induce una nueva columna visible: es la única fila que no corresponde a
-		      ningún atributo del dataset.
-		\item Completa el rango a $n$ sin volver a invocar al solver MIP.
-	\end{itemize}
-\end{frame}
-
-\begin{frame}
-	\frametitle{Ejemplo: tabla generada ($n=8$, $p=0.5$, $c=0.25$)}
-	\scriptsize
+	\vspace{1.5em}
+	\renewcommand{\arraystretch}{1.8}
 	\centering
-	\begin{tabular}{|c|c|c|c|c|c|c|c|}
-		\hline
-		\rowcolor{LightGrey}
-		\textbf{nationality} & \textbf{gender} & \textbf{job} & \textbf{seniority} & \textbf{department} & \textbf{employment} & \textbf{marital} & \textbf{salary} \\\hline
-		italy     & male   & AI eng.   & senior      & payments  & contractor & married & *** \\\hline
-		sweden    & female & tech lead & semi sr.    & payments  & full time  & single  & *** \\\hline
-		sweden    & female & soft dev  & senior      & AI models & part-time  & single  & *** \\\hline
-		argentina & male   & soft dev  & senior      & payments  & full time  & single  & *** \\\hline
-		italy     & male   & soft dev  & junior      & AI models & full time  & married & *** \\\hline
-		argentina & female & AI eng.   & senior      & infra     & full time  & married & *** \\\hline
-		argentina & female & soft dev  & junior      & payments  & contractor & married & *** \\\hline
-		argentina & male   & tech lead & semi sr.    & infra     & part-time  & single  & *** \\\hline
+	\begin{tabular}{@{}r@{\quad}l@{\qquad}l@{\qquad}l@{}}
+		\textbf{1.} & \concept{Generar}   & dos invariantes garantizan la independencia & {\small\textcolor{gray}{Cap.~4}} \\
+		\textbf{2.} & \concept{Disimular} & tablas con apariencia más realista          & {\small\textcolor{gray}{Cap.~5}} \\
+		\textbf{3.} & \concept{Escalar}   & matrices de Hadamard                        & {\small\textcolor{gray}{Cap.~6}} \\
 	\end{tabular}
-	\vspace{0.8em}
-	\normalsize
-	\begin{itemize}
-		\item 8 consultas \texttt{AVG(salary)}, una por atributo + la consulta global.
-		\item El sistema resultante tiene rango $8$ $\Rightarrow$ los 8 salarios se
-		      reconstruyen exactamente.
+\end{frame}
+
+% (2:15) Tesina: Sección 4.1 (Teoremas 4.1.1 y 4.1.2).
+% Clics: population y q_1; commonality y q_2 (el solapamiento se pone naranja);
+% Teorema 4.1.1; Teorema 4.1.2.
+\begin{frame}
+	\frametitle{Dos invariantes garantizan la independencia}
+	Construimos $M$ (una fila 0/1 por consulta) fila por fila. Cada fila nueva $q$ cumple:
+	\begin{columns}[c]
+		\begin{column}{0.59\textwidth}
+			\begin{itemize}
+				\item \concept{Population value} $p$: $q\cdot q = p\,n$\\
+				      {\small selecciona $pn$ registros, p.\,ej.\ $p=\tfrac12$}
+				\item<2-> \concept{Commonality value} $c$: $q\cdot q_i = c\,n$\\
+				      {\small comparte $cn$ registros con cada fila anterior, p.\,ej.\ $c=\tfrac14$}
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.38\textwidth}
+			\centering\small
+			\newcommand{\one}{\cellcolor{coolblue!25}1}
+			\newcommand{\both}{\alt<2->{\cellcolor{coolorange!50}}{\cellcolor{coolblue!25}}1}
+			\setlength{\tabcolsep}{4pt}
+			\begin{tabular}{r|*{8}{c}}
+				$q_1$       & 0          & 0       & 0       & \both       & 0          & \one    & \one    & \both       \\
+				\two{$q_2$} & \two{\one} & \two{0} & \two{0} & \two{\both} & \two{\one} & \two{0} & \two{0} & \two{\both} \\
+			\end{tabular}\\[0.4em]
+			{\scriptsize 4 de 8 registros cada una \quad \uncover<2->{\colorbox{coolorange!50}{solapamiento: 2 registros}}}
+		\end{column}
+	\end{columns}
+	\vspace{0.5em}
+	\begin{block}<3->{Teorema 4.1.1}
+		Si las filas de $M$ cumplen ambas invariantes con $0 \le c < p < 1$ y $q$ también,
+		entonces $q\notin\RowSpace(M)$: el rango crece en uno.
+	\end{block}
+	\begin{itemize}\small
+		\item<4-> \concept{Teorema 4.1.2}: con $n-1$ filas así, el vector de unos
+		      $\mathbf{1}_n$ (el promedio general, sin \texttt{WHERE}) completa el rango $n$.
 	\end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]
-	\frametitle{Las 8 consultas publicadas}
-	Cada fila de $M_e$ se traduce en una de estas consultas; la última es la
-	fila de unos $\mathbf{1}_n$.
-	\vspace{0.4em}
-	\scriptsize
-	\begin{minted}[fontsize=\scriptsize]{sql}
-SELECT AVG(salary) FROM table WHERE nationality = 'argentina';
-SELECT AVG(salary) FROM table WHERE gender = 'male';
-SELECT AVG(salary) FROM table WHERE job_title = 'software developer';
-SELECT AVG(salary) FROM table WHERE seniority = 'senior';
-SELECT AVG(salary) FROM table WHERE department = 'payments';
-SELECT AVG(salary) FROM table WHERE employment_type = 'full time';
-SELECT AVG(salary) FROM table WHERE marital_status = 'single';
-SELECT AVG(salary) FROM table;
-	\end{minted}
-	\vspace{0.4em}
-	\normalsize
-	\begin{itemize}
-		\item Ninguna resulta sospechosa individualmente: cada una agrega una porción grande
-		      de la tabla.
-		\item En conjunto, forman un sistema de rango completo $\Rightarrow$ reconstrucción
-		      exacta de los 8 salarios.
+% (1:30) Tesina: Sección 4.2 (Definición 4.2.1, Fig. 4.2 con el pseudocódigo).
+\begin{frame}
+	\frametitle{Cada fila nueva sale de un MILP}
+	Las invariantes son las restricciones de un problema de
+	\concept{programación lineal entera mixta} (Definición 4.2.1):
+	\begin{columns}[c]
+		\begin{column}{0.55\textwidth}
+			\[
+				\begin{array}{@{}r@{\ \ }l@{\qquad}l@{}}
+					\min_{x}        & 0                                                &                                                 \\[0.3em]
+					\text{sujeto a} & \sum_{j=1}^{n} x_j = p\,n                        & \text{\scriptsize\textcolor{gray}{population}}  \\[0.3em]
+					& \sum_{j=1}^{n} M_{ij}\,x_j = c\,n,\ \ i=1..m     & \text{\scriptsize\textcolor{gray}{commonality}} \\[0.3em]
+					& x_j\in\{0,1\}                                    &
+				\end{array}
+			\]
+		\end{column}
+		\begin{column}{0.41\textwidth}
+			\small
+			\textbf{Algoritmo}
+			\begin{enumerate}
+				\item $M \gets [q_1]$, con $p\,n$ unos.
+				\item Para $i = 2,\dots,n-1$: resolver el MILP y agregar $q_i$.\\
+				      {\scriptsize\textcolor{gray}{rango $i$ (Teo.~4.1.1)}}
+				\item Agregar $\mathbf{1}_n$.\\ {\scriptsize\textcolor{gray}{rango $n$ (Teo.~4.1.2)}}
+			\end{enumerate}
+		\end{column}
+	\end{columns}
+	\vspace{0.6em}
+	\begin{itemize}\small
+		\item Objetivo constante: es un problema de \emph{factibilidad} pura.
 	\end{itemize}
+\end{frame}
+
+% (1:30) Tesina: Sección 4.3 (Fig. 4.3, matriz M_e; Fig. 4.7, tabla generada).
+% Mismo estilo que la slide de las invariantes: las filas de M_e como celdas azules,
+% cada una al lado de la consulta en la que se convierte.
+% Clics: la matriz; la fila 1 se convierte en la columna nationality y su consulta;
+% las filas 2-4 y después 5-8 reciben su consulta; la conclusión.
+\begin{frame}
+	\frametitle{De la matriz a la tabla ($n=8$, $p=\tfrac12$, $c=\tfrac14$)}
+	\newcommand{\on}{\cellcolor{coolblue!25}1}
+	% La fila 1 se destaca en el clic en que se convierte en la columna nationality
+	\newcommand{\onA}{\alt<2>{\cellcolor{coolblue}\textcolor{white}{\textbf{1}}}{\cellcolor{coolblue!25}1}}
+	\begin{columns}[c]
+		\begin{column}{0.74\textwidth}
+			\centering\footnotesize
+			\setlength{\tabcolsep}{4pt}
+			\renewcommand{\arraystretch}{1.15}
+			\begin{tabular}{*{8}{c}|p{5.9cm}}
+				\multicolumn{8}{c|}{\scriptsize registros}
+				&
+				\at{2-}{\scriptsize\texttt{\sqlkw{SELECT} AVG(salary) \sqlkw{FROM} table \sqlkw{WHERE} \ldots}}                                                         \\
+				\hline
+				0   & 0   & 0   & \onA & 0   & \onA & \onA & \onA & \at{2-}{\texttt{nationality = \sqlstr{argentina}}}          \\
+				\on & 0   & 0   & \on  & \on & 0    & 0    & \on  & \at{3-}{\texttt{gender = \sqlstr{male}}}                   \\
+				0   & 0   & \on & \on  & \on & 0    & \on  & 0    & \at{3-}{\texttt{job\_title = \sqlstr{software dev}}}        \\
+				\on & 0   & \on & \on  & 0   & \on  & 0    & 0    & \at{3-}{\texttt{seniority = \sqlstr{senior}}}              \\
+				\on & \on & 0   & \on  & 0   & 0    & \on  & 0    & \at{4-}{\texttt{department = \sqlstr{payments}}}           \\
+				0   & \on & 0   & \on  & \on & \on  & 0    & 0    & \at{4-}{\texttt{employment\_type = \sqlstr{full time}}}    \\
+				0   & \on & \on & \on  & 0   & 0    & 0    & \on  & \at{4-}{\texttt{marital\_status = \sqlstr{single}}}       \\
+				\on & \on & \on & \on  & \on & \on  & \on  & \on  & \at{4-}{\textit{sin \texttt{WHERE}: el promedio general}} \\
+			\end{tabular}
+		\end{column}
+		\begin{column}{0.22\textwidth}
+			\centering\scriptsize
+			\uncover<2->{%
+					\begin{tabular}{|l|}
+						\hline
+						\rowcolor{LightGrey}\textbf{nationality} \\
+						\hline
+						italy                                    \\
+						sweden                                   \\
+						sweden                                   \\
+						\nat{argentina}                          \\
+						italy                                    \\
+						\nat{argentina}                          \\
+						\nat{argentina}                          \\
+						\nat{argentina}                          \\
+						\hline
+					\end{tabular}}
+		\end{column}
+	\end{columns}
+	\vspace{1em}
+	% Alto fijo para el texto de dos líneas del clic 2, así la matriz no se mueve
+	\begin{overlayarea}{\textwidth}{2.6em}
+		\centering
+		\only<2>{La fila 1 se convierte en la \textbf{columna nationality} y en una
+				\textbf{consulta}.\\ Su \alert{matching value} es \nat{argentina}:
+				$1\mapsto$ \nat{argentina}, $0\mapsto$ cualquier otro valor.}%
+		\only<3-4>{Cada fila hace lo mismo: su propia columna, \emph{matching value} y consulta.}%
+		\only<5>{Cada consulta con \texttt{WHERE} cubre \textbf{4 de 8} registros. Juntas
+				determinan \alert{cada salario}.}
+	\end{overlayarea}
+\end{frame}
+
+% (0:45) Tesina: Fig. 4.7. La salida de la slide anterior como las dos publicaciones
+% de la primera slide, con el mismo estilo. Clics: la tabla; los promedios; el mensaje.
+\begin{frame}
+	\frametitle{El resultado: dos publicaciones}
+	\centering
+	\begin{tikzpicture}[
+			cell/.style={font=\scriptsize, minimum height=0.4cm, text height=6pt,
+					text depth=2pt, inner xsep=2.5pt, inner ysep=1.5pt, draw=gray!35, fill=white, align=left},
+		]
+		\matrix (db) [matrix of nodes, ampersand replacement=\&,
+			column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+			nodes={cell},
+			column 1/.style={nodes={text width=1.35cm}},
+			column 2/.style={nodes={text width=0.85cm}},
+			column 3/.style={nodes={text width=1.75cm}},
+			column 4/.style={nodes={text width=1.4cm}},
+			column 5/.style={nodes={text width=1.7cm}},
+			column 6/.style={nodes={text width=1.7cm}},
+			column 7/.style={nodes={text width=1.85cm}},
+			column 8/.style={nodes={text width=0.75cm, align=center, text=coolred, fill=coolred!8}},
+			row 1/.style={nodes={fill=coolblue, draw=coolblue, text=white, font=\scriptsize\bfseries}},
+			row 1 column 8/.style={nodes={fill=coolred, draw=coolred}},
+		] {
+			nationality \& gender \& job title    \& seniority   \& department     \& employ.\ type \& marital status \& salary  \\
+			italy       \& male   \& AI engineer  \& senior      \& payments       \& contractor    \& married        \& \faLock \\
+			sweden      \& female \& tech leader  \& semi senior \& payments       \& full time     \& single         \& \faLock \\
+			sweden      \& female \& software dev \& senior      \& AI models      \& part-time     \& single         \& \faLock \\
+			argentina   \& male   \& software dev \& senior      \& payments       \& full time     \& single         \& \faLock \\
+			italy       \& male   \& software dev \& junior      \& AI models      \& full time     \& married        \& \faLock \\
+			argentina   \& female \& AI engineer  \& senior      \& infrastructure \& full time     \& married        \& \faLock \\
+			argentina   \& female \& software dev \& junior      \& payments       \& contractor    \& married        \& \faLock \\
+			argentina   \& male   \& tech leader  \& semi senior \& infrastructure \& part-time     \& single         \& \faLock \\
+		};
+
+		\node[anchor=south west, inner sep=0pt, font=\small\bfseries]
+		at ([yshift=4pt]db.north west) {\faUsers\ Publicación 1: la tabla sintética};
+		\node[anchor=south east, inner sep=0pt, font=\scriptsize, text=coolred]
+		at ([yshift=4pt]db.north east) {\faLock\ nunca se publica};
+
+		\node[draw=coolblue, thick, rounded corners=3pt, fill=coolblue!6, inner sep=4pt,
+			below=0.2cm of db, text width=12.65cm, align=left, font=\scriptsize, visible on=<2->] (avg) {%
+			{\small\bfseries\textcolor{coolblue}{\faChartBar}\ Publicación 2: los promedios}\hfill
+			\texttt{\sqlkw{SELECT} AVG(salary) \sqlkw{FROM} table \sqlkw{WHERE} \ldots}\\[3pt]
+			\begin{tabular}{@{}l@{\hspace{1.5cm}}l@{}}
+				\texttt{nationality = \sqlstr{argentina}}   & \texttt{department = \sqlstr{payments}}        \\
+				\texttt{gender = \sqlstr{male}}             & \texttt{employment\_type = \sqlstr{full time}} \\
+				\texttt{job\_title = \sqlstr{software dev}} & \texttt{marital\_status = \sqlstr{single}}     \\
+				\texttt{seniority = \sqlstr{senior}}        & \textit{sin \texttt{WHERE}: el promedio general} \\
+			\end{tabular}};
+	\end{tikzpicture}
+
+	\vspace{0.2em}
+	\uncover<3->{{\large Cada una parece segura por separado. \alert{Juntas revelan cada salario.}}}
 \end{frame}

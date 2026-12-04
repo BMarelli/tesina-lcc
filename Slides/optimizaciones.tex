@@ -1,157 +1,142 @@
+% Optimizaciones (~6 min). Tesina: Capítulo 5. NordSec: slides 8, 8b, 8c y respaldo B3.
+
+% (0:30) Presenta las dos técnicas; las slides siguientes las explican.
+% Clic: aparece la segunda columna.
 \begin{frame}
-	\frametitle{Optimizaciones: hacia tablas realistas}
-	\begin{block}{Problema}
-		Cada fila de $M$ $=$ una columna $\Rightarrow$ tablas con tantas columnas como
-		registros. Poco realista (los datos reales tienen muchas más filas que columnas).
-	\end{block}
-	\vspace{0.5em}
-	Dos heurísticas, que \alert{preservan} la capacidad de reconstrucción:
+	\frametitle{Hacia tablas más realistas}
+	\begin{columns}[T]
+		\begin{column}{0.48\textwidth}
+			\concept{1.\ Comprimir columnas}\\[0.6em]
+			\textbf{Problema:} una columna por consulta $\Rightarrow$ tantas columnas como
+			registros.\\[0.5em]
+			\textbf{Idea:} codificar $k$ columnas en una sola columna \alert{cuantitativa},
+			como una fecha.\\[0.82em]
+			\begin{tikzpicture}
+				\foreach \x in {0,0.5,1.4} \fill[LightGrey] (\x,0) rectangle (\x+0.4,0.6);
+				\node at (1.15,0.3) {$\cdots$};
+				\draw[arr] (2.0,0.3) -- (2.9,0.3);
+				\fill[coolblue] (3.1,0) rectangle (3.5,0.6);
+				\node[font=\scriptsize, anchor=north] at (0.9,-0.05) {$k$ columnas};
+				\node[font=\scriptsize, anchor=north] at (3.3,-0.05) {\textcolor{coolblue}{1 columna cuantitativa}};
+			\end{tikzpicture}
+		\end{column}
+		\begin{column}{0.48\textwidth}
+			\uncover<2->{%
+					\concept{2.\ Esconder entre señuelos}\\[0.6em]
+					\textbf{Problema:} tantos registros como consultas: muy pocos.\\[0.5em]
+					\textbf{Idea:} agregar \emph{señuelos}, registros que ninguna consulta
+					selecciona y que esconden el núcleo vulnerable.\\[1em]
+					\begin{tikzpicture}
+						\fill[coolblue] (0,0) rectangle (0.55,0.6);
+						\fill[LightGrey] (0.55,0) rectangle (5.5,0.6);
+						\node[font=\scriptsize, anchor=north west] at (0,-0.05) {\textcolor{coolblue}{núcleo 10\%}};
+						\node[font=\scriptsize, anchor=north east] at (5.5,-0.05) {señuelos 90\%};
+					\end{tikzpicture}
+				}
+		\end{column}
+	\end{columns}
+	\vspace{1.2em}
+	\centering
+	\uncover<2->{Ambas técnicas \alert{preservan la reconstrucción}.}
+\end{frame}
+
+% (1:15) Tesina: Sección 5.1 (Figs. 5.2 a 5.4, la interpretación de start_date).
+% Comprimimos q_4, q_5 y q_6 (seniority, department, employment_type) en start_date.
+% La tabla completa de 8 registros está en la slide siguiente.
+% Clics, un paso numerado cada uno: los bits; los intervalos y fechas; las lecturas.
+\newsavebox{\compressfull}
+\begin{frame}
+	\frametitle{Comprimir columnas}
+	\small
 	\begin{enumerate}
-		\item \concept{Compresión de columnas}: varias columnas categóricas $\to$ un
-		      único atributo numérico (p. ej. una fecha o rango).
-		\item \concept{Ofuscación con registros señuelo}: esconder la tabla vulnerable
-		      dentro de una mucho más grande con registros irrelevantes.
+		\item Bit $=1$ si el registro toma el \alert{matching value} de la columna (en azul).
+		\item<2-> Los 3 bits, leídos como un número $u$ de 0 a 7, eligen un semestre
+		      $[u,u+1)$ de la columna \alert{cuantitativa} \texttt{start\_date} (desde enero
+		      de 2020). Publicamos una fecha dentro de él y descartamos las 3 columnas.
 	\end{enumerate}
-\end{frame}
 
-\begin{frame}
-	\frametitle{Compresión de columnas: vector de bits}
-	Queremos reemplazar $c$ columnas categóricas $C_1,\ldots,C_c$ por un único
-	atributo numérico $Z$, sin perder capacidad de reconstrucción.
 	\vspace{0.4em}
-	\begin{itemize}
-		\item Para cada columna $C_j$ fijamos su \concept{matching value} $v_j^\star$ (el
-		      valor que dispara la consulta original sobre $C_j$).
-		\item Para cada registro $r$ definimos un vector de bits $b(r) =
-			      (b_1(r),\ldots,b_c(r)) \in \{0,1\}^c$, uno por columna:
-		      \[
-			      b_j(r) =
-			      \begin{cases}
-				      1 & \text{si } C_j(r) = v_j^\star \\
-				      0 & \text{en caso contrario}
-			      \end{cases}
-		      \]
-	\end{itemize}
-	\vspace{0.4em}
-	\begin{exampleblock}{Ejemplo ($c=3$)}
-		Columnas \texttt{seniority}, \texttt{department}, \texttt{employment\_type}
-		con \emph{matching values} \texttt{senior}, \texttt{payments}, \texttt{full
-			time}. Un registro con \texttt{seniority='senior'} y
-		\texttt{employment\_type='full time'}, pero
-		\texttt{department}$\neq$\texttt{'payments'}: $b(r) = (1,0,1)$.
-	\end{exampleblock}
-\end{frame}
+	\centering
+	\footnotesize
+	% En el clic 1 están solo las columnas y sus bits; en el clic 2 la tabla completa las
+	% reemplaza, con el mismo borde izquierdo, así nada se mueve.
+	\sbox{\compressfull}{%
+	\begin{tabular}{lll|c|c|c}
+		\multicolumn{3}{c|}{\textcolor{gray}{se descartan (categóricas)}} &               &                    & \concept{se publica} \\
+		\rowcolor{LightGrey}
+		\textbf{seniority} & \textbf{department} & \textbf{employ.\ type} & \textbf{bits} & \textbf{intervalo} & \textbf{start\_date} \\
+		\nat{senior}       & \nat{payments}      & contractor             & 110           & $[6,7)$            & 2023-05-01           \\
+		semi senior        & \nat{payments}      & \nat{full time}        & 011           & $[3,4)$            & 2021-10-01           \\
+		junior             & AI models           & \nat{full time}        & 001           & $[1,2)$            & 2020-09-01           \\
+	\end{tabular}}%
+	\makebox[\wd\compressfull][l]{\alt<2->{\usebox{\compressfull}}{%
+				\begin{tabular}{lll|c}
+					\multicolumn{4}{c}{\phantom{se descartan}} \\
+					\rowcolor{LightGrey}
+					\textbf{seniority} & \textbf{department} & \textbf{employ.\ type} & \textbf{bits} \\
+					\nat{senior}       & \nat{payments}      & contractor             & 110           \\
+					semi senior        & \nat{payments}      & \nat{full time}        & 011           \\
+					junior             & AI models           & \nat{full time}        & 001           \\
+				\end{tabular}}}\\[0.3em]
 
-\begin{frame}
-	\frametitle{Compresión de columnas: de bits a intervalo}
-	El vector $b(r)$ se mapea a un único entero mediante codificación binaria
-	estándar:
-	\[
-		\text{code}(r) = \sum_{j=1}^{c} 2^{c-j}\, b_j(r) \in \{0,\ldots,2^c - 1\}
-	\]
-	\begin{exampleblock}{Continuando el ejemplo}
-		$b(r) = (1,0,1) \Rightarrow \text{code}(r) = 2^2\cdot 1 + 2^1\cdot 0 + 2^0\cdot 1 = 5$.
-	\end{exampleblock}
 	\vspace{0.3em}
-	Cada código $u$ define un \concept{intervalo disjunto} $I_u = [u, u+1)$; el
-	atributo comprimido cae en $Z(r) \in I_{\text{code}(r)}$.
-	\vspace{0.4em}
-	\begin{itemize}
-		\item Las consultas categóricas se reescriben como \concept{consultas de rango}
-		      (\texttt{>= AND <}), seleccionando \emph{exactamente} los mismos registros.
-		\item Compatible con formatos comunes: ventanas temporales, rangos de edad\ldots
-	\end{itemize}
+	% El paso 3 queda justo arriba de las lecturas que introduce
+	\uncover<3->{%
+			\small
+			\begin{minipage}{\textwidth}
+				\begin{enumerate}
+					\setcounter{enumi}{2}
+					\item Cada consulta se vuelve una estadística común por fecha de ingreso, sobre los
+					      mismos registros:
+				\end{enumerate}
+			\end{minipage}\\[0.3em]
+			\footnotesize
+			\begin{tabular}{l@{\quad$\Longrightarrow$\quad}l}
+				\texttt{seniority = \textquotesingle senior\textquotesingle}           & ingresó en 2022 o 2023                     \\
+				\texttt{department = \textquotesingle payments\textquotesingle}        & ingresó en 2021 o 2023                     \\
+				\texttt{employment\_type = \textquotesingle full time\textquotesingle} & ingresó en el segundo semestre de un año \\
+			\end{tabular}\\[0.4em]
+			\small mismos registros $\Rightarrow$ misma matriz $\Rightarrow$ \alert{misma garantía}
+		}
 \end{frame}
 
+% (1:30) Tesina: Sección 5.2 (Definiciones 5.2.1-5.2.2, Teorema 5.2.1, ejemplo de
+% ofuscación y el registro señuelo de la Fig. 5.5).
+% Clics: por qué los promedios no cambian; el promedio general; la negación no es <>.
 \begin{frame}
-	\frametitle{Ejemplo: comprimiendo 3 columnas en \texttt{start\_date}}
-	Comprimimos \texttt{seniority} ($b_1$), \texttt{department} ($b_2$) y
-	\texttt{employment\_type} ($b_3$) en una única columna \texttt{start\_date}
-	($c=3 \Rightarrow 2^3=8$ códigos, $u=0,\ldots,7$).
-	\vspace{0.5em}
-	\begin{block}{Mapeo de código a fecha}
-		Cada intervalo unitario $[u,u+1)$ representa 6 meses a partir de
-		\texttt{2020-01-01}. Por ejemplo, $u=5 \Rightarrow [$\texttt{2022-07-01},
-		\texttt{2023-01-01}$)$.
-	\end{block}
-	\vspace{0.4em}
-	Objetivo: reescribir la consulta original sobre \texttt{department} como una
-	consulta de rango sobre \texttt{start\_date}, en dos pasos: primero a
-	\emph{código}, después a \emph{fecha}.
-\end{frame}
+	\frametitle{Esconder entre señuelos}
+	\centering
+	\begin{tikzpicture}
+		\fill[coolblue] (0,0) rectangle (1.2,0.5);
+		\fill[LightGrey] (1.2,0) rectangle (12,0.5);
+		\node[font=\scriptsize, anchor=north west] at (0,-0.05) {\textcolor{coolblue}{núcleo vulnerable 10\%}};
+		\node[font=\scriptsize, anchor=north east] at (12,-0.05) {señuelos 90\%};
+	\end{tikzpicture}
 
-\begin{frame}[fragile]
-	\frametitle{Paso 1: de la consulta original al código}
-	\begin{block}{Consulta original}
-		\texttt{\small SELECT AVG(salary) FROM table WHERE department = 'payments';}
-	\end{block}
-	\vspace{0.4em}
-	\texttt{department = 'payments'} fija $b_2=1$; $b_1,b_3$ quedan libres:
-	\begin{itemize}
-		\item $b_1=0 \Rightarrow \text{code}\in\{2,3\}$ (según $b_3$); \quad
-		      $b_1=1 \Rightarrow \text{code}\in\{6,7\}$
-		\item $b_3$ (bit menos significativo) recorre ambos valores en cada caso
-		      $\Rightarrow$ códigos consecutivos $\Rightarrow$ rangos $[2,4)$ y $[6,8)$
-	\end{itemize}
-	\vspace{0.3em}
-	\begin{block}{Consulta por código}
-		\begin{minted}[fontsize=\scriptsize]{sql}
-SELECT AVG(salary) FROM table
-    WHERE (range >= 2 AND range < 4)
-       OR (range >= 6 AND range < 8);
-		\end{minted}
-	\end{block}
-\end{frame}
+	\vspace{0.6em}
+	{\footnotesize
+		Un \textbf{señuelo} (registro irrelevante, Def.~5.2.1) no toma ningún
+		\emph{matching value}:\\[0.3em]
+		\scriptsize
+		\begin{tabular}{lllllll}
+			\rowcolor{LightGrey}
+			\textbf{nationality} & \textbf{gender} & \textbf{job title} & \textbf{seniority} & \textbf{department} & \textbf{employ.\ type} & \textbf{marital status}                           \\
+			sweden               & female          & data scientist     & junior             & AI models           & contractor             & \alt<4->{\textcolor{coolred}{divorced}}{divorced} \\
+		\end{tabular}}
 
-\begin{frame}
-	\frametitle{Paso 2: de código a fecha}
-	Usando el mapeo $u \mapsto$ \texttt{2020-01-01} $+\ 6u$ meses:
-	\begin{itemize}
-		\item $[2,4) \Rightarrow [$\texttt{2021-01-01}, \texttt{2022-01-01}$)$
-		\item $[6,8) \Rightarrow [$\texttt{2023-01-01}, \texttt{2024-01-01}$)$
-	\end{itemize}
-	\vspace{0.4em}
-	\begin{block}{Observación}
-		El mapeo es \concept{monótono}: intervalos de código consecutivos se
-		traducen en intervalos de fecha consecutivos, sin romper la estructura de
-		rango.
-	\end{block}
-\end{frame}
-
-\begin{frame}[fragile]
-	\frametitle{Paso 3: consulta final en \texttt{start\_date}}
-	\begin{block}{Consulta reescrita}
-		\begin{minted}[fontsize=\scriptsize]{sql}
-SELECT AVG(salary) FROM table
-    WHERE (start_date >= '2021-01-01' AND start_date < '2022-01-01')
-       OR (start_date >= '2023-01-01' AND start_date < '2024-01-01');
-		\end{minted}
-	\end{block}
-	\vspace{0.5em}
-	Selecciona \emph{exactamente} los mismos registros que
-	\texttt{department = 'payments'} $\Rightarrow$ se preservan las garantías
-	matemáticas de reconstrucción.
-\end{frame}
-
-\begin{frame}
-	\frametitle{Ofuscación con registros señuelo}
-	Se agregan $k$ registros \concept{señuelo} que \alert{ninguna} consulta selecciona
-	(no contienen ningún \emph{matching value}). El sistema queda:
-	\[
-		M' =
-		\begin{bmatrix}
-			0 & \cdots & 0 & q_1 & 0 & \cdots & 0 \\
-			\vdots & \ddots & \vdots & \vdots & \vdots & \ddots & \vdots \\
-			0 & \cdots & 0 & q_n & 0 & \cdots & 0
-		\end{bmatrix}
-	\]
-	$M's' = b$ se reduce al sistema original $Ms = b$ $\Rightarrow$ la reconstrucción
-	del núcleo vulnerable se preserva.
-	\vspace{0.4em}
-	\begin{itemize}
-		\item Ajuste: la consulta global $\mathbf{1}_n$ se reemplaza por la
-		      \concept{negación} $\bar{q}_{n-1}$ de otra consulta (válido con $p=\tfrac12$,
-		      $c=\tfrac14$), para que los señuelos no la afecten.
-		\item La tabla resultante es más creíble; solo una fracción es reconstruible.
+	\vspace{0.6em}
+	\raggedright
+	\begin{itemize}\small
+		\item<2-> Ninguna consulta selecciona a un señuelo $\Rightarrow$ ningún promedio
+		      publicado cambia.
+		\item<3-> Salvo el promedio general $\mathbf{1}_n$, que los incluiría: se reemplaza por
+		      la negación $\bar q_{n-1}$ (\concept{Teorema 5.2.1}, con $p=\tfrac12$, $c=\tfrac14$).
+		\item<4-> La negación \alert{no} es \texttt{<>}: es otro \emph{matching value}.\\[0.3em]
+		      {\footnotesize
+			      \begin{tabular}{@{}l@{\quad}l@{\quad}l@{}}
+				      $q_{n-1}$      & \texttt{marital\_status = \textquotesingle single\textquotesingle}  &                                                         \\
+				      $\bar q_{n-1}$ & \texttt{marital\_status = \textquotesingle married\textquotesingle} & \textcolor{coolgreen}{solo registros del núcleo}        \\
+				      \alert{no}     & \texttt{marital\_status <> \textquotesingle single\textquotesingle} & \textcolor{coolred}{también selecciona al señuelo (divorced)} \\
+			      \end{tabular}}
 	\end{itemize}
 \end{frame}
