@@ -1,114 +1,130 @@
-# Template Tesina LCC
+# Generación de datasets reconstruibles a partir de publicaciones de datos agregados
 
-Este repositorio es una template con el formato basico de LaTeX para una tesina de LCC. 
-Esta basada en las tesinas de Martín, Fefo, Fede y Seba. Es una versión en español y con varios ejemplos de cosas que podrían servir.
-Parece grande el repo, pero es bastante simple de usar (para lo que es LaTeX), con instalar y correr `make` funciona.
+Tesina de grado de la Licenciatura en Ciencias de la Computación (LCC),
+Facultad de Ciencias Exactas, Ingeniería y Agrimensura, Universidad Nacional
+de Rosario.
 
-## Cómo recibirme
+- **Autor:** Bautista Marelli
+- **Director:** Alejandro Russo
 
-[Acá está todo](https://dcc.fceia.unr.edu.ar/es/lcc/tesinas-grado), pero step by step:
+Documentos compilados: [Tesis.pdf](Tesis.pdf) (la tesina),
+[slides.pdf](slides.pdf) (defensa) y [Proposal.pdf](Proposal.pdf) (plan de
+tesina).
 
-1. Conseguir director/a y tema.
+## De qué trata
 
-2. Presentar un plan de tesina:
+Publicar estadísticas agregadas (conteos, sumas o promedios por grupo) suele
+considerarse seguro, porque no se publica el dato de nadie en particular. Dinur
+y Nissim mostraron que no es así: si se responden suficientes consultas
+agregadas sobre una columna sensible, se pueden reconstruir casi todos sus
+valores originales. Pero ese resultado es existencial: supone que la tabla y las
+consultas ya existen, y no dice cómo construirlas para un caso concreto.
 
-No la cuelgues, apenas tengas algo de idea es necesario que te aprueben.
+Esta tesina invierte la pregunta. Dado únicamente el *schema* de una tabla,
+construye desde cero registros sintéticos y un conjunto de consultas agregadas
+de aspecto habitual bajo los cuales el atributo sensible se reconstruye
+**exactamente**. Así el riesgo teórico se vuelve un ejemplo concreto, sobre
+datos que una organización reconoce como propios.
 
-Adjunto un documento (EjemploPropuestaTesina.pdf) para que vean qué onda.
+Las ideas principales son:
 
-3. Hacer el trabajo de la tesina (easy)
+- **Reconstrucción como sistema lineal.** Cada consulta agregada es una ecuación
+  sobre la columna sensible. Con programación lineal entera mixta (MILP) se
+  generan tablas cuyas consultas son linealmente independientes, de modo que el
+  sistema tiene solución única.
+- **Invariantes y matrices de Hadamard.** Las condiciones sobre el tamaño de las
+  consultas (*p*) y su solapamiento (*c*) que garantizan la reconstrucción
+  conectan con las matrices de Hadamard. La construcción de Sylvester permite
+  generar tablas grandes sin resolver el MILP.
+- **Ejemplos más realistas.** La compresión de columnas categóricas reduce la
+  cantidad de atributos necesarios. Los registros irrelevantes (señuelos)
+  esconden los registros reconstruibles dentro de una tabla más grande,
+  reconstruible solo en parte.
+- **Una herramienta** que automatiza todo el proceso (ver
+  [Experimentos y código](#experimentos-y-código)).
 
-4. Escribirla.
+## El riesgo en la práctica
 
-No la cuelgues con escribir, toma tieeeempo. 
-El repo es para ayudar con eso.
+DPella cuenta cómo aparece este riesgo en el Espacio Europeo de Datos de Salud
+(EHDS): [What you never published can still be
+revealed](https://dpella.io/resources/ehds-privacy-risks). A partir de 2029, el
+EHDS permitirá exportar resultados de investigación desde entornos seguros, y
+cada exportación se revisará por separado. Dos exportaciones que pasan la
+revisión (registros sin identificadores y, más tarde, promedios de HbA1c sobre
+grupos grandes) revelan juntas la HbA1c de cada paciente. Las slides de la
+defensa usan este ejemplo como motivación.
 
-## Instrucciones de Instalación del Latex
+## Experimentos y código
 
-- Forkea el repo.
+El código no está en este repositorio. La herramienta y los experimentos están
+en **[dpella/gen-reconstruction-attacks](https://github.com/dpella/gen-reconstruction-attacks)**:
 
-### El camino del bien:
-- Instalate [TeX Live](http://tug.org/texlive/) y [biber](http://biblatex-biber.sourceforge.net/) si aun no lo tenés.
-- Edita con tu editor favorito. El repo incluye configs para Visual Studio Code (se aceptan PRs con configs/macros para otros editores).
+- `main.py`: la interfaz de línea de comandos descrita en el Capítulo 7
+  (Sección «Implementación»).
+- `src/`: el generador: construcción guiada por MILP, invariantes, construcción
+  de Hadamard/Sylvester, compresión de columnas y señuelos.
+- `experiments/`: scripts y resultados para reproducir la evaluación del
+  artículo, sobre nueve schemas de tres estándares de la industria (CDISC
+  SDTM/ADaM, HR Open, SDMX).
+- `examples/`: datasets de ejemplo, completa y parcialmente reconstruibles.
 
-#### Opcionales:
+La instalación (incluye un Dev Container) y el uso de la CLI están explicados en
+el README de ese repositorio. Los ejemplos del Capítulo 7 de la tesina
+(aprobación de préstamos, costos de seguro médico, CGPA de estudiantes y
+telemetría de red, con schemas inspirados en datasets de Kaggle) se generaron
+con esa herramienta.
 
-- Instalar [Chktex](https://ctan.org/pkg/chktex?lang=en) para correr el lint
-- Instalar [Latex Indent](https://github.com/cmhughes/latexindent.pl) para correr el autoformatter
-- Instalar Pre-commit - `sudo apt-get install pre-commit` para tener el pre-commit
+## Artículo
 
-### El camino del mal: 
-- `sudo apt-get install texlive-full` y ya tenés todo (es pesado, pero Seba recomienda el camino del mal para no sufrir)
+Este trabajo dio lugar a un artículo en NordSec 2026: *Schema-Driven Generation
+of Reconstructable Datasets from Aggregate Releases*.
 
-#### Opcional:
-- `sudo apt-get install pre-commit` - Pre-commit.
+## Contenido del repositorio
 
-## Instrucciones de uso
+| Archivo o carpeta     | Contenido                                            |
+| --------------------- | ---------------------------------------------------- |
+| `Tesis.tex`           | Documento principal de la tesina                     |
+| `Capitulos/`          | Capítulos, resumen, agradecimientos y apéndice       |
+| `slides.tex`, `Slides/` | Slides de la defensa                               |
+| `Proposal.tex`        | Plan de tesina                                       |
+| `carta.tex`           | Carta para solicitar la defensa                      |
+| `citas.bib`           | Bibliografía (biblatex)                              |
+| `settings.mem.tex`    | Paquetes y configuración compartida                  |
+| `Imgs/`, `Tablas/`    | Figuras y tablas                                     |
 
-- `make pre-commit`: Prepara pre-commit (solo la primera vez)
-- `make`: **Básicamente corrés esto y anda solo**. Buildea TODO la tesis (arma el .pdf, .dvi, .ps). Es medio quilombo el make porque tiene que correr varias veces para que biber agarre bien las referencias.
+Capítulos de la tesina:
 
-### Otros:
-- `make clean`: Limpia la carpeta
-- `make carta` / `make slides`: Crean el .pdf de la carta / slides.
-- `make lint` / `make lint-carta` / `make lint-slides`: Corre el lint en la Tesina / Carta / Slides.
-- `make format` / `make format-carta` / `make format-slides`: Formatea tus archivos.
-- `make spell-check`: Chequea errores ortográficos (el diccionario es solo español, se puede cambiar).
+1. Introducción
+2. Estado del arte
+3. Antecedentes teóricos
+4. Generación de tablas vulnerables
+5. Optimizaciones
+6. Relación con las matrices de Hadamard
+7. Resultados
+8. Conclusiones
 
-## Organización de archivos
+Apéndice: demostraciones matemáticas.
 
-### Archivos
+## Compilar
 
-- **Tesis.tex** : este es el archivo central de la tesina, el cual importa las configuraciones (settings.mem.tex), la caratula (titulo.tex), el resumen (resumen.tex), los agradecimientos (gracias.tex) y luego importara los diferentes capítulos.
+Hace falta TeX Live completo, `latexmk`, `biber` y Python con Pygments (para
+`minted`). En `.devcontainer/` hay un Dev Container para VS Code con todo
+instalado.
 
-- **settings.mem.tex** : aquí se encuentran todos los paquetes y configuraciones necesarias, para dejar lo más limpio posible a Tesis.tex
+```bash
+make              # Tesis.pdf
+make slides       # slides.pdf
+make proposal     # Proposal.pdf
+make carta        # carta de solicitud de defensa
+make clean        # borra los archivos intermedios
 
-- **titulo.tex** : La caratula.
+make lint         # chktex
+make format       # latexindent
+make spell-check  # corrector ortográfico (español)
+make pre-commit   # instala los hooks de pre-commit (una sola vez)
+```
 
-- **resumen.tex** y **gracias.tex** : Resumen y agradecimientos.
+## Créditos
 
-- **slides.tex** : Archivo central de las slides para la defensa de la tesina. 
-
-- **carta.tex** : Carta para presentar la tesis y solicitar la defensa
-
-- **citas.bib** : Citas bibliografica con detalles y label para referenciarlas en al tesina
-
-- **xpdfwithnotes** : Un script de Martin para hacer la presentacion de las slides usando xpdf que permite abrir sesiones remotas y navegar desde la terminal.
-
-### Carpetas
-
-- **Capitulos/** : archivos separados para cada capitulo
-
-- **Imgs/** : Imagenes
-
-- **Slides/** : archivos referentes a las Slides
-
-- **Tablas** : tablas, obviamente.
-
-## Modificar Lint - Formatter - Pre-commit: 
-
-### Lint 
-
-Para lint este repositorio usa `Chktex`.
-Para modificar las reglas, referirse a `.chktexrc`.
-Es opcional, excepto que agregues el precommit (para forzarlo para los commits).
-El lint encuentra errores de Latex que capaz se van a ver raros, no es tan estricto.
-Se puede ignorar al agregar un comentario `% chktex 38` ignora la regla 38 en esa linea.
-
-### Formatter
-
-Como Formatter, este repo usa `latexindent`. 
-Para modificar las reglas de formateo, ver `.localSettings.yaml`
-Para cancelar el formatter, modificar el Makefile (instrucciones adentro).
-
-### Pre-commit hooks
-
-El pre-commit hook corre el Formatter y el Lint. 
-Es equivalente a lo que corre en el Lint en Github-actions. 
-Para evitar los pre-commit hooks, remover `.pre-commit-config.yaml`
-
-## Contribuciones
-
-- Fede Badaloni, que hizo el original del que hago el fork.
-- [@ZimmSebas](https://github.com/ZimmSebas)
-- Vos, próximamente ;)
+El formato LaTeX parte del template de tesinas de la LCC de Fede Badaloni y
+[@ZimmSebas](https://github.com/ZimmSebas).
