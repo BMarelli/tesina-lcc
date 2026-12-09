@@ -1,13 +1,114 @@
+% Conclusiones (~4 min). Tesina: Capítulo 8. NordSec: slides 12 y 13.
+
+% (0:45) Tesina: Sección 3.3 (modelo de amenaza) y 8.3. NordSec: slide 12.
 \begin{frame}
-	\frametitle{Conclusiones}
+	\frametitle{Alcance}
+	\begin{columns}[T]
+		\begin{column}{0.47\textwidth}
+			\concept{Dentro del alcance}
+			\begin{itemize}\small
+				\item reconstrucción \textbf{exacta}
+				\item promedios (o sumas) sobre un atributo sensible numérico
+				\item publicaciones sin mitigación: sin privacidad diferencial, sin ruido, sin
+				      redondeo
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.47\textwidth}
+			\concept{Lo que no lo detiene}
+			\begin{itemize}\small
+				\item la supresión de celdas pequeñas: cada consulta cubre $pn$ registros (p.\,ej.\
+				      la mitad), muy por encima de cualquier umbral
+				\item los controles que revisan cada publicación por separado
+			\end{itemize}
+		\end{column}
+	\end{columns}
+	\vspace{1.2em}
+	\begin{block}{¿Entonces no hay que publicar agregados?}
+		Sí, pero con cuidado: promedios calculados con \concept{privacidad diferencial} pueden
+		publicarse junto a los atributos visibles con una garantía formal sobre el atributo
+		sensible, a cambio de algo de precisión.
+	\end{block}
+\end{frame}
+
+% Slide «Contribuciones» sacada (Sección 8.1).
+% \begin{frame}
+% 	\frametitle{Contribuciones}
+% 	\begin{enumerate}
+% 		\item Un \concept{algoritmo} que, a partir de un esquema, genera promedios y
+% 		      atributos visibles para que los valores sensibles se infieran de forma única.
+% 		\item Una \concept{formulación matemática} como búsqueda de ecuaciones linealmente
+% 		      independientes, apoyada en MILP e invariantes demostradas.
+% 		\item Una \concept{conexión con las matrices de Hadamard}, clave para sortear las
+% 		      limitaciones del solver.
+% 		\item \concept{Heurísticas} de compresión que adaptan la tabla al esquema y reducen los
+% 		      atributos extra.
+% 		\item \concept{Señuelos} que esconden los registros vulnerables dentro de tablas más
+% 		      grandes.
+% 		\item Una \concept{herramienta} que automatiza todo el proceso sobre esquemas como
+% 		      los de Kaggle.
+% 	\end{enumerate}
+% \end{frame}
+
+% (0:45) Tesina: Sección 8.2.
+\begin{frame}
+	\frametitle{Trabajo futuro}
 	\begin{itemize}
-		\item Te recibiste.
+		\item \concept{Varios atributos sensibles} reconstruibles a la vez.
+		\item \concept{Otros agregados}: medianas, varianzas, percentiles.
+		\item \concept{Señuelos para cualquier $(p, c)$}, más allá de $p=\tfrac12$, $c=\tfrac14$.
+		\item \concept{Reconstrucción aproximada}: inferir los valores dentro de rangos acotados
+		      y estudiar cómo la granularidad de los intervalos se relaciona con el riesgo.
 	\end{itemize}
 \end{frame}
 
+% (0:30) El trabajo publicado. Solo la mención: los resultados propios del paper
+% (estándares de la industria, Anonymeter) no están en la tesina.
 \begin{frame}
-	\frametitle{Trabajo a Futuro}
-	\begin{itemize}
-		\item Cosas que alguien mas capaz hace pero no creo.
-	\end{itemize}
+	\frametitle{Publicación}
+	\vspace{0.3em}
+	\begin{columns}[c]
+		\begin{column}{0.38\textwidth}
+			\centering
+			\fbox{\includegraphics[height=0.80\textheight]{paper-first-page.png}}
+		\end{column}
+		\begin{column}{0.58\textwidth}
+			\centering
+			\begin{tikzpicture}
+				\fill[white] (0,0) rectangle (7.2,5.9);
+				\draw[coolblue!75!black, line width=1.5pt] (0.25,5.55) -- (6.95,5.55);
+				\node[text width=6.2cm, align=center]
+				at (3.6,3.25) {%
+					{\Large\bfseries NordSec}\\[0.25em]
+					{\large\bfseries 2026}\\[1.2em]
+					{\normalsize The 31st Nordic Conference}\\[0.15em]
+					{\normalsize\bfseries on Secure IT Systems}\\[1.1em]
+					{\small\color{gray} Aarhus, Denmark}};
+			\end{tikzpicture}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+% (0:30) Dejar esta slide durante las preguntas. NordSec: slide 13.
+\begin{frame}
+	\frametitle{Conclusiones}
+	\begin{columns}[c]
+		\begin{column}{0.6\textwidth}
+			\begin{block}{}
+				Cada publicación parece segura por separado. \alert{Juntas, revelan cada valor.}
+			\end{block}
+			\begin{itemize}
+				\item Entra un esquema; salen dos publicaciones de apariencia inocente.
+				\item Una prueba de existencia, no una copia de sus datos: sin datos reales, se puede
+				      mostrar y compartir.
+				      % Tesina: Secciones 1.1 y 5.2, y Capítulo 8 (introducción).
+				\item Vulnerabilidad conocida de antemano: casos de prueba para las herramientas de
+				      auditoría.
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.36\textwidth}
+			\centering
+			{\Large\textbf{¡Gracias!}}\\[0.4em]
+			¿Preguntas?
+		\end{column}
+	\end{columns}
 \end{frame}

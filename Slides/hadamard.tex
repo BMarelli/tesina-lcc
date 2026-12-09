@@ -1,0 +1,58 @@
+% Escalabilidad: matrices de Hadamard (~3 min). Tesina: Capítulo 6. NordSec: slide 9.
+
+% (1:30) Tesina: introducción del Cap. 6, Definición 6.1.1, Teorema 6.1.1.
+% Clics: el cuello de botella; la definición; el teorema.
+\begin{frame}
+	\frametitle{El cuello de botella del MILP}
+	\begin{itemize}
+		\item El algoritmo no está limitado por $n$ en teoría, \alert{pero} el MILP se vuelve
+		      costoso: cada vector nuevo debe ser independiente de \emph{todos} los
+		      anteriores, y el espacio de búsqueda se achica en cada paso.
+	\end{itemize}
+	\begin{block}<2->{Definición 6.1.1 (matriz de Hadamard)}
+		$H \in \{-1,1\}^{n\times n}$ es de Hadamard si sus filas son mutuamente ortogonales:
+		$HH^\top = nI_n$.
+	\end{block}
+	\begin{block}<3->{Teorema 6.1.1}
+		Si $M = [\mathbf{1}_n, q_1, \dots, q_{n-1}]^\top$ se genera con $p=\tfrac12$ y
+		$c=\tfrac14$, y $\phi(x) = 2x-1$, entonces $\phi(M)$ es una matriz de Hadamard.
+	\end{block}
+\end{frame}
+
+% (1:30) Tesina: Sección 6.2 (Sylvester, Teorema 6.2.1), 6.3 (ejemplo 8 -> 16) y 6.4
+% (limitaciones). Clics: Sylvester; volver a binario; el pipeline; las limitaciones.
+\begin{frame}
+	\frametitle{Sylvester: un enfoque híbrido}
+	\begin{itemize}[<+->]
+		\item \concept{Sylvester (1867)}:
+		      $H_{2n}=\begin{bmatrix} H_n & H_n \\ H_n & -H_n \end{bmatrix}$ duplica el tamaño y
+		      sigue siendo de Hadamard.
+		\item \concept{Teorema 6.2.1}: con $\phi^{-1}(x) = \frac{x+1}{2}$ volvemos a una matriz
+		      binaria que cumple las invariantes con $p=\tfrac12$ y $c=\tfrac14$.
+	\end{itemize}
+	\vspace{0.6em}
+	\centering
+	\uncover<3->{\resizebox{0.85\textwidth}{!}{%
+				\begin{tikzpicture}[node distance=0.5cm]
+					\node[box, fill=coolblue!30] (mip) {MILP\\$n$ chico\\{\scriptsize diversidad}};
+					\node[box, right=of mip, text width=1.2cm] (phi) {$\phi$};
+					\node[box, fill=coolblue!30, right=of phi] (syl) {Sylvester\\$\times 2^k$\\{\scriptsize escala}};
+					\node[box, right=of syl, text width=1.2cm] (inv) {$\phi^{-1}$};
+					\node[box, draw=coolred, fill=coolred!8, right=of inv, text width=3.2cm] (out) {Matriz de consultas\\$n_{\text{base}}\cdot 2^k$ registros};
+					\draw[arr] (mip) -- (phi);
+					\draw[arr] (phi) -- (syl);
+					\draw[arr] (syl) -- (inv);
+					\draw[arr] (inv) -- (out);
+				\end{tikzpicture}%
+			}}
+	\vspace{0.3em}
+
+	{\small\uncover<3->{Ejemplo (Sección 6.3): $M_e$ de $8\times 8$ $\to$ $M_{16}$ sin volver a
+				llamar al solver.}}
+
+	\vspace{0.6em}
+	\raggedright
+	\uncover<4->{%
+			\footnotesize\textbf{Limitaciones:} solo $p=\tfrac12$, $c=\tfrac14$; tamaños
+			$n_{\text{base}}\cdot 2^k$; la diversidad de las tablas grandes la fija la matriz base.}
+\end{frame}

@@ -1,6 +1,211 @@
+% Introducción (~6 min). Slides 2-4 de NordSec traducidas, con los datos de la
+% tesina (Fig. 1.1) y los objetivos de la Sección 1.2.
+
+% (1:15) Tesina: Fig. 1.1, escenario motivador. NordSec: slide 2.
+% Clics: publicación 1; publicación 2; la pregunta por la combinación.
 \begin{frame}
-	\frametitle{Introduccion}
+	\frametitle{Una empresa que publica promedios}
+	\centering
+	\begin{tikzpicture}[
+			cell/.style={font=\footnotesize, minimum height=0.62cm, text height=1.6ex,
+					text depth=0.4ex, inner xsep=4pt, draw=gray!35, fill=white, align=left},
+		]
+		\matrix (db) [matrix of nodes, ampersand replacement=\&,
+			column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+			nodes={cell},
+			column 1/.style={nodes={text width=0.95cm}},
+			column 2/.style={nodes={text width=1.25cm}},
+			column 3/.style={nodes={text width=1.3cm}},
+			column 4/.style={nodes={text width=1.4cm}},
+			column 5/.style={nodes={text width=0.7cm}},
+			column 6/.style={nodes={text width=1.0cm, align=center, text=coolred, fill=coolred!8}},
+			row 1/.style={nodes={fill=coolblue, draw=coolblue, text=white, font=\footnotesize\bfseries}},
+			row 1 column 6/.style={nodes={fill=coolred, draw=coolred}},
+			row 5/.style={nodes={text=gray}},
+		] {
+			Name   \& Country \& Position \& Seniority \& Year   \& Salary  \\
+			Alice  \& Sweden  \& Engineer \& Senior    \& 2018   \& \faLock \\
+			Bob    \& Germany \& Manager  \& Junior    \& 2021   \& \faLock \\
+			Carol  \& Sweden  \& Analyst  \& Mid       \& 2020   \& \faLock \\
+			\ldots \& \ldots  \& \ldots   \& \ldots    \& \ldots \& \ldots  \\
+		};
+
+		% Título y fuente de la publicación 1 en dos líneas, sin pasar del ancho de la
+		% tabla: en una sola línea la fuente quedaba arriba del recuadro de la publicación 2.
+		\node[anchor=south west, inner sep=0pt, font=\scriptsize, text=gray] (src)
+		at ([yshift=5pt]db.north west) {\faGlobe\ staff page};
+		\node[anchor=south west, inner sep=0pt, font=\small\bfseries]
+		at ([yshift=4pt]src.north west) {\faUsers\ Publicación 1: quiénes trabajan en la empresa};
+
+		\draw[decorate, decoration={brace, amplitude=6pt, mirror}, coolblue, thick]
+		([xshift=1pt, yshift=-3pt]db-5-1.south west) -- ([xshift=-2pt, yshift=-3pt]db-5-5.south east)
+			node[midway, below=8pt, font=\footnotesize] {public anyway};
+		\draw[decorate, decoration={brace, amplitude=6pt, mirror}, coolred, thick]
+		([xshift=2pt, yshift=-3pt]db-5-6.south west) -- ([xshift=-1pt, yshift=-3pt]db-5-6.south east)
+			node[midway, below=8pt, font=\footnotesize] {never released};
+
+		\node[draw=coolblue, thick, rounded corners=3pt, fill=coolblue!6, inner sep=7pt,
+			right=1.1cm of db, align=left, font=\footnotesize, visible on=<2->] (pub) {%
+			\textbf{Publicación 2:}\\\textbf{Promedios de salario}\\[5pt]
+			\textcolor{coolblue}{\faChartBar}\ salary by country\\[3pt]
+			\textcolor{coolblue}{\faChartBar}\ salary by position\\[3pt]
+			\textcolor{coolblue}{\faChartBar}\ salary by seniority\\[3pt]
+			\textcolor{coolblue}{\faChartBar}\ salary by year\\[6pt]
+			{\scriptsize\textcolor{gray}{\faFile*\ annual transparency report}}};
+		\draw[arr, line width=1.2pt, visible on=<2->] (db.east) --
+		node[below, font=\scriptsize, align=center, text=coolblue!70!black, visible on=<2->] {compute} (pub.west);
+	\end{tikzpicture}
+
+	\vspace{0.8em}
+	\uncover<3->{{\Large Cada una parece segura por separado. \alert{¿Y juntas?}}\\[0.4em]
+			{\large Y si no lo son, \concept{¿cómo convencemos a la empresa?}}}
+\end{frame}
+
+% (1:00) No está en la tesina: segundo ejemplo, del sector salud. NordSec: slide 2b.
+% Ejemplo y números de dpella.io/resources/ehds-privacy-risks.
+% Clics: exportación 1; exportación 2; la combinación revela cada HbA1c.
+\begin{frame}
+	\frametitle{El mismo problema en datos de salud}
+	{\small A partir de 2029, el \concept{Espacio Europeo de Datos de Salud} (EHDS) permitirá
+		exportar resultados de investigación desde entornos seguros. \textbf{Cada
+			exportación se revisará por separado.}}
+
+	\vspace{0.5em}
+	\centering
+	\begin{tikzpicture}[
+			cell/.style={font=\footnotesize, minimum height=0.62cm, text height=1.6ex,
+					text depth=0.4ex, inner xsep=4pt, draw=gray!35, fill=white, align=left},
+		]
+		\matrix (db) [matrix of nodes, ampersand replacement=\&,
+			column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+			nodes={cell},
+			column 1/.style={nodes={text width=0.75cm}},
+			column 2/.style={nodes={text width=0.65cm}},
+			column 3/.style={nodes={text width=1.3cm}},
+			column 4/.style={nodes={text width=1.1cm, align=center, text=coolred, fill=coolred!8}},
+			row 1/.style={nodes={fill=coolblue, draw=coolblue, text=white, font=\footnotesize\bfseries}},
+			row 1 column 4/.style={nodes={fill=coolred, draw=coolred}},
+			row 5/.style={nodes={text=gray}},
+		] {
+			Age    \& Sex    \& Region  \& HbA1c                          \\
+			61     \& M      \& Uppsala \& \alt<3->{\textbf{48}}{\faLock} \\
+			47     \& F      \& Skåne   \& \alt<3->{\textbf{88}}{\faLock} \\
+			54     \& F      \& Skåne   \& \alt<3->{\textbf{71}}{\faLock} \\
+			\ldots \& \ldots \& \ldots  \& \ldots                         \\
+		};
+		\node[anchor=south west, inner sep=0pt, font=\small\bfseries]
+		at ([yshift=6pt]db.north west) {Exportación 1: registros sin identificadores};
+		\node[anchor=north west, font=\footnotesize, text=coolgreen]
+		at ([yshift=-4pt]db.south west) {\faCheck\ sin nombres; HbA1c retenida};
+
+		\node[draw=coolblue, thick, rounded corners=3pt, fill=coolblue!6, inner sep=7pt,
+			right=2.3cm of db, align=left, font=\footnotesize, visible on=<2->] (pub) {%
+			\textbf{Exportación 2: promedios, más tarde}\\[5pt]
+			\textcolor{coolblue}{\faChartBar}\ HbA1c media por sexo\\[3pt]
+			\textcolor{coolblue}{\faChartBar}\ HbA1c media por franja de edad\\[3pt]
+			\textcolor{coolblue}{\faChartBar}\ HbA1c media por región};
+		\node[anchor=north west, font=\footnotesize, text=coolgreen, visible on=<2->]
+		at ([yshift=-4pt]pub.south west) {\faCheck\ todos los grupos son grandes};
+	\end{tikzpicture}
+
+	\vspace{0.3em}
+	\only<1-2>{\phantom{\large Cada una pasa su revisión. \alert{Juntas revelan la HbA1c de cada paciente.}}}%
+	\only<3>{{\large Cada una pasa su revisión. \alert{Juntas revelan la HbA1c de cada paciente.}}}%
+	% Fuente fija sobre el pie, como overlay: no ocupa alto en el frame (con la
+	% intro en tres líneas, como línea normal quedaba tapada por el pie).
+	\begin{tikzpicture}[remember picture, overlay]
+		\node[anchor=south east, inner sep=0pt, font=\tiny, text=gray]
+		at ([xshift=-1cm, yshift=0.45cm]current page.south east)
+		{Fuente: \texttt{dpella.io/resources/ehds-privacy-risks}};
+	\end{tikzpicture}
+
+	\vfill
+\end{frame}
+
+% (1:30) Tesina: Sección 1.1 (Dinur y Nissim, censo, por qué invertir la pregunta).
+% NordSec: slide 3.
+\begin{frame}
+	\frametitle{Se sabe que es posible, pero no convence}
 	\begin{itemize}
-		\item Hola, soy tu tesina. Felicidades.
+		\item \concept{Dinur y Nissim (2003)}: si se responden suficientes consultas agregadas
+		      sobre una columna sensible, la columna puede reconstruirse.
+		\item \concept{Oficina del Censo de EE.\,UU.}: lo mismo, a escala poblacional.
+		\item Pero para una empresa con sus propios datos: \emph{``Eso es el censo, no
+			      nosotros.''}
+		\item Y auditar sus tablas reales requiere acceso a los datos, que casi nunca se
+		      otorga.
 	\end{itemize}
+	\pause
+	\vspace{0.4em}
+	\begin{block}{Invertimos la pregunta}
+		\renewcommand{\arraystretch}{1.4}
+		% tabularx: la segunda columna ocupa justo el ancho que queda en el bloque
+		\begin{tabularx}{\linewidth}{@{}lX@{}}
+			\textbf{Trabajos previos} & Dada una tabla \emph{y} sus consultas: ¿se puede reconstruir?                     \\
+			\textbf{Esta tesina}      & Dado \alert{solo el esquema}: ¿podemos \alert{construir dos publicaciones}, una
+			tabla y sus promedios, que por separado parezcan inofensivas pero que juntas
+			\alert{revelen el valor sensible de cada registro}?                                                          \\
+		\end{tabularx}
+	\end{block}
+\end{frame}
+
+% Slide «Objetivos del trabajo» sacada: los objetivos (Sección 1.2) se dicen en el speech de «Qué construimos».
+% \begin{frame}
+% 	\frametitle{Objetivos del trabajo}
+% 	Llevar el resultado de Dinur y Nissim a un escenario concreto: dado únicamente el
+% 	\emph{esquema} de una tabla,
+% 	\vspace{0.3em}
+% 	\begin{enumerate}
+% 		\item \concept{Algoritmo}: generar automáticamente promedios y nuevos atributos
+% 		      visibles que permitan inferir los valores sensibles.
+% 		\item \concept{Formulación matemática}: buscar ecuaciones linealmente independientes
+% 		      sobre el atributo sensible.
+% 		\item \concept{Heurísticas}: reducir los atributos adicionales y mantener tablas
+% 		      realistas.
+% 		\item \concept{Ocultamiento}: esconder los registros vulnerables dentro de tablas más
+% 		      grandes.
+% 		\item \concept{Herramienta}: automatizar la generación de forma accesible y
+% 		      reproducible.
+% 	\end{enumerate}
+% \end{frame}
+
+% (1:00) Tesina: Capítulos 4-7 en una slide. NordSec: slide 4.
+% Clics: el generador; publicar y resolver; las tres propiedades, una por clic.
+\begin{frame}
+	\frametitle{Qué construimos}
+	\centering
+	\resizebox{\textwidth}{!}{%
+		\begin{tikzpicture}[node distance=0.5cm]
+			\node[box] (schema) {Esquema\\{\scriptsize columnas y cuál es sensible}};
+			\node[box, fill=coolblue!30, right=of schema] (gen) {\textbf{Generador}};
+			\node[box, right=of gen, text width=3.2cm] (rel) {Tabla sintética\\{\scriptsize (publicación 1)}\\\mbox{+ promedios SQL}\\{\scriptsize (publicación 2)}};
+			\node[box, right=1.1cm of rel, visible on=<2->] (solve) {Resolver\\$Ms=b$};
+			\node[box, draw=coolred, fill=coolred!8, right=of solve, visible on=<2->] (out) {Cada valor sensible, exacto};
+			\draw[arr] (schema) -- (gen);
+			\draw[arr] (gen) -- (rel);
+			\draw[arr, visible on=<2->] (rel) -- node[above, font=\scriptsize, visible on=<2->] {publicar} (solve);
+			\draw[arr, visible on=<2->] (solve) -- (out);
+		\end{tikzpicture}%
+	}
+
+	\vspace{1.5em}
+	\raggedright
+	\begin{columns}[T]
+		\begin{column}{0.31\textwidth}
+			\uncover<3->{%
+					\concept{De apariencia inocente}\\[0.2em]
+					cada consulta cubre \textbf{muchos} registros (una fracción $p$, p.\,ej.\ la
+					mitad); ninguna aísla a una persona}
+		\end{column}
+		\begin{column}{0.31\textwidth}
+			\uncover<4->{%
+					\concept{Garantizado}\\[0.2em]
+					la reconstrucción vale por construcción (Teoremas 4.1.1 y 4.1.2)}
+		\end{column}
+		\begin{column}{0.31\textwidth}
+			\uncover<5->{%
+					\concept{Genérico}\\[0.2em]
+					esquemas de cuatro dominios: salud, finanzas, educación y redes}
+		\end{column}
+	\end{columns}
 \end{frame}

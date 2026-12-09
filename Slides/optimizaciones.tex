@@ -1,0 +1,142 @@
+% Optimizaciones (~6 min). Tesina: Capítulo 5. NordSec: slides 8, 8b, 8c y respaldo B3.
+
+% (0:30) Presenta las dos técnicas; las slides siguientes las explican.
+% Clic: aparece la segunda columna.
+\begin{frame}
+	\frametitle{Hacia tablas más realistas}
+	\begin{columns}[T]
+		\begin{column}{0.48\textwidth}
+			\concept{1.\ Comprimir columnas}\\[0.6em]
+			\textbf{Problema:} una columna por consulta $\Rightarrow$ tantas columnas como
+			registros.\\[0.5em]
+			\textbf{Idea:} codificar $k$ columnas en una sola columna \alert{cuantitativa},
+			como una fecha.\\[0.82em]
+			\begin{tikzpicture}
+				\foreach \x in {0,0.5,1.4} \fill[LightGrey] (\x,0) rectangle (\x+0.4,0.6);
+				\node at (1.15,0.3) {$\cdots$};
+				\draw[arr] (2.0,0.3) -- (2.9,0.3);
+				\fill[coolblue] (3.1,0) rectangle (3.5,0.6);
+				\node[font=\scriptsize, anchor=north] at (0.9,-0.05) {$k$ columnas};
+				\node[font=\scriptsize, anchor=north] at (3.3,-0.05) {\textcolor{coolblue}{1 columna cuantitativa}};
+			\end{tikzpicture}
+		\end{column}
+		\begin{column}{0.48\textwidth}
+			\uncover<2->{%
+					\concept{2.\ Esconder entre señuelos}\\[0.6em]
+					\textbf{Problema:} tantos registros como consultas: muy pocos.\\[0.5em]
+					\textbf{Idea:} agregar \emph{señuelos}, registros que ninguna consulta
+					selecciona y que esconden el núcleo vulnerable.\\[1em]
+					\begin{tikzpicture}
+						\fill[coolblue] (0,0) rectangle (0.55,0.6);
+						\fill[LightGrey] (0.55,0) rectangle (5.5,0.6);
+						\node[font=\scriptsize, anchor=north west] at (0,-0.05) {\textcolor{coolblue}{núcleo 10\%}};
+						\node[font=\scriptsize, anchor=north east] at (5.5,-0.05) {señuelos 90\%};
+					\end{tikzpicture}
+				}
+		\end{column}
+	\end{columns}
+	\vspace{1.2em}
+	\centering
+	\uncover<2->{Ambas técnicas \alert{preservan la reconstrucción}.}
+\end{frame}
+
+% (1:15) Tesina: Sección 5.1 (Figs. 5.2 a 5.4, la interpretación de start_date).
+% Comprimimos q_4, q_5 y q_6 (seniority, department, employment_type) en start_date.
+% La tabla completa de 8 registros está en la slide siguiente.
+% Clics, un paso numerado cada uno: los bits; los intervalos y fechas; las lecturas.
+\newsavebox{\compressfull}
+\begin{frame}
+	\frametitle{Comprimir columnas}
+	\small
+	\begin{enumerate}
+		\item Bit $=1$ si el registro toma el \alert{matching value} de la columna (en azul).
+		\item<2-> Los 3 bits, leídos como un número $u$ de 0 a 7, eligen un semestre
+		      $[u,u+1)$ de la columna \alert{cuantitativa} \texttt{start\_date} (desde enero
+		      de 2020). Publicamos una fecha dentro de él y descartamos las 3 columnas.
+	\end{enumerate}
+
+	\vspace{0.4em}
+	\centering
+	\footnotesize
+	% En el clic 1 están solo las columnas y sus bits; en el clic 2 la tabla completa las
+	% reemplaza, con el mismo borde izquierdo, así nada se mueve.
+	\sbox{\compressfull}{%
+	\begin{tabular}{lll|c|c|c}
+		\multicolumn{3}{c|}{\textcolor{gray}{se descartan (categóricas)}} &               &                    & \concept{se publica} \\
+		\rowcolor{LightGrey}
+		\textbf{seniority} & \textbf{department} & \textbf{employ.\ type} & \textbf{bits} & \textbf{intervalo} & \textbf{start\_date} \\
+		\nat{senior}       & \nat{payments}      & contractor             & 110           & $[6,7)$            & 2023-05-01           \\
+		semi senior        & \nat{payments}      & \nat{full time}        & 011           & $[3,4)$            & 2021-10-01           \\
+		junior             & AI models           & \nat{full time}        & 001           & $[1,2)$            & 2020-09-01           \\
+	\end{tabular}}%
+	\makebox[\wd\compressfull][l]{\alt<2->{\usebox{\compressfull}}{%
+				\begin{tabular}{lll|c}
+					\multicolumn{4}{c}{\phantom{se descartan}} \\
+					\rowcolor{LightGrey}
+					\textbf{seniority} & \textbf{department} & \textbf{employ.\ type} & \textbf{bits} \\
+					\nat{senior}       & \nat{payments}      & contractor             & 110           \\
+					semi senior        & \nat{payments}      & \nat{full time}        & 011           \\
+					junior             & AI models           & \nat{full time}        & 001           \\
+				\end{tabular}}}\\[0.3em]
+
+	\vspace{0.3em}
+	% El paso 3 queda justo arriba de las lecturas que introduce
+	\uncover<3->{%
+			\small
+			\begin{minipage}{\textwidth}
+				\begin{enumerate}
+					\setcounter{enumi}{2}
+					\item Cada consulta se vuelve una estadística común por fecha de ingreso, sobre los
+					      mismos registros:
+				\end{enumerate}
+			\end{minipage}\\[0.3em]
+			\footnotesize
+			\begin{tabular}{l@{\quad$\Longrightarrow$\quad}l}
+				\texttt{seniority = \textquotesingle senior\textquotesingle}           & ingresó en 2022 o 2023                     \\
+				\texttt{department = \textquotesingle payments\textquotesingle}        & ingresó en 2021 o 2023                     \\
+				\texttt{employment\_type = \textquotesingle full time\textquotesingle} & ingresó en el segundo semestre de un año \\
+			\end{tabular}\\[0.4em]
+			\small mismos registros $\Rightarrow$ misma matriz $\Rightarrow$ \alert{misma garantía}
+		}
+\end{frame}
+
+% (1:30) Tesina: Sección 5.2 (Definiciones 5.2.1-5.2.2, Teorema 5.2.1, ejemplo de
+% ofuscación y el registro señuelo de la Fig. 5.5).
+% Clics: por qué los promedios no cambian; el promedio general; la negación no es <>.
+\begin{frame}
+	\frametitle{Esconder entre señuelos}
+	\centering
+	\begin{tikzpicture}
+		\fill[coolblue] (0,0) rectangle (1.2,0.5);
+		\fill[LightGrey] (1.2,0) rectangle (12,0.5);
+		\node[font=\scriptsize, anchor=north west] at (0,-0.05) {\textcolor{coolblue}{núcleo vulnerable 10\%}};
+		\node[font=\scriptsize, anchor=north east] at (12,-0.05) {señuelos 90\%};
+	\end{tikzpicture}
+
+	\vspace{0.6em}
+	{\footnotesize
+		Un \textbf{señuelo} (registro irrelevante, Def.~5.2.1) no toma ningún
+		\emph{matching value}:\\[0.3em]
+		\scriptsize
+		\begin{tabular}{lllllll}
+			\rowcolor{LightGrey}
+			\textbf{nationality} & \textbf{gender} & \textbf{job title} & \textbf{seniority} & \textbf{department} & \textbf{employ.\ type} & \textbf{marital status}                           \\
+			sweden               & female          & data scientist     & junior             & AI models           & contractor             & \alt<4->{\textcolor{coolred}{divorced}}{divorced} \\
+		\end{tabular}}
+
+	\vspace{0.6em}
+	\raggedright
+	\begin{itemize}\small
+		\item<2-> Ninguna consulta selecciona a un señuelo $\Rightarrow$ ningún promedio
+		      publicado cambia.
+		\item<3-> Salvo el promedio general $\mathbf{1}_n$, que los incluiría: se reemplaza por
+		      la negación $\bar q_{n-1}$ (\concept{Teorema 5.2.1}, con $p=\tfrac12$, $c=\tfrac14$).
+		\item<4-> La negación \alert{no} es \texttt{<>}: es otro \emph{matching value}.\\[0.3em]
+		      {\footnotesize
+			      \begin{tabular}{@{}l@{\quad}l@{\quad}l@{}}
+				      $q_{n-1}$      & \texttt{marital\_status = \textquotesingle single\textquotesingle}  &                                                         \\
+				      $\bar q_{n-1}$ & \texttt{marital\_status = \textquotesingle married\textquotesingle} & \textcolor{coolgreen}{solo registros del núcleo}        \\
+				      \alert{no}     & \texttt{marital\_status <> \textquotesingle single\textquotesingle} & \textcolor{coolred}{también selecciona al señuelo (divorced)} \\
+			      \end{tabular}}
+	\end{itemize}
+\end{frame}

@@ -1,0 +1,26 @@
+% Estado del arte (~2 min). Tesina: Capítulo 2. NordSec: respaldo B6.
+\begin{frame}
+	\frametitle{Estado del arte}
+	\small
+	\begin{itemize}
+		\item \concept{Anonimización tradicional}: $k$-anonimidad, $\ell$-diversidad,
+		      $t$-cercanía. Fallan ante información auxiliar o estadísticas publicadas en
+		      paralelo (Netflix, taxis de Nueva York).
+		\item \concept{Inferencia en bases de datos estadísticas}: ataques de \emph{tracker}
+		      (Denning, Schlörer). Dinur y Nissim: con error menor que $\sqrt{n}$, unas
+		      $n\log^2 n$ consultas reconstruyen casi toda la base; Dwork y Yekhanin lo
+		      extienden.
+		\item \concept{Reconstrucción en la práctica}: programación lineal (Cohen y Nissim),
+		      censo de EE.\,UU., reconstrucción parcial (Liu et al., 2025).
+		\item \concept{Privacidad diferencial}: estadísticas con ruido calibrado. Nuestra
+		      construcción es \emph{no privada} por diseño: una prueba de estrés para
+		      publicaciones sin DP.
+		\item \concept{Métricas de privacidad}: Anonymeter, Privacy Meter, SDMetrics.
+		      Miden \emph{inferencia} estadística, no la resolución de un sistema.
+	\end{itemize}
+	\begin{block}{Nuestra diferencia}
+		En lugar de explotar estructura incidental, \alert{diseñamos} la tabla y las
+		consultas para que el sistema lineal tenga rango igual a la cantidad de valores
+		sensibles.
+	\end{block}
+\end{frame}

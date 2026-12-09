@@ -1,0 +1,229 @@
+% Slides de respaldo, solo para las preguntas, en el orden de la charla. NordSec:
+% respaldo B1 a B4, más ejemplos de la tesina y slides que salieron de la charla.
+
+% R1. Tesina: Sección 3.3.1. Era la última slide de Antecedentes.
+\begin{frame}
+	\frametitle{Respaldo: modelo de amenaza}
+	\begin{columns}[T]
+		\begin{column}{0.47\textwidth}
+			\concept{El publicador} tiene una tabla $D$ con $n$ registros: atributos
+			visibles y un atributo sensible $s_i$ que nunca publica.\\[0.5em]
+			Publica promedios:
+			\[ \prom_{R_j} = \frac{1}{|R_j|}\sum_{i\in R_j} s_i \]
+		\end{column}
+		\begin{column}{0.47\textwidth}
+			\concept{El adversario} conoce:
+			\begin{enumerate}
+				\item la estructura de la tabla,
+				\item los promedios publicados,
+				\item la condición de cada consulta (qué registros forman cada $R_j$).
+			\end{enumerate}
+			Calcula $b_j = |R_j|\cdot\prom_{R_j}$ y resuelve $Ms = b$.
+		\end{column}
+	\end{columns}
+	% \vspace{1em}
+	% \begin{block}{El desafío de esta tesina}
+	% 	Construir una tabla sintética y consultas que \emph{parezcan legítimas} (cada una
+	% 	agrega muchos registros) pero que, en conjunto, produzcan un sistema de
+	% 	\alert{rango $n$}.
+	% \end{block}
+\end{frame}
+
+% R2. Tesina: Teorema 4.1.1, demostración en el Apéndice A.1. NordSec: B1.
+\begin{frame}
+	\frametitle{Respaldo: demostración del Teorema 4.1.1}
+	\begin{block}{Teorema 4.1.1}
+		Sea $M=[q_1,\dots,q_m]^\top\in\{0,1\}^{m\times n}$, $0 < m\le n-1$, con
+		$q_i\cdot q_i=pn$ y $q_i\cdot q_j=cn$ para $i\ne j$, donde $0\le c<p<1$.
+		Si $q\cdot q=pn$ y $q\cdot q_i=cn$ para todo $i$, entonces $q\notin\RowSpace(M)$.
+	\end{block}
+	\textbf{Idea de la demostración}
+	\begin{itemize}\small
+		\item Supongamos $q=\sum_i\alpha_i q_i$. Entonces $A\alpha = cn\,\mathbf{1}_m$, con
+		      $A = MM^\top=(p-c)n\,I_m+cn\,\mathbf{1}\mathbf{1}^\top$, y $\det(A) =
+			      n\big(p+c(m-1)\big)\big((p-c)n\big)^{m-1} > 0$ porque $p>c$.
+		\item La solución única es $\alpha_i=\frac{c}{p+c(m-1)}$ para todo $i$.
+		\item Reemplazando en $q\cdot q=pn$ con $x=c/p$: $mx^2-(m-1)x-1=0$, cuyas raíces $1$
+		      y $-\tfrac1m$ quedan fuera de $[0,1)$. Absurdo.
+	\end{itemize}
+\end{frame}
+
+% R3. Tesina: Sección 5.1 (Fig. 5.2, códigos; reescritura de la consulta de q_5).
+% NordSec: respaldo B3. Era una slide de Optimizaciones; conserva sus tres pasos
+% (código; rangos de código; rangos de fechas).
+\begin{frame}
+	\frametitle{Respaldo: compresión paso a paso, \texttt{department = \textquotesingle payments\textquotesingle}}
+	\begin{columns}[T]
+		\begin{column}{0.53\textwidth}
+			\scriptsize
+			\begin{tabular}{@{}lll|c|c@{}}
+				\rowcolor{LightGrey}
+				\textbf{seniority} & \textbf{department} & \textbf{employ.\ type} & \textbf{bits} & \textbf{intervalo} \\
+				senior             & \pay{payments}      & contractor             & \pay{110}     & \pay{$[6,7)$}      \\
+				semi senior        & \pay{payments}      & full time              & \pay{011}     & \pay{$[3,4)$}      \\
+				senior             & AI models           & part-time              & 100           & $[4,5)$            \\
+				senior             & \pay{payments}      & full time              & \pay{111}     & \pay{$[7,8)$}      \\
+				junior             & AI models           & full time              & 001           & $[1,2)$            \\
+				senior             & infrastructure      & full time              & 101           & $[5,6)$            \\
+				junior             & \pay{payments}      & contractor             & \pay{010}     & \pay{$[2,3)$}      \\
+				semi senior        & infrastructure      & part-time              & 000           & $[0,1)$            \\
+			\end{tabular}
+		\end{column}
+		\begin{column}{0.43\textwidth}
+			\small
+			$\mathrm{code}(r) = 4b_1 + 2b_2 + b_3$; el registro $r$ cae en
+			$[\mathrm{code}(r), \mathrm{code}(r)+1)$.\\[0.6em]
+			\uncover<2->{%
+					\texttt{payments} fija $b_2 = 1$: códigos $\{2,3,6,7\}$.\\
+					Como $b_3$ toma ambos valores, son consecutivos: rangos $[2,4)$ y $[6,8)$.}\\[0.6em]
+			\uncover<3->{%
+					Cada unidad es un semestre desde \texttt{2020-01-01}:\\
+					$[2,4) \mapsto$ 2021, \quad $[6,8) \mapsto$ 2023.}
+		\end{column}
+	\end{columns}
+	\vspace{0.8em}
+	\scriptsize
+	\begin{overlayarea}{\textwidth}{4em}
+		\only<2>{%
+				\texttt{\sqlkw{SELECT} AVG(salary) \sqlkw{FROM} table}\\
+				\texttt{\ \ \ \ \sqlkw{WHERE} (range >= 2 \sqlkw{AND} range < 4)}\\
+				\texttt{\ \ \ \ \ \ \ \sqlkw{OR} (range >= 6 \sqlkw{AND} range < 8);}}%
+		\only<3>{%
+				\texttt{\sqlkw{SELECT} AVG(salary) \sqlkw{FROM} table}\\
+				\texttt{\ \ \ \ \sqlkw{WHERE} (start\_date >= \sqlstr{2021-01-01} \sqlkw{AND} start\_date < \sqlstr{2022-01-01})}\\
+				\texttt{\ \ \ \ \ \ \ \sqlkw{OR} (start\_date >= \sqlstr{2023-01-01} \sqlkw{AND} start\_date < \sqlstr{2024-01-01});}}
+	\end{overlayarea}
+	\centering\small
+	\uncover<3->{Selecciona \emph{exactamente} los mismos registros que
+			\texttt{department = \textquotesingle payments\textquotesingle}.}
+\end{frame}
+
+% R4. Tesina: Fig. 5.4 (tabla comprimida y sus consultas).
+\begin{frame}
+	\frametitle{Respaldo: la tabla comprimida completa}
+	\centering
+	\scriptsize
+	\begin{tabular}{llllll}
+		\rowcolor{LightGrey}
+		\textbf{nationality} & \textbf{gender} & \textbf{job title} & \textbf{start\_date} & \textbf{marital status} & \textbf{salary}              \\
+		italy                & male            & AI engineer        & 2023-05-01           & married                 & \textcolor{coolred}{\faLock} \\
+		sweden               & female          & tech leader        & 2021-10-01           & single                  & \textcolor{coolred}{\faLock} \\
+		sweden               & female          & software dev       & 2022-06-01           & single                  & \textcolor{coolred}{\faLock} \\
+		argentina            & male            & software dev       & 2023-07-01           & single                  & \textcolor{coolred}{\faLock} \\
+		italy                & male            & software dev       & 2020-09-01           & married                 & \textcolor{coolred}{\faLock} \\
+		argentina            & female          & AI engineer        & 2022-07-01           & married                 & \textcolor{coolred}{\faLock} \\
+		argentina            & female          & software dev       & 2021-03-01           & married                 & \textcolor{coolred}{\faLock} \\
+		argentina            & male            & tech leader        & 2020-02-01           & single                  & \textcolor{coolred}{\faLock} \\
+	\end{tabular}
+
+	\vspace{0.6em}
+	{\small Las tres consultas sobre \texttt{start\_date} (las otras cinco no cambian):}\\[0.4em]
+	\scriptsize
+	\begin{tabular}{@{}l@{}}
+		\texttt{\sel{} \sqlkw{WHERE} \rng{2022-01-01}{2024-01-01};}                                         \\[0.3em]
+		\texttt{\sel{} \sqlkw{WHERE} \rng{2021-01-01}{2022-01-01}}                                          \\
+		\texttt{\hphantom{\sel{} \sqlkw{WHERE} }\sqlkw{OR} \rng{2023-01-01}{2024-01-01};}                \\[0.3em]
+		\texttt{\sel{} \sqlkw{WHERE} \rng{2020-07-01}{2021-01-01}}                                          \\
+		\texttt{\hphantom{\sel{} \sqlkw{WHERE} }\sqlkw{OR} \rng{2021-07-01}{2022-01-01}}                 \\
+		\texttt{\hphantom{\sel{} \sqlkw{WHERE} }\sqlkw{OR} \rng{2022-07-01}{2023-01-01}}                 \\
+		\texttt{\hphantom{\sel{} \sqlkw{WHERE} }\sqlkw{OR} \rng{2023-07-01}{2024-01-01};}                \\
+	\end{tabular}
+\end{frame}
+
+% R5. Tesina: Teorema 5.2.1, Lemas 5.2.1.1-5.2.1.2. NordSec: B2.
+% El argumento de rango (vía el Teorema 4.1.2) es el de las slides de NordSec;
+% la tesina lo demuestra a través de los lemas.
+\begin{frame}
+	\frametitle{Respaldo: señuelos y la fila negada}
+	Los señuelos no cambian ningún promedio, salvo el general $\mathbf{1}_n$, que los
+	incluiría.
+	\begin{block}{Teorema 5.2.1}
+		Si $q_1,\dots,q_{n-1}$ se construyen con $p=\tfrac12$, $c=\tfrac14$, entonces
+		$[q_1,\dots,q_{n-1},\bar q_{n-1}]^\top$ tiene rango $n$.
+	\end{block}
+	\begin{itemize}\small
+		\item \textbf{Rango:} $\bar q_{n-1}=\mathbf{1}_n-q_{n-1}$. Si estuviera en el espacio
+		      fila, también lo estaría $\mathbf{1}_n$, lo que contradice el Teorema 4.1.2.
+		\item \textbf{Forma} (Lemas 5.2.1.1 y 5.2.1.2): con $p=\tfrac12$, $c=\tfrac14$ la fila
+		      negada sigue seleccionando $n/2$ registros y comparte $n/4$ con cada $q_i$, así
+		      que parece una consulta más.
+		\item No vale en general: con $n=4$, $p=\tfrac34$, $c=\tfrac12$, el solapamiento deja
+		      de ser $cn$.
+	\end{itemize}
+\end{frame}
+
+% R6. Tesina: Sección 5.2 (Definición 5.2.2, la matriz M' y la consecuencia para
+% quien audita). Era una slide de Optimizaciones; como respaldo se muestra entera.
+\begin{frame}
+	\frametitle{Respaldo: el núcleo vulnerable}
+	Con $k$ señuelos la tabla publicada tiene $N = n + k$ registros, y las columnas de los
+	señuelos en la matriz de consultas son nulas:
+	\[
+		M' =
+		\begin{bmatrix}
+		0      & \cdots & 0      & \tikz[baseline=(q.base)]\node[fill=coolblue!25, inner sep=2pt] (q) {$q_1$}; & 0      & \cdots & 0      \\
+		\vdots &        & \vdots & \vdots                                                                     & \vdots &        & \vdots \\
+		0      & \cdots & 0      & \tikz[baseline=(q.base)]\node[fill=coolblue!25, inner sep=2pt] (q) {$q_n$}; & 0      & \cdots & 0
+		\end{bmatrix}
+		\qquad\Longrightarrow\qquad M's' = b \ \text{ se reduce a } \ Ms = b
+	\]
+	\begin{itemize}
+		\item $\rango(M') = n < N$: la tabla completa \emph{no} es vulnerable según la
+		      Definición 3.3.1\ldots
+		\item \ldots pero sus $n$ registros originales forman un \concept{núcleo vulnerable}
+		      (Def.~5.2.2) y se reconstruyen exactamente.
+	\end{itemize}
+	\vspace{0.4em}
+	\begin{block}{Consecuencia para quien publica}
+		Verificar si $\rango(M') = N$ subestima el riesgo. La pregunta no es si \emph{toda}
+		la tabla puede reconstruirse, sino si el valor sensible de \alert{algún} registro queda
+		determinado por las consultas.
+	\end{block}
+\end{frame}
+
+% R7. Tesina: Sección 6.3 (Fig. 6.2, M_16).
+\begin{frame}
+	\frametitle{Respaldo: Sylvester de 8 a 16 registros}
+	\centering
+	\scriptsize
+	\setcounter{MaxMatrixCols}{16}
+	\[
+		H_{16} = \begin{bmatrix} \phi(M_e) & \phi(M_e) \\ \phi(M_e) & -\phi(M_e) \end{bmatrix}
+		\qquad\xrightarrow{\ \phi^{-1}\ }\qquad
+		M_{16} =
+		\begin{bmatrix}
+			1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 \\
+			0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 \\
+			1 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 & 0 & 0 & 1 \\
+			0 & 0 & 1 & 1 & 1 & 0 & 1 & 0 & 0 & 0 & 1 & 1 & 1 & 0 & 1 & 0 \\
+			1 & 0 & 1 & 1 & 0 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 0 & 1 & 0 & 0 \\
+			1 & 1 & 0 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 0 & 1 & 0 & 0 & 1 & 0 \\
+			0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 \\
+			0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 \\
+			1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+			0 & 0 & 0 & 1 & 0 & 1 & 1 & 1 & 1 & 1 & 1 & 0 & 1 & 0 & 0 & 0 \\
+			1 & 0 & 0 & 1 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 0 & 0 & 1 & 1 & 0 \\
+			0 & 0 & 1 & 1 & 1 & 0 & 1 & 0 & 1 & 1 & 0 & 0 & 0 & 1 & 0 & 1 \\
+			1 & 0 & 1 & 1 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 0 & 1 & 0 & 1 & 1 \\
+			1 & 1 & 0 & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0 & 1 & 1 & 0 & 1 \\
+			0 & 1 & 0 & 1 & 1 & 1 & 0 & 0 & 1 & 0 & 1 & 0 & 0 & 0 & 1 & 1 \\
+			0 & 1 & 1 & 1 & 0 & 0 & 0 & 1 & 1 & 0 & 0 & 0 & 1 & 1 & 1 & 0
+		\end{bmatrix}
+	\]
+	\small Cada fila salvo la primera tiene 8 unos y comparte 4 con cualquier otra:
+	$p=\tfrac12$, $c=\tfrac14$.
+\end{frame}
+
+% R8. NordSec: B4. No está en la tesina: respuesta a una pregunta probable.
+\begin{frame}
+	\frametitle{Respaldo: ¿por qué no consultar los bits del identificador?}
+	\begin{itemize}
+		\item Consultas como \texttt{\sqlkw{WHERE} id\_bit\_j = 1} también cubren cerca de la
+		      mitad de los registros.
+		\item Pero hay solo $\lceil\log_2 n\rceil$: $O(\log n)$ ecuaciones para $n$
+		      incógnitas, así que el rango queda muy por debajo de $n$.
+		\item Además, las condiciones sobre identificadores son justo lo que las políticas de
+		      publicación bloquean.
+		\item Nuestras invariantes dan $n$ consultas independientes sobre atributos comunes.
+	\end{itemize}
+\end{frame}

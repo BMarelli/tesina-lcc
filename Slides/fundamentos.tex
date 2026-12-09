@@ -1,0 +1,140 @@
+% Antecedentes (~5 min). Tesina: Capítulo 3. NordSec: slides 4b, 5a y 5b.
+% Ejemplo de juguete: la empresa de la slide 3 (Alice, Bob, Carol) más Dave. Tablas en inglés.
+% Salarios 60/40/50/56 (miles): Sweden (60+50)/2 = 55, Mid (50+56)/2 = 53.
+
+% (0:15) Transición: marca esta parte como trabajo previo, no como contribución.
+\begin{frame}
+	\frametitle{Antecedentes}
+	\vspace{0.5em}
+	\begin{block}{}
+		\centering
+		Conocido desde \concept{Dinur y Nissim (2003)}: suficientes promedios revelan
+		\alert{cada valor}.
+	\end{block}
+	\vspace{1.5em}
+	\renewcommand{\arraystretch}{1.8}
+	\centering
+	\begin{tabular}{@{}r@{\quad}l@{\qquad}l@{}}
+		\textbf{1.} & \concept{Ecuación}       & cada promedio publicado es una ecuación      \\
+		\textbf{2.} & \concept{Sistema}        & suficientes ecuaciones tienen solución única \\
+		\textbf{3.} & \concept{Vulnerabilidad} & cuándo una tabla y sus consultas la exponen  \\
+	\end{tabular}
+\end{frame}
+
+% (1:00) Tesina: Sección 3.2.
+\begin{frame}
+	\frametitle{Cada promedio es una ecuación}
+	\centering
+	{\small\texttt{\sqlkw{SELECT} AVG(salary) \sqlkw{FROM} employees
+			\sqlkw{WHERE} \textcolor{coolblue}{country = \textquotesingle Sweden\textquotesingle};}}
+
+	\vspace{0.8em}
+	\begin{tikzpicture}[
+			cell/.style={font=\footnotesize, minimum height=0.6cm, text height=1.6ex,
+					text depth=0.4ex, inner xsep=4pt, draw=gray!35, fill=white, align=left},
+		]
+		\matrix (t) [matrix of nodes, ampersand replacement=\&,
+			column sep=-\pgflinewidth, row sep=-\pgflinewidth, nodes={cell},
+			column 1/.style={nodes={text width=0.95cm}},
+			column 2/.style={nodes={text width=1.25cm}},
+			column 3/.style={nodes={text width=1.3cm}},
+			column 4/.style={nodes={text width=1.4cm}},
+			column 5/.style={nodes={text width=0.7cm}},
+			column 6/.style={nodes={text width=1.0cm, align=center, text=coolred, fill=coolred!8}},
+			row 1/.style={nodes={fill=coolblue, draw=coolblue, text=white, font=\footnotesize\bfseries}},
+			row 1 column 6/.style={nodes={fill=coolred, draw=coolred}},
+			row 2/.style={nodes={fill=coolblue!8}},
+			row 4/.style={nodes={fill=coolblue!8}},
+			row 2 column 2/.style={nodes={fill=coolblue!25}},
+			row 4 column 2/.style={nodes={fill=coolblue!25}},
+			row 2 column 6/.style={nodes={fill=coolred!8}},
+			row 4 column 6/.style={nodes={fill=coolred!8}},
+		] {
+			Name   \& Country \& Position \& Seniority \& Year \& Salary  \\
+			Alice  \& Sweden  \& Engineer \& Senior    \& 2018 \& \faLock \\
+			Bob    \& Germany \& Manager  \& Junior    \& 2021 \& \faLock \\
+			Carol  \& Sweden  \& Analyst  \& Mid       \& 2020 \& \faLock \\
+			Dave   \& Germany \& Engineer \& Mid       \& 2021 \& \faLock \\
+		};
+	\end{tikzpicture}
+
+	\vspace{1em}
+	\uncover<2->{%
+			$\displaystyle \prom_R = \frac{s_{\text{Alice}}+s_{\text{Carol}}}{2} = 55$
+			\qquad
+			{\small el 2 es $|R|$, la cantidad de registros de la consulta}\\[0.8em]
+			Un promedio publicado es \concept{una ecuación} en los salarios desconocidos.%
+		}
+\end{frame}
+
+% (1:15) Tesina: Sección 3.2.1. Cada ecuación con su fila 0/1 al lado, como en M.
+% Clics: las ecuaciones; las filas de M y b; la solución única.
+\begin{frame}
+	\frametitle{Muchos promedios, un sistema lineal}
+	\centering
+	\begin{tikzpicture}[
+			cell/.style={font=\small, minimum height=0.65cm, text height=1.6ex, text depth=0.4ex,
+					minimum width=0.95cm, align=center, anchor=center},
+		]
+		\matrix (m) [matrix of nodes, ampersand replacement=\&, nodes={cell},
+			row sep=0pt, column sep=0pt,
+			column 1/.style={nodes={text width=4.3cm, inner xsep=0pt, align=right, font=\footnotesize\ttfamily}},
+			column 2/.style={nodes={text width=3.6cm, align=left}},
+			column 3/.style={nodes={minimum width=0.9cm, text=coolblue!70!black, visible on=<2->}},
+			column 4/.style={nodes={visible on=<2->}},
+			column 5/.style={nodes={visible on=<2->}},
+			column 6/.style={nodes={visible on=<2->}},
+			column 7/.style={nodes={visible on=<2->}},
+			row 1/.style={nodes={font=\scriptsize, text=gray}},
+		] {
+			|[font=\scriptsize\sffamily]| consulta (\texttt{WHERE} \ldots)
+			\&[0.5cm] |[font=\scriptsize]| ecuación \& \& Alice \& Bob \& Carol \& Dave \\
+			country = \textquotesingle Sweden\textquotesingle
+			\& $(s_{\text{Alice}}+s_{\text{Carol}})/2 = 55$ \& $\rightarrow$ \& \qone \& \qzero \& \qone \& \qzero \\
+			seniority = \textquotesingle Mid\textquotesingle
+			\& $(s_{\text{Carol}}+s_{\text{Dave}})/2 = 53$ \& $\rightarrow$ \& \qzero \& \qzero \& \qone \& \qone \\
+			|[align=center]| $\vdots$
+			\& |[align=center]| $\vdots$ \& \& $\vdots$ \& $\vdots$ \& $\vdots$ \& $\vdots$ \\
+		};
+		\draw[decorate, decoration={brace, amplitude=6pt}, thick, coolorange]
+		([xshift=-3pt]m-4-2.south west) -- ([xshift=-3pt]m-2-2.north west);
+		\node[font=\footnotesize, text=coolorange, below=2pt of m-4-2] {sistema lineal};
+
+		\node[draw=coolblue, thick, rounded corners=3pt, inner sep=1pt,
+			fit=(m-2-4) (m-4-7), visible on=<2->] (M) {};
+		\node[font=\scriptsize, text=coolblue, below=2pt of M, visible on=<2->]
+		{$M$: 1 = el salario está en la ecuación};
+	\end{tikzpicture}
+
+	\vspace{0.8em}
+	\uncover<2->{Apiladas, las filas 0/1 forman la matriz $M$ y el sistema queda
+			$M\,s = b$,\\ con $b_j = |R_j|\cdot\prom_{R_j}$ \ (p.\,ej.\ $b_1 = 2\cdot 55 = 110$).}
+
+	\vspace{0.8em}
+	\uncover<3->{%
+			\small $n$ empleados y $n$ filas linealmente independientes: el sistema tiene
+			solución única, \alert{cada salario}.
+		}
+\end{frame}
+
+% (1:15) Tesina: Definición 3.1.4, Teorema 3.1.1, Sección 3.3 y Definición 3.3.1.
+\begin{frame}
+	\frametitle{Rango y vulnerabilidad}
+	\begin{block}{Definición 3.1.4 (rango de una matriz)}
+		El \concept{rango} de una matriz $M$, $\rango(M)$, es el número máximo de filas
+		linealmente independientes de $M$.
+	\end{block}
+
+	\vspace{0.4em}
+	\begin{block}{Teorema 3.1.1 (unicidad de la solución)}
+		Si el sistema $Ms = b$ es compatible, su solución es única si y solo si
+		$\rango(M) = n$.
+	\end{block}
+
+	\vspace{0.4em}
+	\begin{block}{Definición 3.3.1 (tabla vulnerable)}
+		Sea $D$ una tabla con $n$ registros y un atributo sensible, y $Q$ un conjunto de
+		consultas agregadas sobre $D$. El par $(D, Q)$ es \concept{vulnerable} si su matriz
+		de consultas $M \in \{0,1\}^{m\times n}$ satisface $\rango(M) = n$.
+	\end{block}
+\end{frame}
